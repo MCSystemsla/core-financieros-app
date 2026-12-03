@@ -45,7 +45,7 @@ class SolicitudCatalogoCubit extends Cubit<SolicitudCatalogoState> {
   static const _parametrosAnalisis = [
     'INCOBRABLESDECXCOBRAR',
     'RELACIONMAXRAZONCUOTACREDITONUEVO',
-    'RELACIONMAXRAZONCUOTACREDITOREPRESTAMO',
+    // 'RELACIONMAXRAZONCUOTACREDITOREPRESTAMO',
   ];
 
   static const _codigosCatalogo = [

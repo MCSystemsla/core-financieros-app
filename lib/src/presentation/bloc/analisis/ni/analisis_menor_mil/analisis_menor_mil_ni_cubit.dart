@@ -64,7 +64,7 @@ class AnalisisMenorMilNiCubit extends Cubit<AnalisisMenorMilNiState> {
       AnalisisSolicitudesInterceptorType.nueva =>
         'RELACIONMAXRAZONCUOTACREDITONUEVO',
       AnalisisSolicitudesInterceptorType.represtamo =>
-        'RELACIONMAXRAZONCUOTACREDITOREPRESTAMO',
+        'RELACIONMAXRAZONCUOTACREDITONUEVO',
       _ => throw Exception('Tipo de solicitud no soportado $tipoSolicitud'),
     };
 
@@ -143,7 +143,8 @@ class AnalisisMenorMilNiCubit extends Cubit<AnalisisMenorMilNiState> {
           parentescoReferenciaCodigo3: state.parentescoReferenciaCodigo3,
           margenBrutoNegocio: margenBrutoNegocioCalc,
           disponidadFamiliar: saldoDisponibleUnidadFamiliarCalc,
-          dppPorcentaje: double.tryParse(relacionMinRazonCuota?.valor ?? '') ?? 0,
+          dppPorcentaje:
+              double.tryParse(relacionMinRazonCuota?.valor ?? '') ?? 0,
           dpp: relacionMinRazonCuotaCalc,
           nombreInstitucionLicencia: state.nombreInstitucionLicencia,
           nombreInstitucionMatricula: state.nombreInstitucionMatricula,
@@ -315,7 +316,6 @@ class AnalisisMenorMilNiCubit extends Cubit<AnalisisMenorMilNiState> {
     emit(copyWithFn());
     autoSaveHelper.trigger();
   }
-
 
   void loadFromLocalDb(NuevaMenorMilLocalDb? solicitud) {
     onFieldChanged(

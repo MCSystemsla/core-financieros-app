@@ -276,6 +276,7 @@ class _ConfirmarEnvioSheetState extends State<_ConfirmarEnvioSheet> {
             Row(
               children: [
                 Expanded(
+                  flex: 10,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),
