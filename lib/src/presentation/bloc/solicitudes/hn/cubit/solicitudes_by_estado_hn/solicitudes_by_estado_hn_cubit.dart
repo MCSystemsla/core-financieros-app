@@ -41,6 +41,7 @@ class SolicitudesByEstadoHnCubit extends Cubit<SolicitudesByEstadoHnState> {
         isAsignadaToAsesorCredito: isAsignadaToAsesorCredito,
         numeroSolicitud: state.numeroSolicitud,
         cedulaCliente: state.cedulaCliente,
+        nombreCompleto: state.nombreCompleto,
         pagina: state.pagina,
         codigoGrupo: codigoGrupo,
         isCustomEstadoCredito: isCustomEstadoCredito,
@@ -48,7 +49,9 @@ class SolicitudesByEstadoHnCubit extends Cubit<SolicitudesByEstadoHnState> {
         estadosCredito: estadosCredito,
       );
       final hasUserAppliedFilter =
-          state.isNumeroSolicitudFilter || state.isCedulaSolicitudFilter;
+          state.isNumeroSolicitudFilter ||
+              state.isCedulaSolicitudFilter ||
+              state.isNombreCompletoFilter;
       emit(state.copyWith(
         status: Status.done,
         solicitudes: hasUserAppliedFilter
@@ -85,8 +88,10 @@ class SolicitudesByEstadoHnCubit extends Cubit<SolicitudesByEstadoHnState> {
       isAsignadaToAsesorCredito: true,
       isNumeroSolicitudFilter: false,
       isCedulaSolicitudFilter: false,
+      isNombreCompletoFilter: false,
       numeroSolicitud: '',
       cedulaCliente: '',
+      nombreCompleto: '',
       solicitudes: [],
       isLoadingMore: false,
     ));
