@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
@@ -180,7 +181,9 @@ class _NuevaMenorFormContentState extends State<_NuevaMenorFormContent>
       fechaEmisionCedula!.month,
       fechaEmisionCedula!.day,
     );
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento del documento',
       context: context,
       initialDate: _selectedDate,
       keyboardType: TextInputType.datetime,
@@ -213,7 +216,9 @@ class _NuevaMenorFormContentState extends State<_NuevaMenorFormContent>
   }
 
   Future<void> selectEmisionFecha(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.emision,
+      titulo: 'Emisión del documento',
       context: context,
       initialDate: fechaEmisionCedula,
       firstDate: DateTime(1930),
@@ -254,7 +259,8 @@ class _NuevaMenorFormContentState extends State<_NuevaMenorFormContent>
       now.day,
     );
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.nacimiento,
       context: context,
       initialDate: fechaNacimiento,
       firstDate: maxAgeClient,

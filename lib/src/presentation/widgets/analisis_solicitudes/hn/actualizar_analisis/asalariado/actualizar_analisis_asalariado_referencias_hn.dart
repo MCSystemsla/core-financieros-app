@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
@@ -47,7 +48,8 @@ class _ActualizarAnalisisAsalariadoReferenciasHnState
   Future<void> selectFechaVerificacion(BuildContext context) async {
     final cubit = context.read<ActualizarAnalisisAsalariadoHnCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      titulo: 'Fecha de verificación',
       context: context,
       initialDate: fechaVerificacion,
       firstDate: DateTime(2000),
@@ -68,7 +70,8 @@ class _ActualizarAnalisisAsalariadoReferenciasHnState
   Future<void> selectFechaVerificacion2(BuildContext context) async {
     final cubit = context.read<ActualizarAnalisisAsalariadoHnCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      titulo: 'Fecha de verificación',
       context: context,
       initialDate: fechaVerificacion2,
       firstDate: DateTime(2000),
@@ -89,7 +92,8 @@ class _ActualizarAnalisisAsalariadoReferenciasHnState
   Future<void> selectFechaVerificacion3(BuildContext context) async {
     final cubit = context.read<ActualizarAnalisisAsalariadoHnCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      titulo: 'Fecha de verificación',
       context: context,
       initialDate: fechaVerificacion3 ?? DateTime.now(),
       firstDate: DateTime(2000),

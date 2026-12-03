@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
@@ -82,7 +83,9 @@ class _ReprestamoFormHn3State extends State<ReprestamoFormHn3>
   }
 
   Future<void> selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.primerPago,
+      fechaReferencia: fechaDesembolso,
       context: context,
       initialDate: fechaPrimerPago,
       firstDate: DateTime.now(),
@@ -127,7 +130,8 @@ class _ReprestamoFormHn3State extends State<ReprestamoFormHn3>
   Future<void> selectFechaDesembolso(BuildContext context) async {
     DateTime now = DateTime.now();
     DateTime today = DateTime(now.year, now.month, now.day);
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.desembolso,
       context: context,
       initialDate: fechaDesembolso,
       firstDate: DateTime.now(),

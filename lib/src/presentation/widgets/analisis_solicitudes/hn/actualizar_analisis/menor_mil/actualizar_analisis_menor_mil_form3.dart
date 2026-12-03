@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/presentation/bloc/lang/lang_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
@@ -183,7 +184,14 @@ class _DocumentoFormState extends State<_DocumentoForm> {
   late DateTime? fechaEmision = DateTime.tryParse(widget.fechaEmision);
   late DateTime? fechaVencimiento = DateTime.tryParse(widget.fechaVencimiento);
 
-  Future<DateTime?> _pickDate(DateTime? initialDate) => showDatePicker(
+  Future<DateTime?> _pickDate(
+    DateTime? initialDate, {
+    required TipoFecha tipo,
+    required String titulo,
+  }) =>
+      showRuedaFechaSheet(
+        tipo: tipo,
+        titulo: titulo,
         initialDate: initialDate,
         context: context,
         firstDate: DateTime(2000),
@@ -193,7 +201,11 @@ class _DocumentoFormState extends State<_DocumentoForm> {
       );
 
   Future<void> selectDateFechaEmision() async {
-    final picked = await _pickDate(fechaEmision);
+    final picked = await _pickDate(
+      fechaEmision,
+      tipo: TipoFecha.emision,
+      titulo: widget.fechaEmisionTitle,
+    );
     if (picked != null && picked != fechaEmision) {
       fechaEmision = picked;
       widget.onFechaEmisionChanged(picked.toUtc().toIso8601String());
@@ -202,7 +214,11 @@ class _DocumentoFormState extends State<_DocumentoForm> {
   }
 
   Future<void> selectDateFechaVencimiento() async {
-    final picked = await _pickDate(fechaVencimiento);
+    final picked = await _pickDate(
+      fechaVencimiento,
+      tipo: TipoFecha.vencimiento,
+      titulo: widget.fechaVencimientoTitle,
+    );
     if (picked != null && picked != fechaVencimiento) {
       fechaVencimiento = picked;
       widget.onFechaVencimientoChanged(picked.toUtc().toIso8601String());

@@ -1,4 +1,5 @@
 // ignore_for_file: deprecated_member_use
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/historial_credito/hisorial_credito_options_bottom_sheet.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
@@ -183,7 +184,8 @@ class _CompraSemanalHNState extends State<_CompraSemanalHN> {
   }
 
   Future<void> selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      titulo: 'Fecha de desembolso',
       context: context,
       initialDate: fechaDesembolso,
       firstDate: DateTime(1980),

@@ -200,7 +200,10 @@ class _ComiteGrupalEditSharedDataState extends State<ComiteGrupalEditSharedData>
                         validator: (value) => ClassValidator.validateRequired(
                             state.fechaPrimerPago),
                         onTap: () async {
-                          final date = await pickDate(context);
+                          final date = await pickDate(
+                            context,
+                            tipo: TipoFecha.primerPago,
+                          );
                           if (date == null) return;
                           cubit.onFieldChanged(
                             () => state.copyWith(

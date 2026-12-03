@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/presentation/bloc/analisis/hn/analisis_menor_mil/analisis_menor_mil_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/lang/lang_cubit.dart';
@@ -94,7 +95,9 @@ class _LicenciaFormState extends State<_LicenciaForm> {
   Future<void> selectDateFechaEmision(BuildContext context) async {
     final cubit = context.read<AnalisisMenorMilCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.emision,
+      titulo: 'Emisión de la licencia',
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
@@ -114,7 +117,9 @@ class _LicenciaFormState extends State<_LicenciaForm> {
   Future<void> selectDateFechaVencimiento(BuildContext context) async {
     final cubit = context.read<AnalisisMenorMilCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento de la licencia',
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
@@ -229,7 +234,9 @@ class _MatriculaFormState extends State<_MatriculaForm> {
   Future<void> selectDateFechaEmision(BuildContext context) async {
     final cubit = context.read<AnalisisMenorMilCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.emision,
+      titulo: 'Emisión de la matrícula',
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
@@ -249,7 +256,9 @@ class _MatriculaFormState extends State<_MatriculaForm> {
   Future<void> selectDateFechaVencimiento(BuildContext context) async {
     final cubit = context.read<AnalisisMenorMilCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento de la matrícula',
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
@@ -364,7 +373,9 @@ class _RucFormState extends State<_RucForm> {
   Future<void> selectDateFechaEmision(BuildContext context) async {
     final cubit = context.read<AnalisisMenorMilCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.emision,
+      titulo: 'Emisión de RTN',
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
@@ -384,7 +395,9 @@ class _RucFormState extends State<_RucForm> {
   Future<void> selectDateFechaVencimiento(BuildContext context) async {
     final cubit = context.read<AnalisisMenorMilCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento de RTN',
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),

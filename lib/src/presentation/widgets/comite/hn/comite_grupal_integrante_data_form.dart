@@ -307,7 +307,7 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
           key: const Key('fechaPrimerPagoDropdown'),
           title: 'Fecha de primer pago',
           onTap: () async {
-            final date = await pickDate(context);
+            final date = await pickDate(context, tipo: TipoFecha.primerPago);
             if (date == null) return;
             setState(() => fechaPrimerPago = date);
           },
