@@ -3,6 +3,7 @@ import 'package:core_financiero_app/src/domain/repository/prospecciones/ni/prosp
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/prospecciones/ni/prospecciones_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/prospecto_card.dart';
+import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/prospecto_detalle_sheet.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
@@ -148,6 +149,7 @@ class _ProspeccionesViewState extends State<_ProspeccionesView> {
         return ProspectoCard(
           key: ValueKey('${prospecto.id}-$index'),
           prospecto: prospecto,
+          onTap: () => ProspectoDetalleSheet.show(context, prospecto),
         );
       },
     );
