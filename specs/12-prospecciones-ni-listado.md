@@ -115,8 +115,6 @@ class Prospecto {
   final DateTime? fechaCreacion;
 
   factory Prospecto.fromJson(Map<String, dynamic> json);
-
-  String get telefonoContacto;   // celular si no está vacío, si no telefono
 }
 ```
 
@@ -230,6 +228,7 @@ Conventions:
 - **No:** caché local de la lista. Lo descartó el usuario.
 - **Sí:** tarjeta con nombre, contacto, municipio · sucursal, fecha, cédula opcional y tag de estado. Lo eligió el usuario.
 - **No:** botón Llamar en el detalle. Lo descartó el usuario. El detalle es solo lectura.
+- **No:** getter `telefonoContacto` en `Prospecto`. Lo descartó el usuario durante la implementación. `ProspectoCard` elige entre celular y teléfono.
 - **Sí:** `pageSize` fijo en `25`. Es el valor del curl.
 - **Sí:** modelo de respuesta propio que calcula `hasMore` con `PaginaActual < PaginasTotales`. `MetaDataPagination` (solicitudes por estado) lee `hasMore` del JSON, y este endpoint no lo manda.
 - **No:** reusar o cambiar `MetaDataPagination`. Cambiarlo toca las listas por estado y comité.
