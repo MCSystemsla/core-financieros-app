@@ -173,7 +173,7 @@ Conventions:
 - Todos los textos del JSON se leen con `?.toString() ?? ''`. `ID` puede llegar como texto o número.
 - `Fecha` y `FechaCreacion` se leen con `DateTime.tryParse`. Una fecha inválida queda `null` y se muestra `—`.
 - `Fecha` se muestra con su parte de fecha UTC (año, mes y día del string), sin convertir a hora local. Si se convirtiera, `2026-11-24T00:00:00.000Z` se vería como 23/11/2026 en Nicaragua (UTC−6).
-- `FechaCreacion` se muestra como `dd/MM/yyyy hh:mm a` en hora local.
+- Las fechas se formatean con `DateExtension` (`utils/extensions/date/`): `Fecha` con `selectorFormat()` sin `toLocal()`, y `FechaCreacion` con `toLocal().formatDate()` (`dd/MM/yyyy HH:mm`).
 - Éxito es `statusCode == 200`. Cualquier otro caso lanza `AppException` con `getErrorMessage`, como los demás repositorios NI.
 - No se manda `database`: el curl no lo lleva y la base viaja en el JWT.
 - Si falla `cargarMas`, `pagina` no avanza y `loadMoreError` queda en `true` hasta el siguiente intento.
@@ -229,6 +229,7 @@ Conventions:
 - **Sí:** tarjeta con nombre, contacto, municipio · sucursal, fecha, cédula opcional y tag de estado. Lo eligió el usuario.
 - **No:** botón Llamar en el detalle. Lo descartó el usuario. El detalle es solo lectura.
 - **No:** getter `telefonoContacto` en `Prospecto`. Lo descartó el usuario durante la implementación. `ProspectoCard` elige entre celular y teléfono.
+- **Sí:** formatear fechas con `DateExtension`, no con helpers propios. Lo pidió el usuario durante la implementación. `FechaCreacion` queda en formato 24 h (`formatDate()`), no `hh:mm a`.
 - **Sí:** `pageSize` fijo en `25`. Es el valor del curl.
 - **Sí:** modelo de respuesta propio que calcula `hasMore` con `PaginaActual < PaginasTotales`. `MetaDataPagination` (solicitudes por estado) lee `hasMore` del JSON, y este endpoint no lo manda.
 - **No:** reusar o cambiar `MetaDataPagination`. Cambiarlo toca las listas por estado y comité.
