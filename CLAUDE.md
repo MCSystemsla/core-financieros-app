@@ -195,6 +195,17 @@ Spec: `specs/03-fiadores-ni-offline.md`.
 
 Spec: `specs/09-kiva-solicitud-sin-numero.md`.
 
+### NI: prospecciones
+
+Nicaragua only, online only. Creating and editing a prospecto come in later specs.
+
+- Entry: a "Prospecciones" `HomeItemCard` in `HomeItemsWidget`, visible with `Flavor.nicaragua` and a connection, no `TypeAction`. The guard matters, because `ni` code also reaches Costa Rica.
+- `GET /prospecciones` (`GetProspeccionesNiEndpoint`, `domain/repository/prospecciones/ni/`) sends `page`, `pageSize=25` and `direccion=primera` (meaning unknown, kept fixed as backend gave it), with no `database`. `ProspeccionesResponse` computes `hasMore` from `PaginaActual < PaginasTotales`, because the backend does not send it. Do not reuse `MetaDataPagination`.
+- `ProspeccionesNiScreen` (`screens/prospecciones/ni/`) provides its own `ProspeccionesNiCubit` (`cargar` = page 1 and pull-to-refresh, `cargarMas` = next page; a failed next page keeps the list and shows "Reintentar" at the bottom). Cards are `ProspectoCard`; tapping one opens `ProspectoDetalleSheet` (read-only, row data only, no HTTP).
+- `Fecha` arrives as UTC midnight: format it with `selectorFormat()` without `toLocal()`, or it shows one day earlier in Nicaragua.
+
+Spec: `specs/12-prospecciones-ni-listado.md`.
+
 ### Solicitudes by estado (paginated lists)
 
 Lists of credit requests filtered by `EstadoCredito` go through one cubit per country: `SolicitudesByEstadoHnCubit` (`bloc/solicitudes/hn/cubit/solicitudes_by_estado_hn/`) and `SolicitudesByEstadoNiCubit` (`bloc/solicitudes/ni/cubit/solicitudes_by_estado_ni/`, backed by `SolicitudesCreditoRepository.getSolicitudesByEstado` in `domain/repository/solicitudes_credito/ni/`). The NI cubit replaced the old `SolicitudNuevaByEstadoCubit`. Pattern:

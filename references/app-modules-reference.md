@@ -12,6 +12,7 @@ Leyenda: ✅ disponible · ❌ no disponible · 🌐 solo en línea · 🔒 requ
 | Cartera | ✅ | ✅ | ✅ | 🔒 `menuCartera` |
 | OTP (validación del cliente) | ✅ 🌐 | ❌ | ❌ | 🔒 `moduloOtp` |
 | Tutoriales | ❌ | ✅ 🌐 | ✅ 🌐 | — |
+| Prospecciones (listado) | ❌ | ✅ 🌐 | ❌ | — (SPEC 12) |
 
 ## Cartera
 
