@@ -1,5 +1,6 @@
 import 'package:core_financiero_app/src/api/endpoint.dart';
 import 'package:core_financiero_app/src/config/local_storage/local_storage.dart';
+import 'package:core_financiero_app/src/datasource/prospecciones/ni/crear_prospecto_request.dart';
 
 /// `GET /prospecciones` (Nicaragua). Sin `database`: la base viaja en el JWT.
 class GetProspeccionesNiEndpoint extends Endpoint {
@@ -34,5 +35,48 @@ class GetProspeccionesNiEndpoint extends Endpoint {
         'page': page.toString(),
         'pageSize': pageSize.toString(),
         'direccion': direccion,
+      };
+}
+
+/// `POST /prospecciones` (Nicaragua, SPEC 13). Sin `database`: la base viaja
+/// en el JWT. Mismo server temporal que el listado.
+class CreateProspectoNiEndpoint extends Endpoint {
+  final CrearProspectoRequest request;
+
+  CreateProspectoNiEndpoint({required this.request}) {
+    setApiUrl = GetProspeccionesNiEndpoint.prospeccionesApiUrl;
+  }
+
+  @override
+  Method get method => Method.post;
+
+  @override
+  String get path => '/prospecciones';
+
+  @override
+  Map<String, String> get headers => {
+        'Authorization': 'Bearer ${LocalStorage().jwt}',
+      };
+
+  @override
+  Map<String, dynamic> get body => request.toJson();
+}
+
+/// `GET /prospecciones/catalogos` (Nicaragua, SPEC 13): trae los orígenes.
+/// Mismo server temporal que el listado.
+class GetProspeccionesCatalogosNiEndpoint extends Endpoint {
+  GetProspeccionesCatalogosNiEndpoint() {
+    setApiUrl = GetProspeccionesNiEndpoint.prospeccionesApiUrl;
+  }
+
+  @override
+  Method get method => Method.get;
+
+  @override
+  String get path => '/prospecciones/catalogos';
+
+  @override
+  Map<String, String> get headers => {
+        'Authorization': 'Bearer ${LocalStorage().jwt}',
       };
 }
