@@ -8,6 +8,7 @@ import 'package:core_financiero_app/src/domain/repository/solicitudes_credito/ni
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/prospecciones/ni/crear/crear_prospecto_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/crear/descartar_prospecto_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/crear/prospecto_opcion_field.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
@@ -38,11 +39,45 @@ class CrearProspectoNiScreen extends StatelessWidget {
   }
 }
 
-class _CrearProspectoView extends StatelessWidget {
+class _CrearProspectoView extends StatefulWidget {
   const _CrearProspectoView();
 
   @override
+  State<_CrearProspectoView> createState() => _CrearProspectoViewState();
+}
+
+class _CrearProspectoViewState extends State<_CrearProspectoView> {
+  /// Evita abrir dos diálogos si el asesor toca "atrás" dos veces.
+  bool _confirmando = false;
+
+  /// Back del header y del sistema: con datos pide confirmación, vacío sale
+  /// directo. `Navigator.pop` no pasa por el `PopScope`, así que el
+  /// `pop(true)` del envío no pregunta.
+  Future<void> _intentarSalir() async {
+    if (_confirmando) return;
+    if (!context.read<CrearProspectoNiCubit>().state.tieneDatos) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    _confirmando = true;
+    final descartar = await confirmarDescartarProspecto(context);
+    _confirmando = false;
+    if (descartar == true && mounted) Navigator.of(context).pop();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _intentarSalir();
+      },
+      child: _contenido(),
+    );
+  }
+
+  Widget _contenido() {
     return BlocBuilder<CrearProspectoNiCubit, CrearProspectoNiState>(
       buildWhen: (anterior, actual) =>
           anterior.catalogosStatus != actual.catalogosStatus,
@@ -55,7 +90,7 @@ class _CrearProspectoView extends StatelessWidget {
             ScreenHeaderWidget(
               title: 'Nuevo prospecto',
               subtitle: 'Registra los datos del cliente potencial.',
-              onBack: () => Navigator.maybePop(context),
+              onBack: _intentarSalir,
             ),
             Expanded(
               child: switch (state.catalogosStatus) {
