@@ -8,9 +8,15 @@ class GetProspeccionesNiEndpoint extends Endpoint {
   /// No se sabe qué controla `direccion`; se manda fijo como en el curl.
   static const String direccion = 'primera';
 
+  /// Temporal: prospecciones vive en otro server mientras no esté en el
+  /// `apiUrl` de los api-key. Quitar cuando backend lo publique ahí.
+  static const String prospeccionesApiUrl = 'ni-core-financiero.mcsystem.net';
+
   final int page;
 
-  GetProspeccionesNiEndpoint({required this.page});
+  GetProspeccionesNiEndpoint({required this.page}) {
+    setApiUrl = prospeccionesApiUrl;
+  }
 
   @override
   Method get method => Method.get;

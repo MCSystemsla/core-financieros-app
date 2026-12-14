@@ -5,6 +5,8 @@ import 'package:core_financiero_app/src/presentation/bloc/prospecciones/ni/prosp
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/prospecto_card.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/prospecto_detalle_sheet.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/loading/loading_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
 import 'package:flutter/material.dart';
@@ -101,12 +103,8 @@ class _ProspeccionesViewState extends State<_ProspeccionesView> {
                     onPressed: cubit.cargar,
                   ),
                 // Pull-to-refresh con lista: la lista se queda mientras carga.
-                Status.inProgress when !hayLista => const Align(
-                    alignment: Alignment.topCenter,
-                    child: LinearProgressIndicator(
-                      color: RedesignColors.teal,
-                      backgroundColor: RedesignColors.tealTint,
-                    ),
+                Status.inProgress when !hayLista => const ModernLoadingWidget(
+                    message: 'Cargando prospectos...',
                   ),
                 Status.notStarted => const SizedBox.shrink(),
                 _ => RefreshIndicator(
@@ -143,7 +141,10 @@ class _ProspeccionesViewState extends State<_ProspeccionesView> {
         if (index >= state.prospectos.length) {
           return state.loadMoreError
               ? _ReintentarPie(onPressed: cubit.cargarMas)
-              : const _CargandoPie();
+              : const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20),
+                  child: LoadingWidget(),
+                );
         }
         final prospecto = state.prospectos[index];
         return ProspectoCard(
@@ -152,27 +153,6 @@ class _ProspeccionesViewState extends State<_ProspeccionesView> {
           onTap: () => ProspectoDetalleSheet.show(context, prospecto),
         );
       },
-    );
-  }
-}
-
-class _CargandoPie extends StatelessWidget {
-  const _CargandoPie();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 20),
-      child: Center(
-        child: SizedBox(
-          height: 26,
-          width: 26,
-          child: CircularProgressIndicator(
-            strokeWidth: 2.5,
-            color: RedesignColors.teal,
-          ),
-        ),
-      ),
     );
   }
 }

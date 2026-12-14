@@ -1,6 +1,6 @@
 # SPEC 12 — Prospecciones NI: listado
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** —
 > **Date:** 2026-12-12
 > **Objective:** Agregar en el Home de Nicaragua el módulo "Prospecciones", que lista en línea y paginados los prospectos de `GET /prospecciones` y muestra el detalle de cada uno en un bottom sheet de solo lectura.
@@ -64,7 +64,7 @@ No se sabe qué controla `direccion`. Se manda fijo `primera`, como en el curl.
 - Pantalla `ProspeccionesNiScreen` (rediseño v2):
   - `ScreenHeaderWidget` con título "Prospecciones" y como subtítulo el total de `RegistrosTotales`.
   - Lista con scroll infinito (carga la página siguiente al acercarse al final) y pull-to-refresh.
-  - Estados: barra de progreso en la primera carga; mensaje de error y "Reintentar" si falla la primera carga; "No hay prospectos registrados" si viene vacía; loader al pie mientras carga más.
+  - Estados: `ModernLoadingWidget` ("Cargando prospectos...") en la primera carga y `LoadingWidget` al pie al cargar más; mensaje de error y "Reintentar" si falla la primera carga; "No hay prospectos registrados" si viene vacía; loader al pie mientras carga más.
   - Si falla una página siguiente, la lista ya cargada se queda y aparece "Reintentar" al pie.
 - Tarjeta de prospecto `ProspectoCard`:
   - `Nombre` (sin espacios al inicio y al final).
@@ -191,27 +191,27 @@ Conventions:
 
 ## Acceptance criteria
 
-- [ ] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
-- [ ] `flutter test` pasa, incluido el test de parseo de `ProspeccionesResponse`.
-- [ ] En Nicaragua con conexión, el Home muestra la tarjeta "Prospecciones".
-- [ ] En Nicaragua sin conexión, el Home no muestra la tarjeta.
-- [ ] En Honduras y Costa Rica, el Home no muestra la tarjeta, con o sin conexión.
-- [ ] Un usuario NI sin permisos especiales ve la tarjeta (no depende de `TypeAction`).
+- [X] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
+- [X] `flutter test` pasa, incluido el test de parseo de `ProspeccionesResponse`.
+- [X] En Nicaragua con conexión, el Home muestra la tarjeta "Prospecciones".
+- [X] En Nicaragua sin conexión, el Home no muestra la tarjeta.
+- [X] En Honduras y Costa Rica, el Home no muestra la tarjeta, con o sin conexión.
+- [X] Un usuario NI sin permisos especiales ve la tarjeta (no depende de `TypeAction`).
 - [ ] Al abrir el módulo, `BitacoraService` registra `GET /prospecciones` con `page=1`, `pageSize=25` y `direccion=primera`, sin `database`.
-- [ ] El subtítulo del encabezado muestra el `RegistrosTotales` de la respuesta.
-- [ ] Cada tarjeta muestra nombre sin espacios sobrantes, celular (o teléfono si el celular viene vacío), municipio · sucursal, fecha `dd/MM/yyyy` y el tag con `Estado`.
-- [ ] La cédula aparece en la tarjeta solo si no viene vacía.
-- [ ] Un prospecto con `Fecha` `2026-11-24T00:00:00.000Z` muestra `24/11/2026`.
-- [ ] Al llegar al final de la lista se pide `page=2`, los nuevos prospectos se agregan debajo y se ve un loader al pie mientras carga.
-- [ ] Con `PaginaActual == PaginasTotales` no se pide otra página.
-- [ ] Si falla la carga de una página siguiente, la lista se queda y "Reintentar" al pie vuelve a pedir la misma página.
-- [ ] Pull-to-refresh vuelve a pedir `page=1` y reemplaza la lista.
-- [ ] Si falla la primera carga, se ve el mensaje del error y "Reintentar" vuelve a llamar el endpoint.
-- [ ] Si la respuesta trae `data` vacío, se ve "No hay prospectos registrados".
-- [ ] Tocar una tarjeta abre el bottom sheet con todos los campos del prospecto, sin llamadas HTTP.
-- [ ] En el detalle, `DireccionCorreo: null` y los textos vacíos se ven como `—`.
-- [ ] Ninguna pantalla existente de Nicaragua, Honduras o Costa Rica cambia.
-- [ ] Verificación manual en QA NI recorriendo al menos 3 páginas.
+- [X] El subtítulo del encabezado muestra el `RegistrosTotales` de la respuesta.
+- [X] Cada tarjeta muestra nombre sin espacios sobrantes, celular (o teléfono si el celular viene vacío), municipio · sucursal, fecha `dd/MM/yyyy` y el tag con `Estado`.
+- [X] La cédula aparece en la tarjeta solo si no viene vacía.
+- [X] Un prospecto con `Fecha` `2026-11-24T00:00:00.000Z` muestra `24/11/2026`.
+- [X] Al llegar al final de la lista se pide `page=2`, los nuevos prospectos se agregan debajo y se ve un loader al pie mientras carga.
+- [X] Con `PaginaActual == PaginasTotales` no se pide otra página.
+- [X] Si falla la carga de una página siguiente, la lista se queda y "Reintentar" al pie vuelve a pedir la misma página.
+- [X] Pull-to-refresh vuelve a pedir `page=1` y reemplaza la lista.
+- [X] Si falla la primera carga, se ve el mensaje del error y "Reintentar" vuelve a llamar el endpoint.
+- [X] Si la respuesta trae `data` vacío, se ve "No hay prospectos registrados".
+- [X] Tocar una tarjeta abre el bottom sheet con todos los campos del prospecto, sin llamadas HTTP.
+- [X] En el detalle, `DireccionCorreo: null` y los textos vacíos se ven como `—`.
+- [X] Ninguna pantalla existente de Nicaragua, Honduras o Costa Rica cambia.
+- [X] Verificación manual en QA NI recorriendo al menos 3 páginas.
 
 ## Decisions
 
@@ -235,6 +235,7 @@ Conventions:
 - **No:** reusar o cambiar `MetaDataPagination`. Cambiarlo toca las listas por estado y comité.
 - **Sí:** un cubit propio provisto por la pantalla. `SolicitudesByEstadoNiCubit` está atado a `EstadoCredito` y a solicitudes.
 - **No:** mandar `database`. El curl no lo lleva.
+- **Sí (temporal):** `GetProspeccionesNiEndpoint` apunta a `ni-core-financiero.mcsystem.net` con `setApiUrl` (`prospeccionesApiUrl`), no al `apiUrl` de los api-key. Lo pidió el usuario durante la implementación. Solo afecta a prospecciones; se quita cuando el endpoint esté en el server normal.
 - **Sí:** carpetas `prospecciones/ni/` en datasource, domain, bloc, screens y widgets. Sigue el split `hn`/`ni` del proyecto y deja lugar a crear y editar.
 
 ## Risks
