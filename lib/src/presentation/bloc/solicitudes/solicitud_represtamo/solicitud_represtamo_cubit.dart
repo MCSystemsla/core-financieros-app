@@ -22,7 +22,7 @@ class SolicitudReprestamoCubit extends Cubit<SolicitudReprestamoState> {
   Future<void> createSolicitudReprestamo() async {
     emit(state.copyWith(status: Status.inProgress));
     try {
-      final (isOk, msg, numeroSolicitud, solciitudId, tipoSolicitudId) =
+      final (isOk, msg, numeroSolicitud, solciitudId, tipoSolicitudId, _) =
           await _solicitudesCreditoRepository.createSolicitudReprestamo(
         solicitudReprestamo: SolicitudReprestamo(
           isOffline: state.isOffline,
@@ -213,6 +213,7 @@ class SolicitudReprestamoCubit extends Cubit<SolicitudReprestamoState> {
       fechaDesembolso:
           _preferDate(state.fechaDesembolso, prev?.fechaDesembolso),
       hasVerified: boolPrefer(state.hasVerified, prev?.hasVerified),
+      numeroSolicitud: _prefer(state.numeroSolicitud, prev?.numeroSolicitud),
       isDone: boolPrefer(state.isDone, prev?.isDone),
       prestamoInteres: state.tasaInteres == 0
           ? (prev?.prestamoInteres ?? 0)

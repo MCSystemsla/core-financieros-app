@@ -64,7 +64,7 @@ class AnalisisMenorMilNiCubit extends Cubit<AnalisisMenorMilNiState> {
       AnalisisSolicitudesInterceptorType.nueva =>
         'RELACIONMAXRAZONCUOTACREDITONUEVO',
       AnalisisSolicitudesInterceptorType.represtamo =>
-        'RELACIONMAXRAZONCUOTACREDITOREPRESTAMO',
+        'RELACIONMAXRAZONCUOTACREDITONUEVO',
       _ => throw Exception('Tipo de solicitud no soportado $tipoSolicitud'),
     };
 
@@ -143,7 +143,8 @@ class AnalisisMenorMilNiCubit extends Cubit<AnalisisMenorMilNiState> {
           parentescoReferenciaCodigo3: state.parentescoReferenciaCodigo3,
           margenBrutoNegocio: margenBrutoNegocioCalc,
           disponidadFamiliar: saldoDisponibleUnidadFamiliarCalc,
-          dppPorcentaje: double.tryParse(relacionMinRazonCuota?.valor ?? '') ?? 0,
+          dppPorcentaje:
+              double.tryParse(relacionMinRazonCuota?.valor ?? '') ?? 0,
           dpp: relacionMinRazonCuotaCalc,
           nombreInstitucionLicencia: state.nombreInstitucionLicencia,
           nombreInstitucionMatricula: state.nombreInstitucionMatricula,
@@ -314,25 +315,6 @@ class AnalisisMenorMilNiCubit extends Cubit<AnalisisMenorMilNiState> {
   void onFieldChanged(AnalisisMenorMilNiState Function() copyWithFn) {
     emit(copyWithFn());
     autoSaveHelper.trigger();
-  }
-
-  /// Limpia la referencia adicional cuando el asesor la quita, para que no se
-  /// envíe ni quede en el borrador.
-  void quitarReferencia3() {
-    onFieldChanged(
-      () => state.copyWith(
-        nombreReferencia3: '',
-        cedulaReferencia3: '',
-        direccionReferencia3: '',
-        telefonoReferencia3: '',
-        lugarTrabajoReferencia3: '',
-        aniosConocerReferido3: 0,
-        parentescoReferenciaCodigo3: '',
-        resultadoVerificacion3: '',
-        objEmpleadoVerificaReferenciaId3: '',
-        fechaVerificacion3: '',
-      ),
-    );
   }
 
   void loadFromLocalDb(NuevaMenorMilLocalDb? solicitud) {

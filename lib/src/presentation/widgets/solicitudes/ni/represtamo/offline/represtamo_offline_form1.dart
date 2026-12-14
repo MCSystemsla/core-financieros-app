@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/formatter/dash_formater.dart';
@@ -43,7 +44,9 @@ class _ReprestamoOfflineForm1State extends State<ReprestamoOfflineForm1>
   DateTime? _selectedDate;
 
   Future<void> selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento del documento',
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(1930),
@@ -158,7 +161,7 @@ class _ReprestamoOfflineForm1State extends State<ReprestamoOfflineForm1>
             key: formKey,
             child: Column(
               children: [
-                if (widget.solicitud.errorMsg!.isNotEmpty) ...[
+                if ((widget.solicitud.errorMsg ?? '').isNotEmpty) ...[
                   const Gap(30),
                   Padding(
                     padding:
@@ -255,7 +258,7 @@ class _ReprestamoOfflineForm1State extends State<ReprestamoOfflineForm1>
                     UpperCaseTextFormatter(),
                   ],
                   icon: Icon(
-                    Icons.edit_document,
+                    Icons.credit_card,
                     color: AppColors.getPrimaryColor(),
                   ),
                   title: 'Cedula',
@@ -277,7 +280,7 @@ class _ReprestamoOfflineForm1State extends State<ReprestamoOfflineForm1>
                   validator: (value) => ClassValidator.validateRequired(value),
                   initialValue: celularReprestamo!,
                   icon: Icon(
-                    Icons.person,
+                    Icons.smartphone,
                     color: AppColors.getPrimaryColor(),
                   ),
                   title: 'Celular',

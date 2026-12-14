@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/presentation/bloc/lang/lang_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
@@ -46,7 +47,9 @@ class _AnalisisMayorAMilConstanciasLicenciasPermisosHNState
   Future<void> selectDateFechaEmision(BuildContext context) async {
     final cubit = context.read<AnalisisNuevaMayorMilHnCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.emision,
+      titulo: 'Emisión del permiso',
       context: context,
       initialDate: fechaEmisionPermiso,
       firstDate: DateTime(2000),
@@ -67,7 +70,9 @@ class _AnalisisMayorAMilConstanciasLicenciasPermisosHNState
 
   Future<void> selectDateFechaVencimiento(BuildContext context) async {
     final cubit = context.read<AnalisisNuevaMayorMilHnCubit>();
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento del permiso',
       context: context,
       initialDate: fechaVencimientoPermiso,
       firstDate: DateTime.now(),
@@ -89,7 +94,9 @@ class _AnalisisMayorAMilConstanciasLicenciasPermisosHNState
   Future<void> selectDateFechaEmisionLicencia(BuildContext context) async {
     final cubit = context.read<AnalisisNuevaMayorMilHnCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.emision,
+      titulo: 'Emisión de la licencia',
       context: context,
       initialDate: fechaEmisionLicencia,
       lastDate: DateTime.now(),
@@ -110,7 +117,9 @@ class _AnalisisMayorAMilConstanciasLicenciasPermisosHNState
   Future<void> selectDateFechaVencimientoLicencia(BuildContext context) async {
     final cubit = context.read<AnalisisNuevaMayorMilHnCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento de la licencia',
       context: context,
       initialDate: fechaVencimientoLicencia,
       lastDate: DateTime(2101),

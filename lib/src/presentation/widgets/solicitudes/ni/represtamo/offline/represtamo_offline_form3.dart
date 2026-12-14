@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/objectbox.g.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
@@ -14,7 +15,6 @@ import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dar
 import 'package:flutter/material.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
-import 'package:core_financiero_app/src/config/helpers/format/format_field.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/represtamo_responses_local_db.dart';
 import 'package:core_financiero_app/src/presentation/bloc/lang/lang_cubit.dart';
@@ -30,6 +30,8 @@ import 'package:core_financiero_app/src/utils/extensions/date/date_extension.dar
 import 'package:core_financiero_app/src/utils/extensions/double/double_extension.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_multi_formatter/formatters/money_input_enums.dart';
+import 'package:flutter_multi_formatter/formatters/money_input_formatter.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
@@ -74,9 +76,14 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
         h.year == date.year && h.month == date.month && h.day == date.day);
   }
 
+  DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
   Future<void> selectDate(BuildContext context) async {
     DateTime now = DateTime.now();
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.primerPago,
+      fechaReferencia: fechaDesembolso,
       context: context,
       initialDate: fechaPrimerPago,
       firstDate: DateTime.now(),
@@ -98,12 +105,13 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
         ).showDialog(context, dialogType: DialogType.warning);
         return;
       }
-      if (picked.isAtSameMomentAs(fechaDesembolso ?? DateTime.now())) {
+      if (!_dateOnly(picked)
+          .isAfter(_dateOnly(fechaDesembolso ?? DateTime.now()))) {
         CustomAlertDialog(
           onDone: () => context.pop(),
           context: context,
           title:
-              'La Fecha de primer pago no puede ser igual a la fecha de desembolso',
+              'La Fecha de primer pago debe ser posterior a la fecha de desembolso',
         ).showDialog(context, dialogType: DialogType.warning);
         return;
       }
@@ -121,7 +129,8 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
   Future<void> selectFechaDesembolso(BuildContext context) async {
     DateTime now = DateTime.now();
     DateTime today = DateTime(now.year, now.month, now.day);
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.desembolso,
       context: context,
       initialDate: fechaDesembolso,
       firstDate: DateTime.now(),
@@ -143,12 +152,13 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
         ).showDialog(context, dialogType: DialogType.warning);
         return;
       }
-      if (picked.isAtSameMomentAs(fechaPrimerPago ?? DateTime.now())) {
+      if (fechaPrimerPago != null &&
+          !_dateOnly(picked).isBefore(_dateOnly(fechaPrimerPago!))) {
         CustomAlertDialog(
           onDone: () => context.pop(),
           context: context,
           title:
-              'La Fecha de desembolso no puede ser igual a la fecha de primer pago',
+              'La Fecha de desembolso debe ser anterior a la fecha de primer pago',
         ).showDialog(context, dialogType: DialogType.warning);
         return;
       }
@@ -249,8 +259,11 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
             OutlineTextfieldWidget(
               initialValue: monto,
               inputFormatters: [
-                CurrencyInputFormatter(),
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9,]')),
+                MoneyInputFormatter(
+                  leadingSymbol: '',
+                  thousandSeparator: ThousandSeparator.Comma,
+                  mantissaLength: 0,
+                ),
                 LengthLimitingTextInputFormatter(9),
               ],
               icon: Icon(
@@ -263,7 +276,7 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
               validator: (value) => ClassValidator.validateRequired(value),
               isValid: null,
               onChange: (value) {
-                monto = value.replaceAll(',', '.');
+                monto = value.replaceAll(',', '');
                 cubit.onFieldChanged(
                   () => cubit.state.copyWith(
                     monto: int.tryParse(monto ?? '0'),
@@ -275,7 +288,7 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
             OutlineTextfieldWidget(
               readOnly: true,
               icon: Icon(
-                Icons.price_change,
+                Icons.calendar_today,
                 color: AppColors.getPrimaryColor(),
               ),
               title: 'Fecha Desembolso',
@@ -352,7 +365,7 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
                 LengthLimitingTextInputFormatter(2),
               ],
               icon: Icon(
-                Icons.price_change,
+                Icons.schedule,
                 color: AppColors.getPrimaryColor(),
               ),
               validator: (value) => ClassValidator.validateRequired(value),
@@ -377,7 +390,7 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
               readOnly: true,
               onTap: () => selectDate(context),
               icon: Icon(
-                Icons.payment,
+                Icons.calendar_today,
                 color: AppColors.getPrimaryColor(),
               ),
               title: 'Fecha de Primer Pago Solicitud',
@@ -392,7 +405,7 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
                 UpperCaseTextFormatter(),
               ],
               icon: Icon(
-                Icons.remove_red_eye,
+                Icons.note,
                 color: AppColors.getPrimaryColor(),
               ),
               title: 'Observacion',
@@ -424,8 +437,9 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
                     ).showDialog(context, dialogType: DialogType.warning);
                     return;
                   }
-                  if ((double.tryParse(monto ?? '0') ?? 0) <
-                      montoMinimo!.toDouble()) {
+                  if (montoMinimo != null &&
+                      (double.tryParse(monto ?? '0') ?? 0) <
+                          montoMinimo!.toDouble()) {
                     CustomAlertDialog(
                       context: context,
                       title:
@@ -434,8 +448,9 @@ class _ReprestamoOfflineForm3State extends State<ReprestamoOfflineForm3>
                     ).showDialog(context, dialogType: DialogType.warning);
                     return;
                   }
-                  if ((double.tryParse(monto ?? '0') ?? 0) >
-                      montoMaximo!.toDouble()) {
+                  if (montoMaximo != null &&
+                      (double.tryParse(monto ?? '0') ?? 0) >
+                          montoMaximo!.toDouble()) {
                     CustomAlertDialog(
                       context: context,
                       title:

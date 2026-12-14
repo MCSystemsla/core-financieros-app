@@ -448,6 +448,7 @@ class _HipotecarioFormState extends State<_HipotecarioForm> {
                       context,
                       initialDate: fechaInscripcion ?? DateTime.now(),
                       lastDate: DateTime.now(),
+                      titulo: 'Fecha de inscripción',
                     );
                     if (pickedDate == null) return;
                     setState(() {

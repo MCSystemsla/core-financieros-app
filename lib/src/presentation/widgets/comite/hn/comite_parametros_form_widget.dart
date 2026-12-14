@@ -25,6 +25,7 @@ class _ComiteParametrosFormState extends State<ComiteParametrosForm> {
   initState() {
     super.initState();
     alVencimiento = (widget.data.alVencimiento ?? false);
+    final comisionFinanciada = widget.data.comisionFinanciada ?? false;
 
     final cubit = context.read<ComiteAprobacionCubit>();
     final cubitCalculos = context.read<ComiteCalculoDatosCubit>();
@@ -35,11 +36,13 @@ class _ComiteParametrosFormState extends State<ComiteParametrosForm> {
         // cuotaNivelada: widget.data.cuotaNivelada ?? true,
         cuotaNivelada: true,
         promotorId: widget.data.oficialCreditoID ?? 0,
+        comisionFinanciada: comisionFinanciada,
       ),
     );
     cubitCalculos.onFieldChanged(
       () => cubitCalculos.state.copyWith(
         esRestructuracion: widget.data.esReestructuracion ?? false,
+        finaciaComisionYSeguros: comisionFinanciada,
       ),
     );
   }
@@ -150,10 +153,16 @@ class _ComiteParametrosFormState extends State<ComiteParametrosForm> {
                       title: 'Financiar comision y seguros',
                       subtitle: 'Financiara la comision y seguros?',
                       value: state.finaciaComisionYSeguros,
+                      enabled: false,
                       onChanged: (v) {
                         calculosCubit.onFieldChanged(
                           () => state.copyWith(
                             finaciaComisionYSeguros: v,
+                          ),
+                        );
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            comisionFinanciada: v,
                           ),
                         );
                       },

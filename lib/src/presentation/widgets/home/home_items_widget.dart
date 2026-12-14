@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/config/helpers/greeting/greeting.dart';
+import 'package:core_financiero_app/src/config/helpers/orientacion/orientacion_pantalla.dart';
 import 'package:core_financiero_app/src/config/local_storage/local_storage.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/flavor/flavor.dart';
@@ -9,7 +10,9 @@ import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.da
 import 'package:core_financiero_app/src/presentation/bloc/internet_connection/internet_connection_cubit.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/cartera_screen.dart';
 import 'package:core_financiero_app/src/presentation/screens/otp/otp_screen.dart';
+import 'package:core_financiero_app/src/presentation/screens/prospecciones/ni/prospecciones_ni_screen.dart';
 import 'package:core_financiero_app/src/presentation/screens/tutorials/tutorials_screen.dart';
+import 'package:core_financiero_app/src/presentation/widgets/home/navidad/tarjeta_saludo_festivo_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
 import 'package:core_financiero_app/src/utils/extensions/push_with_sync_check/push_with_sync_check.dart';
@@ -59,9 +62,11 @@ class HomeItemsWidget extends StatelessWidget {
         ),
         color: const Color(0xff7A3FD4),
         gradientColor: const Color(0xff6A2FC4),
-        onTap: () => context.pushWithSyncCheck(
-          connectionStatus: connection.connectionStatus,
-          destination: const OtpScreen(),
+        onTap: () => OrientacionPantalla.abrirEnPortrait(
+          () => context.pushWithSyncCheck(
+            connectionStatus: connection.connectionStatus,
+            destination: const OtpScreen(),
+          ),
         ),
       ),
       HomeItemCard(
@@ -76,17 +81,56 @@ class HomeItemsWidget extends StatelessWidget {
         ),
         color: const Color(0xff4C5DD1),
         gradientColor: const Color(0xff3B49B0),
-        onTap: () {
-          Navigator.push(
+        onTap: () => OrientacionPantalla.abrirEnPortrait(
+          () => Navigator.push(
             context,
             MaterialPageRoute(
               builder: (_) => const TutorialsScreen(),
             ),
-          );
-        },
+          ),
+        ),
+      ),
+      HomeItemCard(
+        visible: (connection.connectionStatus == ConnectionStatus.connected &&
+            flavor == Flavor.nicaragua),
+        title: 'Prospecciones',
+        subtitle: 'Clientes potenciales',
+        icon: const Icon(
+          Icons.person_search_outlined,
+          color: AppColors.white,
+          size: 22,
+        ),
+        color: const Color(0xffD98A2B),
+        gradientColor: const Color(0xffC0741A),
+        onTap: () => OrientacionPantalla.abrirEnPortrait(
+          () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ProspeccionesNiScreen(),
+            ),
+          ),
+        ),
       ),
     ];
     final visibleItems = homeItemData.where((e) => e.visible).toList();
+
+    // En landscape las tarjetas verticales de 2 columnas no caben en el alto:
+    // se usan más columnas y tarjetas más anchas que altas.
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final SliverGridDelegate gridDelegate = isLandscape
+        ? const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 240,
+            crossAxisSpacing: 14,
+            mainAxisSpacing: 14,
+            childAspectRatio: 1.2,
+          )
+        : const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 14,
+            mainAxisSpacing: 14,
+            childAspectRatio: 0.86,
+          );
 
     if (visibleItems.isEmpty) {
       return const EmptyListWidget(
@@ -100,6 +144,7 @@ class HomeItemsWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const _GreetingsWidget(),
+          const TarjetaSaludoFestivoWidget(),
           const Padding(
             padding: EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 12),
             child: Text(
@@ -118,12 +163,7 @@ class HomeItemsWidget extends StatelessWidget {
               padding: EdgeInsets.zero,
               physics: const NeverScrollableScrollPhysics(),
               shrinkWrap: true,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 14,
-                childAspectRatio: 0.86,
-              ),
+              gridDelegate: gridDelegate,
               itemCount: visibleItems.length,
               itemBuilder: (BuildContext context, int index) => _ItemWidget(
                 homeItemCard: visibleItems[index],

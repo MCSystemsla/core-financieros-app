@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
@@ -82,7 +83,9 @@ class _UpdateSolicitudNuevaMenorForm1State
     //   fechaEmisionCedula!.month,
     //   fechaEmisionCedula!.day,
     // );
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento del documento',
       context: context,
       initialDate: _selectedDate,
       keyboardType: TextInputType.datetime,
@@ -113,7 +116,9 @@ class _UpdateSolicitudNuevaMenorForm1State
   }
 
   Future<void> selectEmisionFecha(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.emision,
+      titulo: 'Emisión del documento',
       context: context,
       initialDate: fechaEmisionCedula,
       firstDate: DateTime(1930),
@@ -154,7 +159,8 @@ class _UpdateSolicitudNuevaMenorForm1State
       now.day,
     );
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.nacimiento,
       context: context,
       initialDate: fechaNacimiento,
       firstDate: maxAgeClient,
@@ -326,7 +332,6 @@ class _UpdateSolicitudNuevaMenorForm1State
                     const Gap(30),
                     OutlineTextfieldWidget(
                       isRequired: true,
-                      readOnly: true,
                       initialValue: state.nombre1,
                       hintText: 'Ingresa Nombre 1',
                       icon: Icon(Icons.person,
@@ -350,7 +355,6 @@ class _UpdateSolicitudNuevaMenorForm1State
                     ),
                     const Gap(30),
                     OutlineTextfieldWidget(
-                      readOnly: true,
                       initialValue: state.nombre2,
                       hintText: 'Ingresa Nombre 2',
                       // validator: (value) => ClassValidator.validateRequired(value),
@@ -373,7 +377,6 @@ class _UpdateSolicitudNuevaMenorForm1State
                     ),
                     const Gap(30),
                     OutlineTextfieldWidget(
-                      readOnly: true,
                       initialValue: state.nombre3,
                       hintText: 'Ingresa Nombre 3',
                       icon: Icon(Icons.person,
@@ -396,7 +399,6 @@ class _UpdateSolicitudNuevaMenorForm1State
                     ),
                     const Gap(30),
                     OutlineTextfieldWidget(
-                      readOnly: true,
                       initialValue: state.apellido1,
                       isRequired: true,
                       hintText: 'Ingresa Apellido 1',
@@ -421,7 +423,6 @@ class _UpdateSolicitudNuevaMenorForm1State
                     ),
                     const Gap(30),
                     OutlineTextfieldWidget(
-                      readOnly: true,
                       initialValue: state.apellido2,
                       hintText: 'Ingresa Apellido 2',
                       icon: Icon(Icons.person,
@@ -443,7 +444,6 @@ class _UpdateSolicitudNuevaMenorForm1State
                     ),
                     const Gap(30),
                     OutlineTextfieldWidget(
-                      readOnly: true,
                       initialValue: state.apellido3,
                       hintText: 'Ingresa Apellido 3',
                       icon: Icon(Icons.person,
@@ -540,7 +540,6 @@ class _UpdateSolicitudNuevaMenorForm1State
                     OutlineTextfieldWidget(
                       initialValue: state.cedula,
                       isRequired: true,
-                      readOnly: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
                       hintText: 'Ingresa Documento',
@@ -553,13 +552,13 @@ class _UpdateSolicitudNuevaMenorForm1State
                       textInputType: TextInputType.number,
                       textCapitalization: TextCapitalization.none,
                       title: 'Número de Documento',
-                      // onChange: (value) {
-                      //   cubit.onFieldChanged(
-                      //     () => cubit.state.copyWith(
-                      //       cedula: value,
-                      //     ),
-                      //   );
-                      // },
+                      onChange: (value) {
+                        cubit.onFieldChanged(
+                          () => state.copyWith(
+                            cedula: value,
+                          ),
+                        );
+                      },
                     ),
                     const Gap(30),
                     OutlineTextfieldWidget(

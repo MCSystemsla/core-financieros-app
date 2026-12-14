@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/orientacion/orientacion_pantalla.dart';
 import 'package:core_financiero_app/src/config/local_storage/local_storage.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
@@ -9,6 +10,7 @@ import 'package:core_financiero_app/src/presentation/bloc/internet_connection/in
 import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/analisis_interceptor_by_flavor.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/hn/analisis_solicitudes_hn_offline_screen.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/hn/supervisiones/select_tipo_supervision_hn_screen.dart';
+import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/ni/analisis_solicitudes_ni_offline_screen.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/comite_screen_hn.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/reportes/hn/reportes_screen_hn.dart';
 import 'package:core_financiero_app/src/presentation/screens/forms/kiva_history_request.dart';
@@ -22,6 +24,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+/// Ancho del panel lateral (encabezado) en landscape.
+const _sidePanelWidth = 300.0;
+
+/// Ancho máximo de la lista de módulos en landscape, para que las filas no
+/// se estiren de borde a borde en pantallas anchas.
+const _contentMaxWidth = 640.0;
+
+/// Menú de Cartera.
+///
+/// Permite landscape ([PermiteLandscapeMixin]). Los módulos que abre no están
+/// adaptados, así que se abren con [OrientacionPantalla.abrirEnPortrait].
 class CarteraScreen extends StatefulWidget {
   const CarteraScreen({super.key});
 
@@ -29,47 +42,110 @@ class CarteraScreen extends StatefulWidget {
   State<CarteraScreen> createState() => _CarteraScreenState();
 }
 
-class _CarteraScreenState extends State<CarteraScreen> {
+class _CarteraScreenState extends State<CarteraScreen>
+    with PermiteLandscapeMixin {
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
           context.push('/');
         }
       },
-      child: const Scaffold(
+      child: Scaffold(
         backgroundColor: RedesignColors.background,
         body: SafeArea(
           bottom: false,
-          child: _CarteraContentWidget(),
+          child: isLandscape
+              ? const _CarteraLandscapeLayout()
+              : const _CarteraPortraitLayout(),
         ),
       ),
     );
   }
 }
 
-class _CarteraContentWidget extends StatelessWidget {
-  const _CarteraContentWidget();
+class _CarteraHeader extends StatelessWidget {
+  const _CarteraHeader();
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return ScreenHeaderWidget(
+      title: 'home.item5'.tr(),
+      subtitle: 'cartera.description'.tr(),
+      onBack: () => context.push('/'),
+    );
+  }
+}
+
+class _CarteraSections extends StatelessWidget {
+  const _CarteraSections();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SolicitudesAnalisisSection(),
+        _KivaSection(),
+        _SeguimientoSection(),
+      ],
+    );
+  }
+}
+
+class _CarteraPortraitLayout extends StatelessWidget {
+  const _CarteraPortraitLayout();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ScreenHeaderWidget(
-            title: 'home.item5'.tr(),
-            subtitle: 'cartera.description'.tr(),
-            onBack: () => context.push('/'),
-          ),
-          const Gap(24),
-          const _SolicitudesAnalisisSection(),
-          const _KivaSection(),
-          const _SeguimientoSection(),
-          const Gap(28),
+          _CarteraHeader(),
+          Gap(24),
+          _CarteraSections(),
+          Gap(28),
         ],
       ),
+    );
+  }
+}
+
+/// Landscape: encabezado en un panel a la izquierda y los módulos a la
+/// derecha, cada lado con su propio scroll.
+class _CarteraLandscapeLayout extends StatelessWidget {
+  const _CarteraLandscapeLayout();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(
+          width: _sidePanelWidth,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(bottom: 16),
+            child: _CarteraHeader(),
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(top: 16, bottom: 28),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _contentMaxWidth),
+                child: const _CarteraSections(),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -95,7 +171,9 @@ class _SolicitudesAnalisisSection extends StatelessWidget {
               title: 'Solicitudes',
               subtitle: 'Comercial, asalariado, grupal y asignaciones',
               onPressed: () {
-                context.push('/solicitudes');
+                OrientacionPantalla.abrirEnPortrait(
+                  () => context.push('/solicitudes'),
+                );
               },
             ),
             // if (flavor == Flavor.honduras)
@@ -106,20 +184,24 @@ class _SolicitudesAnalisisSection extends StatelessWidget {
               title: 'Análisis',
               subtitle: 'Capacidad de pago, fiadores y garantías',
               onPressed: () {
-                state.connectionStatus == ConnectionStatus.connected
-                    ? Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const AnalisisInterceptorByFlavor(),
-                        ),
-                      )
-                    : Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              const AnalisisSolicitudesHnOfflineScreen(),
-                        ),
-                      );
+                final isConnected =
+                    state.connectionStatus == ConnectionStatus.connected;
+                OrientacionPantalla.abrirEnPortrait(
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => isConnected
+                          ? const AnalisisInterceptorByFlavor()
+                          : switch (flavor) {
+                              Flavor.nicaragua =>
+                                const AnalisisSolicitudesNiOfflineScreen(),
+                              Flavor.honduras =>
+                                const AnalisisSolicitudesHnOfflineScreen(),
+                              _ => const SizedBox(),
+                            },
+                    ),
+                  ),
+                );
               },
             ),
             if (flavor == Flavor.honduras &&
@@ -133,10 +215,12 @@ class _SolicitudesAnalisisSection extends StatelessWidget {
                 subtitle: 'Crédito, riesgo y regional',
                 tag: 'Solo en línea',
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const SelectTipoSupervisionHnScreen(),
+                  OrientacionPantalla.abrirEnPortrait(
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const SelectTipoSupervisionHnScreen(),
+                      ),
                     ),
                   );
                 },
@@ -173,9 +257,11 @@ class _KivaSection extends StatelessWidget {
                 title: 'cartera.kiva'.tr(),
                 subtitle: 'cartera.kiva_description'.tr(),
                 onPressed: () {
-                  state.connectionStatus == ConnectionStatus.connected
-                      ? context.push('/cartera/formulario-kiva')
-                      : context.push('/cartera/kiva-offline');
+                  final ruta =
+                      state.connectionStatus == ConnectionStatus.connected
+                          ? '/cartera/formulario-kiva'
+                          : '/cartera/kiva-offline';
+                  OrientacionPantalla.abrirEnPortrait(() => context.push(ruta));
                 },
               ),
             if (state.connectionStatus == ConnectionStatus.connected &&
@@ -188,10 +274,12 @@ class _KivaSection extends StatelessWidget {
                 subtitle: 'Solicitudes Kiva ya enviadas',
                 tag: 'Solo en línea',
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const KivaHistoryRequestScreen(),
+                  OrientacionPantalla.abrirEnPortrait(
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const KivaHistoryRequestScreen(),
+                      ),
                     ),
                   );
                 },
@@ -227,10 +315,12 @@ class _SeguimientoSection extends StatelessWidget {
                 subtitle: 'Resoluciones individuales y grupales',
                 tag: 'Solo en línea',
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const ComiteScreenHn(),
+                  OrientacionPantalla.abrirEnPortrait(
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ComiteScreenHn(),
+                      ),
                     ),
                   );
                 },
@@ -263,10 +353,12 @@ class _SeguimientoSection extends StatelessWidget {
                 subtitle: 'Reportes de cartera y colocación',
                 tag: 'Solo en línea',
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const ReportesScreenHn(),
+                  OrientacionPantalla.abrirEnPortrait(
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ReportesScreenHn(),
+                      ),
                     ),
                   );
                 },

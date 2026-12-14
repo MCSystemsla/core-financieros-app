@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/objectbox.g.dart';
@@ -98,7 +99,9 @@ class __FormContentState extends State<_FormContent>
       DateTime(date.year, date.month, date.day);
 
   Future<void> selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.primerPago,
+      fechaReferencia: fechaDesembolso,
       context: context,
       initialDate: fechaPrimerPago,
       firstDate: DateTime.now(),
@@ -145,7 +148,8 @@ class __FormContentState extends State<_FormContent>
     DateTime now = DateTime.now();
     DateTime today = DateTime(now.year, now.month, now.day);
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.desembolso,
       context: context,
       initialDate: fechaDesembolso,
       firstDate: DateTime.now(),
@@ -272,7 +276,7 @@ class __FormContentState extends State<_FormContent>
                 OutlineTextfieldWidget(
                   readOnly: true,
                   icon: Icon(
-                    Icons.price_change,
+                    Icons.calendar_today,
                     color: AppColors.getPrimaryColor(),
                   ),
                   title: 'Fecha Desembolso',
@@ -340,7 +344,7 @@ class __FormContentState extends State<_FormContent>
                     LengthLimitingTextInputFormatter(2),
                   ],
                   icon: Icon(
-                    Icons.price_change,
+                    Icons.schedule,
                     color: AppColors.getPrimaryColor(),
                   ),
                   validator: (value) => ClassValidator.validateIntValue(value),
@@ -364,7 +368,7 @@ class __FormContentState extends State<_FormContent>
                   readOnly: true,
                   onTap: () => selectDate(context),
                   icon: Icon(
-                    Icons.payment,
+                    Icons.calendar_today,
                     color: AppColors.getPrimaryColor(),
                   ),
                   title: 'Fecha de Primer Pago Solicitud',
@@ -378,7 +382,7 @@ class __FormContentState extends State<_FormContent>
                     UpperCaseTextFormatter(),
                   ],
                   icon: Icon(
-                    Icons.remove_red_eye,
+                    Icons.note,
                     color: AppColors.getPrimaryColor(),
                   ),
                   title: 'Observación',

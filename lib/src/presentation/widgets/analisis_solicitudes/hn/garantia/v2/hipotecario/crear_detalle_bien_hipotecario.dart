@@ -348,6 +348,7 @@ class _CrearDetalleBienHipotecarioState
                       context,
                       initialDate: DateTime.now(),
                       lastDate: DateTime.now(),
+                      titulo: 'Fecha de inscripción',
                     );
                     if (pickedDate == null) return;
                     setState(() {

@@ -98,7 +98,7 @@ class _EstadoResultadoForm extends StatelessWidget {
       AnalisisSolicitudesInterceptorType.nueva =>
         'RELACIONMAXRAZONCUOTACREDITONUEVO',
       AnalisisSolicitudesInterceptorType.represtamo =>
-        'RELACIONMAXRAZONCUOTACREDITOREPRESTAMO',
+        'RELACIONMAXRAZONCUOTACREDITONUEVO',
       _ => throw Exception('Tipo de solicitud no soportado $tipoSolicitud'),
     };
 

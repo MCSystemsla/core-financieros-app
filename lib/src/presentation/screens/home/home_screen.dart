@@ -1,6 +1,7 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/config/helpers/catalogo_sync/catalogo_sync.dart';
+import 'package:core_financiero_app/src/config/helpers/orientacion/orientacion_pantalla.dart';
 import 'package:core_financiero_app/src/datasource/flavor/flavor.dart';
 import 'package:core_financiero_app/src/domain/repository/kiva/responses/responses_repository.dart';
 import 'package:core_financiero_app/src/presentation/bloc/biometric/biometric_cubit.dart';
@@ -11,6 +12,7 @@ import 'package:core_financiero_app/src/presentation/bloc/kiva/no_images_kivas_o
 import 'package:core_financiero_app/src/presentation/widgets/home/home_banner_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/home/home_items_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/home/low_storage_warning/low_storage_warning_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/home/navidad/nevada_navidena_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/alert/no_images_kivas_on_history_alert.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dialogs/download_catalogos_dialog_hn.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dialogs/downsloading_catalogos_widget.dart';
@@ -87,12 +89,12 @@ class _HomeScreenState extends State<HomeScreen> {
         return BlocBuilder<DeviceStorageCubit, DeviceStorageState>(
           builder: (context, state) {
             return switch (state.isStorageFull) {
-              // StorageDeviceStatus.full => _HomeScreenView(),
-              StorageDeviceStatus.full => LowStorageWarning(
-                  freeStorage: state.freeStorage,
-                  totalStorage: state.totalStorage / 1000,
-                  usedStoragePercent: state.usedStoragePercent,
-                ),
+              StorageDeviceStatus.full => _HomeScreenView(),
+              // StorageDeviceStatus.full => LowStorageWarning(
+              // freeStorage: state.freeStorage,
+              // totalStorage: state.totalStorage / 1000,
+              // usedStoragePercent: state.usedStoragePercent,
+              // ),
               StorageDeviceStatus.available => _HomeScreenView(),
               StorageDeviceStatus.userGetContinue => _HomeScreenView(),
               _ => const SizedBox(),
@@ -129,18 +131,22 @@ class _HomeScreenView extends StatelessWidget {
                           ],
                         ),
                         onPressed: () {
-                          context.pushTransparentRoute(
-                            saveCatalogoByFlavor(
-                              context,
-                              flavor: flavor,
-                              onDownloadComplete: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const HomeScreen(),
-                                  ),
-                                );
-                              },
+                          // La pantalla de sincronización no está adaptada a
+                          // landscape.
+                          OrientacionPantalla.abrirEnPortrait(
+                            () => context.pushTransparentRoute(
+                              saveCatalogoByFlavor(
+                                context,
+                                flavor: flavor,
+                                onDownloadComplete: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const HomeScreen(),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           );
                         },
@@ -155,21 +161,68 @@ class _HomeScreenView extends StatelessWidget {
                   NoImagesKivasOnHistoryAlert(
                     solicitudesKivaPending: state.data.data!.length,
                   ),
-                _ => FadeIn(
-                    child: const Column(
-                      children: [
-                        HomeBannerWidget(),
-                        Expanded(
-                          child: HomeItemsWidget(),
-                        ),
-                      ],
-                    ),
-                  ),
+                _ => const _HomeContenido(),
               };
             },
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Ancho del banner como panel lateral en landscape.
+const _bannerLateralWidth = 300.0;
+
+/// Banner + módulos. Es lo único del Home que permite landscape: la carga, la
+/// sincronización, el aviso de almacenamiento y la alerta de Kivas sin
+/// imágenes siguen en portrait.
+class _HomeContenido extends StatefulWidget {
+  const _HomeContenido();
+
+  @override
+  State<_HomeContenido> createState() => _HomeContenidoState();
+}
+
+class _HomeContenidoState extends State<_HomeContenido>
+    with PermiteLandscapeMixin {
+  @override
+  Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    return Stack(
+      children: [
+        FadeIn(
+          child: isLandscape
+              // Landscape: banner como panel a la izquierda y los módulos a
+              // la derecha con su propio scroll.
+              ? const Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: _bannerLateralWidth,
+                      child: HomeBannerWidget(lateral: true),
+                    ),
+                    Expanded(
+                      child: SafeArea(
+                        left: false,
+                        child: HomeItemsWidget(),
+                      ),
+                    ),
+                  ],
+                )
+              : const Column(
+                  children: [
+                    HomeBannerWidget(),
+                    Expanded(
+                      child: HomeItemsWidget(),
+                    ),
+                  ],
+                ),
+        ),
+        const Positioned.fill(child: NevadaNavidenaWidget()),
+      ],
     );
   }
 }

@@ -490,6 +490,61 @@ class GetFiadoresByNumeroSolicitudHNEndpoint extends Endpoint {
       };
 }
 
+/// Fiadores con vínculo activo de una solicitud (SPEC 10). Sin [cedula], `data`
+/// es un arreglo; con [cedula], es un objeto que además trae
+/// `HistorialCredito`.
+class GetFiadoresSolicitudHNEndpoint extends Endpoint {
+  final int numeroSolicitud;
+  final String cedula;
+
+  GetFiadoresSolicitudHNEndpoint({
+    required this.numeroSolicitud,
+    this.cedula = '',
+  });
+  @override
+  Method get method => Method.get;
+
+  @override
+  String get path => '/cartera/analisis-fiador/fiador-solicitud';
+  @override
+  Map<String, String> get headers => {
+        'Authorization': 'Bearer ${LocalStorage().jwt}',
+      };
+  @override
+  Map<String, dynamic> get queryParameters => {
+        'database': LocalStorage().database,
+        'NumeroSolicitud': numeroSolicitud.toString(),
+        if (cedula.isNotEmpty) 'Cedula': cedula,
+      };
+}
+
+class DesvincularFiadorHNEndpoint extends Endpoint {
+  final int numeroSolicitud;
+  final int fiadorId;
+  final String motivo;
+
+  DesvincularFiadorHNEndpoint({
+    required this.numeroSolicitud,
+    required this.fiadorId,
+    required this.motivo,
+  });
+  @override
+  Method get method => Method.patch;
+
+  @override
+  String get path => '/cartera/analisis-fiador/desvincular';
+  @override
+  Map<String, String> get headers => {
+        'Authorization': 'Bearer ${LocalStorage().jwt}',
+      };
+  @override
+  Map<String, dynamic> get body => {
+        'NumeroSolicitud': numeroSolicitud,
+        'FiadorId': fiadorId,
+        'Motivo': motivo,
+      };
+}
+
 class GetPlanInversionAnalisisHNEndpoint extends Endpoint {
   final int numeroSolicitud;
 

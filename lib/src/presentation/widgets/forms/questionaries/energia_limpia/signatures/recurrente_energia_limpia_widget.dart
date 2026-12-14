@@ -1,30 +1,18 @@
-import 'dart:io';
-
-import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/src/config/helpers/kiva/kiva_file.dart';
 import 'package:core_financiero_app/src/config/local_storage/local_storage.dart';
-import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/local_db/forms/recurrente_energia_limpia_db_local.dart';
 import 'package:core_financiero_app/src/datasource/local_db/image_model.dart';
 import 'package:core_financiero_app/src/domain/repository/kiva/responses/responses_repository.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
-import 'package:core_financiero_app/src/presentation/widgets/forms/kiva_image_sending/kiva_image_sending.dart';
-import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
-import 'package:core_financiero_app/src/presentation/widgets/pop_up/no_internet_popup_onkiva.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/icon_border.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dialogs/custom_pop_up.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/progress/micredito_progress.dart';
+import 'package:core_financiero_app/src/presentation/widgets/forms/kiva_redesign/kiva_envio_widgets.dart';
+import 'package:core_financiero_app/src/presentation/widgets/forms/kiva_redesign/kiva_firma_widgets.dart';
+import 'package:core_financiero_app/src/presentation/widgets/forms/kiva_redesign/kiva_form_widgets.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
-import 'package:go_router/go_router.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:signature/signature.dart';
 
-import '../../../../../bloc/internet_connection/internet_connection_cubit.dart';
 import '../../../../../bloc/kiva/kiva_route/kiva_route_cubit.dart';
 import '../../../../../bloc/kiva/recurrente_energia_limpia/recurrente_energia_limpia_cubit.dart';
 import '../../../../../bloc/solicitudes_pendientes_local_db/solicitudes_pendientes_local_db_cubit.dart';
@@ -58,65 +46,38 @@ class _RecurrenteEnergiaLimpiaWidgetState
 
   @override
   Widget build(BuildContext context) {
-    final isConnected =
-        context.select((InternetConnectionCubit c) => c.state.isConnected);
-    final size = MediaQuery.sizeOf(context);
-
     return SingleChildScrollView(
+      padding: const EdgeInsets.all(15),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const MiCreditoProgress(steps: 5, currentStep: 5),
-          const Gap(10),
-          JLuxDropdown(
-            title: 'Tiene capacidad el usuario para firma?',
-            items: ['input.yes'.tr(), 'input.no'.tr()],
-            hintText: 'input.select_option'.tr(),
-            toStringItem: (item) => item,
-            onChanged: (item) {
-              setState(() {
-                _typeSigner = item == 'input.yes'.tr()
-                    ? TypeSigner.cliente
-                    : TypeSigner.asesor;
-              });
-            },
+          KivaPreguntaCard(
+            child: KivaDropdown(
+              title: 'Tiene capacidad el usuario para firma?',
+              items: ['input.yes'.tr(), 'input.no'.tr()],
+              hintText: 'input.select_option'.tr(),
+              toStringItem: (item) => item,
+              onChanged: (item) {
+                setState(() {
+                  _typeSigner = item == 'input.yes'.tr()
+                      ? TypeSigner.cliente
+                      : TypeSigner.asesor;
+                });
+              },
+            ),
           ),
           if (_typeSigner != TypeSigner.ninguno) ...[
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 20),
-                  Text(
-                    _typeSigner == TypeSigner.cliente
-                        ? 'forms.firmar.title'.tr()
-                        : 'Firma de Representante de Micrédito',
-                    style: const TextStyle(
-                      color: AppColors.grey,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Gap(10),
-                  Text(
-                    'forms.firmar.description'.tr(),
-                    style: TextStyle(color: AppColors.greyWithOpacityV4),
-                  ),
-                  const Gap(20),
-                  _SignatureCanvas(
-                    controller: _signatureController,
-                    size: size,
-                  ),
-                  const Gap(30),
-                  _SubmitButton(
-                    signatureController: _signatureController,
-                    typeSigner: _typeSigner,
-                    isConnected: isConnected,
-                    pageSize: size,
-                    onPreviousPage: _navigateToPreviousPage,
-                  ),
-                  const Gap(10),
-                ],
-              ),
+            const Gap(20),
+            KivaFirmaEncabezado(
+              firmaCliente: _typeSigner == TypeSigner.cliente,
+            ),
+            const Gap(12),
+            KivaFirmaLienzo(controller: _signatureController),
+            const Gap(16),
+            _SubmitButton(
+              signatureController: _signatureController,
+              typeSigner: _typeSigner,
+              onPreviousPage: _navigateToPreviousPage,
             ),
           ],
         ],
@@ -132,133 +93,48 @@ class _RecurrenteEnergiaLimpiaWidgetState
   }
 }
 
-class _SignatureCanvas extends StatelessWidget {
-  final SignatureController controller;
-  final Size size;
-
-  const _SignatureCanvas({
-    required this.controller,
-    required this.size,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.boxGrey,
-              width: .9,
-              strokeAlign: BorderSide.strokeAlignOutside,
-            ),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Signature(
-              key: const Key('signature'),
-              controller: controller,
-              height: size.height * .56,
-              width: size.width * .9,
-              backgroundColor: AppColors.white,
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: 10,
-          right: 10,
-          child: IconBorder.fromIcon(
-            color: AppColors.red,
-            icon: Icons.delete_forever,
-            onTap: () => controller.clear(),
-            size: const Size(44, 44),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _SubmitButton extends StatelessWidget {
   final SignatureController signatureController;
   final TypeSigner typeSigner;
-  final bool isConnected;
-  final Size pageSize;
   final VoidCallback onPreviousPage;
 
   const _SubmitButton({
     required this.signatureController,
     required this.typeSigner,
-    required this.isConnected,
-    required this.pageSize,
     required this.onPreviousPage,
   });
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<RecurrenteEnergiaLimpiaCubit,
+    return BlocBuilder<RecurrenteEnergiaLimpiaCubit,
         RecurrenteEnergiaLimpiaState>(
-      listener: (context, state) async {
-        if (state.status == Status.error) {
-          CustomAlertDialog(
-            context: context,
-            title: state.errorMsg,
-            onDone: () => context.pop(),
-          ).showDialog(context, dialogType: DialogType.error);
-        }
-
-        if (state.status == Status.done) {
-          await _handleSuccessNavigation(context);
-        }
-      },
       builder: (context, state) {
-        final isLoading = state.status == Status.inProgress;
-
-        return Column(
-          children: [
-            CustomElevatedButton(
-              icon: const Icon(Icons.edit, color: AppColors.white),
-              enabled: !isLoading,
-              positionIcon: PositionIcon.left,
-              text: isLoading ? 'Cargando...' : 'button.send'.tr(),
-              color: context.primaryColor(),
-              onPressed: () => _showConfirmDialog(context, state),
-            ),
-            const Gap(10),
-            CustomElevatedButton(
-              alignment: MainAxisAlignment.center,
-              text: 'Regresar',
-              color: Colors.red,
-              onPressed: onPreviousPage,
-            ),
-          ],
+        return KivaFirmaAcciones(
+          enviando: state.status == Status.inProgress,
+          onEnviar: () => _enviar(context),
+          onRegresar: onPreviousPage,
         );
       },
     );
   }
 
-  void _showConfirmDialog(
-    BuildContext context,
-    RecurrenteEnergiaLimpiaState state,
-  ) async {
-    await customPopUp(
+  /// Confirmación, copia local y pantalla de envío (`iniciarEnvioKiva`).
+  Future<void> _enviar(BuildContext context) {
+    final cubit = context.read<RecurrenteEnergiaLimpiaCubit>();
+    return iniciarEnvioKiva<RecurrenteEnergiaLimpiaCubit,
+        RecurrenteEnergiaLimpiaState>(
       context: context,
-      size: pageSize,
-      title: 'Confirmas que has leido y confirmado el Formulario Kiva?',
-      dialogType: DialogType.warning,
-      buttonAcept: true,
-      buttonCancel: true,
-      colorButtonCancel: AppColors.red,
-      textButtonAcept: 'Aceptar',
-      textButtonCancel: 'Cancelar',
-      colorButtonAcept: AppColors.getPrimaryColor(),
-      onPressedCancel: () => context.pop(),
-      onPressedAccept: () => _onAcceptConfirm(context, state),
+      firma: signatureController,
+      typeSigner: typeSigner,
+      formCubit: cubit,
+      estadoDe: (state) => state.status,
+      errorDe: (state) => state.errorMsg,
+      enviarRespuestas: cubit.sendAnswers,
+      guardarEnTelefono: () => _guardarEnTelefono(context, cubit.state),
     );
   }
 
-  void _onAcceptConfirm(
+  Future<void> _guardarEnTelefono(
     BuildContext context,
     RecurrenteEnergiaLimpiaState state,
   ) async {
@@ -284,12 +160,6 @@ class _SubmitButton extends StatelessWidget {
       routeCubit.solicitudCreditoId,
       routeCubit.solicitudId,
     );
-
-    if (!context.mounted) return;
-    if (isConnected) {
-      context.read<RecurrenteEnergiaLimpiaCubit>().sendAnswers();
-    }
-    context.pop();
   }
 
   void _saveAnswers(
@@ -339,76 +209,6 @@ class _SubmitButton extends StatelessWidget {
         ..solicitudCreditoId = solicitudCreditoId
         ..trabajoNegocioDescripcion = state.trabajoNegocioDescripcion,
     );
-
-    if (!isConnected) {
-      NoInternetPopUpOnKiva(
-        context: context,
-        info: '',
-        header: '',
-      ).showDialog(context, dialogType: DialogType.info);
-    }
-  }
-
-  Future<void> _handleSuccessNavigation(BuildContext context) async {
-    final routeCubit = context.read<KivaRouteCubit>().state;
-    context.read<SolicitudesPendientesLocalDbCubit>().updateIsSendedOnSolicitud(
-          solicitudId: routeCubit.solicitudId,
-        );
-
-    final signatureImage = await signatureController.toPngBytes();
-    final directory = await getApplicationDocumentsDirectory();
-    final file = File('${directory.path}/signature.png');
-    if (signatureImage != null) {
-      await file.writeAsBytes(signatureImage);
-    }
-
-    if (!context.mounted) return;
-
-    await customPopUp(
-      context: context,
-      dismissOnTouchOutside: false,
-      size: pageSize,
-      title: 'Formulario Kiva Enviado exitosamente!!',
-      subtitle: 'Las respuestas se han enviado Exitosamente',
-      dialogType: DialogType.success,
-      buttonAcept: true,
-      textButtonAcept: 'Ok',
-      colorButtonAcept: AppColors.getPrimaryColor(),
-      onPressedAccept: () => _navigateToImageSending(
-        context,
-        routeCubit.solicitudId,
-        file,
-      ),
-    );
-  }
-
-  void _navigateToImageSending(
-    BuildContext context,
-    String solicitudId,
-    File file,
-  ) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (ctx) => BlocProvider.value(
-          value: context.read<UploadUserFileCubit>(),
-          child: KivaImageSending(
-            solicitudId: solicitudId,
-            onRetry: () {
-              final route = context.read<KivaRouteCubit>().state;
-              context.read<UploadUserFileCubit>().uploadUserFiles(
-                    typeSigner: typeSigner,
-                    cedula: route.cedula,
-                    numero: route.numero,
-                    tipoSolicitud: route.tipoSolicitud,
-                    fotoFirma: file.path,
-                    solicitudId: int.parse(route.solicitudId),
-                    formularioKiva: route.nombreFormularioKiva,
-                  );
-            },
-          ),
-        ),
-      ),
-    );
+    // Sin conexión, `KivaEnvioScreen` muestra "Guardado en el teléfono".
   }
 }

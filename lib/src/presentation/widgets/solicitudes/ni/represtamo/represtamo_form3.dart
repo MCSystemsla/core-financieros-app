@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/objectbox.g.dart';
@@ -84,8 +85,13 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
         );
   }
 
+  DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
   Future<void> selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.primerPago,
+      fechaReferencia: fechaDesembolso,
       context: context,
       initialDate: fechaPrimerPago,
       firstDate: DateTime.now(),
@@ -100,12 +106,12 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
     if (picked != null && picked != fechaPrimerPago) {
       if (!context.mounted) return;
 
-      if (picked.isAtSameMomentAs(fechaDesembolso)) {
+      if (!_dateOnly(picked).isAfter(_dateOnly(fechaDesembolso))) {
         CustomAlertDialog(
           onDone: () => context.pop(),
           context: context,
           title:
-              'La Fecha de primer pago no puede ser igual a la fecha de desembolso',
+              'La Fecha de primer pago debe ser posterior a la fecha de desembolso',
         ).showDialog(context, dialogType: DialogType.warning);
         return;
       }
@@ -123,7 +129,8 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
   Future<void> selectFechaDesembolso(BuildContext context) async {
     DateTime now = DateTime.now();
     DateTime today = DateTime(now.year, now.month, now.day);
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.desembolso,
       context: context,
       initialDate: fechaDesembolso,
       firstDate: DateTime.now(),
@@ -145,12 +152,13 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
         ).showDialog(context, dialogType: DialogType.warning);
         return;
       }
-      if (picked.isAtSameMomentAs(fechaPrimerPago ?? DateTime.now())) {
+      if (fechaPrimerPago != null &&
+          !_dateOnly(picked).isBefore(_dateOnly(fechaPrimerPago!))) {
         CustomAlertDialog(
           onDone: () => context.pop(),
           context: context,
           title:
-              'La Fecha de desembolso no puede ser igual a la fecha de primer pago',
+              'La Fecha de desembolso debe ser anterior a la fecha de primer pago',
         ).showDialog(context, dialogType: DialogType.warning);
         return;
       }
@@ -204,7 +212,7 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
             OutlineTextfieldWidget(
               readOnly: true,
               icon: Icon(
-                Icons.price_change,
+                Icons.calendar_today,
                 color: AppColors.getPrimaryColor(),
               ),
               title: 'Fecha Desembolso',
@@ -297,7 +305,7 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
                 LengthLimitingTextInputFormatter(2),
               ],
               icon: Icon(
-                Icons.price_change,
+                Icons.schedule,
                 color: AppColors.getPrimaryColor(),
               ),
               validator: (value) => ClassValidator.validateRequired(value),
@@ -321,7 +329,7 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
               readOnly: true,
               onTap: () => selectDate(context),
               icon: Icon(
-                Icons.payment,
+                Icons.calendar_today,
                 color: AppColors.getPrimaryColor(),
               ),
               title: 'Fecha de Primer Pago Solicitud',
@@ -335,7 +343,7 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
                 UpperCaseTextFormatter(),
               ],
               icon: Icon(
-                Icons.remove_red_eye,
+                Icons.note,
                 color: AppColors.getPrimaryColor(),
               ),
               title: 'Observacion',
@@ -367,8 +375,9 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
                     ).showDialog(context, dialogType: DialogType.warning);
                     return;
                   }
-                  if ((double.tryParse(monto ?? '0') ?? 0) <
-                      montoMinimo!.toDouble()) {
+                  if (montoMinimo != null &&
+                      (double.tryParse(monto ?? '0') ?? 0) <
+                          montoMinimo!.toDouble()) {
                     CustomAlertDialog(
                       context: context,
                       title:
@@ -377,8 +386,9 @@ class _ReprestamoForm3State extends State<ReprestamoForm3>
                     ).showDialog(context, dialogType: DialogType.warning);
                     return;
                   }
-                  if ((double.tryParse(monto ?? '0') ?? 0) >
-                      montoMaximo!.toDouble()) {
+                  if (montoMaximo != null &&
+                      (double.tryParse(monto ?? '0') ?? 0) >
+                          montoMaximo!.toDouble()) {
                     CustomAlertDialog(
                       context: context,
                       title:

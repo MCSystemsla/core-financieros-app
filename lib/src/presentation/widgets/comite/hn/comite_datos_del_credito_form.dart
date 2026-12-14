@@ -200,7 +200,8 @@ class _ComiteDatosDelCreditoFormState extends State<ComiteDatosDelCreditoForm>
                 validator: (value) => ClassValidator.validateRequired(
                     fechaPrimerPago?.selectorFormat()),
                 onTap: () async {
-                  final date = await pickDate(context);
+                  final date =
+                      await pickDate(context, tipo: TipoFecha.primerPago);
                   if (date == null) return;
                   calculosCubit.onFieldChanged(
                     () => calculosCubit.state.copyWith(

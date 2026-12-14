@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/presentation/bloc/lang/lang_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
@@ -26,8 +27,6 @@ class AnalisisMayorAMilConstanciasLicenciasPermisosNI extends StatefulWidget {
 
 class _AnalisisMayorAMilConstanciasLicenciasPermisosHNState
     extends State<AnalisisMayorAMilConstanciasLicenciasPermisosNI> {
-  DateTime? fechaEmisionPermiso;
-  DateTime? fechaVencimientoPermiso;
   DateTime? fechaEmisionLicencia;
   DateTime? fechaVencimientoLicencia;
   final formKey = GlobalKey<FormState>();
@@ -35,61 +34,17 @@ class _AnalisisMayorAMilConstanciasLicenciasPermisosHNState
   void initState() {
     super.initState();
     final cubit = context.read<AnalisisNuevaMayorMilNiCubit>();
-    fechaEmisionPermiso = DateTime.tryParse(cubit.state.fechaEmisionLicencia);
-    fechaVencimientoPermiso =
-        DateTime.tryParse(cubit.state.fechaVencimientoLicencia);
     fechaEmisionLicencia = DateTime.tryParse(cubit.state.fechaEmisionLicencia);
     fechaVencimientoLicencia =
         DateTime.tryParse(cubit.state.fechaVencimientoLicencia);
   }
 
-  Future<void> selectDateFechaEmision(BuildContext context) async {
-    final cubit = context.read<AnalisisNuevaMayorMilNiCubit>();
-
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: fechaEmisionPermiso,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
-      locale: Locale(context.read<LangCubit>().state.currentLang.languageCode),
-    );
-    if (picked != null && picked != fechaEmisionPermiso) {
-      fechaEmisionPermiso = picked;
-      cubit.onFieldChanged(
-        () => cubit.state.copyWith(
-          permisoOperacionFechaEmision:
-              fechaEmisionPermiso!.toUtc().toIso8601String(),
-        ),
-      );
-      setState(() {});
-    }
-  }
-
-  Future<void> selectDateFechaVencimiento(BuildContext context) async {
-    final cubit = context.read<AnalisisNuevaMayorMilNiCubit>();
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: fechaVencimientoPermiso,
-      firstDate: DateTime.now(),
-      lastDate: DateTime(2101),
-      locale: Locale(context.read<LangCubit>().state.currentLang.languageCode),
-    );
-    if (picked != null && picked != fechaVencimientoPermiso) {
-      fechaVencimientoPermiso = picked;
-      cubit.onFieldChanged(
-        () => cubit.state.copyWith(
-          permisoOperacionFechaVencimiento:
-              fechaVencimientoPermiso!.toUtc().toIso8601String(),
-        ),
-      );
-      setState(() {});
-    }
-  }
-
   Future<void> selectDateFechaEmisionLicencia(BuildContext context) async {
     final cubit = context.read<AnalisisNuevaMayorMilNiCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.emision,
+      titulo: 'Emisión de la licencia',
       context: context,
       initialDate: fechaEmisionLicencia,
       lastDate: DateTime.now(),
@@ -110,7 +65,9 @@ class _AnalisisMayorAMilConstanciasLicenciasPermisosHNState
   Future<void> selectDateFechaVencimientoLicencia(BuildContext context) async {
     final cubit = context.read<AnalisisNuevaMayorMilNiCubit>();
 
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento de la licencia',
       context: context,
       initialDate: fechaVencimientoLicencia,
       lastDate: DateTime(2101),
@@ -155,67 +112,6 @@ class _AnalisisMayorAMilConstanciasLicenciasPermisosHNState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Gap(20),
-                  Container(
-                    margin: const EdgeInsets.all(18),
-                    child: Text(
-                      'Permiso de operación',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ),
-                  OutlineTextfieldWidget(
-                    initialValue:
-                        state.permisoOperacionNumero.toNullIfEmptyOrZero(),
-                    title: 'Número de permiso de operación',
-                    icon: const Icon(Icons.document_scanner),
-                    textInputType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
-                    onChange: (value) {
-                      cubit.onFieldChanged(
-                        () {
-                          return state.copyWith(
-                            permisoOperacionNumero: value,
-                          );
-                        },
-                      );
-                    },
-                  ),
-                  const Gap(20),
-                  OutlineTextfieldWidget(
-                    initialValue:
-                        state.nombreInstitucionLicencia.toNullIfEmptyOrZero(),
-                    title: 'Nombre de institución',
-                    icon: const Icon(Icons.business),
-                    inputFormatters: [
-                      UpperCaseTextFormatter(),
-                    ],
-                    onChange: (value) {
-                      cubit.onFieldChanged(
-                        () => state.copyWith(
-                            permisoOperacionNombreInstitucion: value),
-                      );
-                    },
-                  ),
-                  const Gap(20),
-                  OutlineTextfieldWidget(
-                    hintText: fechaEmisionPermiso?.selectorFormat() ?? '',
-                    title: 'Fecha de emisión de permiso',
-                    onTap: () => selectDateFechaEmision(context),
-                    icon: const Icon(Icons.calendar_month),
-                    readOnly: true,
-                  ),
-                  const Gap(20),
-                  OutlineTextfieldWidget(
-                    onTap: () => selectDateFechaVencimiento(context),
-                    hintText: fechaVencimientoPermiso?.selectorFormat() ?? '',
-                    title: 'Fecha de vencimiento de permiso',
-                    icon: const Icon(Icons.calendar_month),
-                    readOnly: true,
-                  ),
                   const Gap(20),
                   Container(
                     margin: const EdgeInsets.all(18),

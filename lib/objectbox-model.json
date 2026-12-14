@@ -204,7 +204,7 @@
     },
     {
       "id": "10:5156059507673561033",
-      "lastPropertyId": "148:5756922527214864594",
+      "lastPropertyId": "149:4181966280186630704",
       "name": "ResponseLocalDb",
       "properties": [
         {
@@ -942,13 +942,18 @@
           "id": "147:1434527191702913174",
           "name": "nombreFormularioKiva",
           "type": 9
+        },
+        {
+          "id": "149:4181966280186630704",
+          "name": "numeroSolicitud",
+          "type": 9
         }
       ],
       "relations": []
     },
     {
       "id": "11:4280151073531314887",
-      "lastPropertyId": "88:454189084863864254",
+      "lastPropertyId": "89:2762934350798093214",
       "name": "ReprestamoResponsesLocalDb",
       "properties": [
         {
@@ -1386,13 +1391,18 @@
           "id": "88:454189084863864254",
           "name": "nombreFormularioKiva",
           "type": 9
+        },
+        {
+          "id": "89:2762934350798093214",
+          "name": "numeroSolicitud",
+          "type": 9
         }
       ],
       "relations": []
     },
     {
       "id": "12:4888282068940134747",
-      "lastPropertyId": "156:5945438603063566861",
+      "lastPropertyId": "157:8163274813764153824",
       "name": "AsalariadoResponsesLocalDb",
       "properties": [
         {
@@ -2174,6 +2184,11 @@
         {
           "id": "156:5945438603063566861",
           "name": "nombreFormularioKiva",
+          "type": 9
+        },
+        {
+          "id": "157:8163274813764153824",
+          "name": "numeroSolicitud",
           "type": 9
         }
       ],
@@ -7335,10 +7350,233 @@
         }
       ],
       "relations": []
+    },
+    {
+      "id": "49:684685003167481994",
+      "lastPropertyId": "8:737554264655061709",
+      "name": "AnalisisFiadorNiLocalDb",
+      "properties": [
+        {
+          "id": "1:4390705849835688451",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:1512799512824961792",
+          "name": "uuid",
+          "type": 9,
+          "flags": 2080,
+          "indexId": "1:3340672503972592716"
+        },
+        {
+          "id": "3:2694371452562999279",
+          "name": "numeroSolicitud",
+          "type": 6,
+          "flags": 8,
+          "indexId": "2:7855721950218941832"
+        },
+        {
+          "id": "4:2263961299060393559",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "5:6937672763678357454",
+          "name": "nombreCompleto",
+          "type": 9
+        },
+        {
+          "id": "6:7950933383673538249",
+          "name": "cedula",
+          "type": 9
+        },
+        {
+          "id": "7:7637540335199820880",
+          "name": "fechaGuardado",
+          "type": 10
+        },
+        {
+          "id": "8:737554264655061709",
+          "name": "payloadJson",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "50:5411883126252285402",
+      "lastPropertyId": "5:1631717429215694295",
+      "name": "AnalisisPlanInversionHnLocalDb",
+      "properties": [
+        {
+          "id": "1:3585694644054337059",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8842295937793914219",
+          "name": "numeroSolicitud",
+          "type": 6,
+          "flags": 8,
+          "indexId": "3:2847205598457543154"
+        },
+        {
+          "id": "3:9085579245992917703",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:1720228329906263208",
+          "name": "fechaActualizacion",
+          "type": 10
+        },
+        {
+          "id": "5:1631717429215694295",
+          "name": "itemsJson",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "51:4268064363871829393",
+      "lastPropertyId": "13:2167606850088370174",
+      "name": "AnalisisFiadorHnLocalDb",
+      "properties": [
+        {
+          "id": "1:7791500270806921784",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:6960792108055965399",
+          "name": "uuid",
+          "type": 9,
+          "flags": 2080,
+          "indexId": "4:3395793110388285036"
+        },
+        {
+          "id": "3:1460911059864069168",
+          "name": "numeroSolicitud",
+          "type": 6,
+          "flags": 8,
+          "indexId": "5:3233841652116926566"
+        },
+        {
+          "id": "4:1237074592088223128",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "5:502865916931932171",
+          "name": "tipoFiadorCodigo",
+          "type": 9
+        },
+        {
+          "id": "6:6046708414069227420",
+          "name": "nombreCompleto",
+          "type": 9
+        },
+        {
+          "id": "7:8349123020956623145",
+          "name": "cedula",
+          "type": 9
+        },
+        {
+          "id": "8:4196616280930282352",
+          "name": "fechaGuardado",
+          "type": 10
+        },
+        {
+          "id": "9:3944101523909748905",
+          "name": "payloadJson",
+          "type": 9
+        },
+        {
+          "id": "10:7212233490298703162",
+          "name": "cedulaFrontPath",
+          "type": 9
+        },
+        {
+          "id": "11:988745367693882226",
+          "name": "cedulaBackPath",
+          "type": 9
+        },
+        {
+          "id": "12:8561491692857515762",
+          "name": "firmaPath",
+          "type": 9
+        },
+        {
+          "id": "13:2167606850088370174",
+          "name": "fiadorId",
+          "type": 9
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "52:5884249879008927675",
+      "lastPropertyId": "9:2461698891199204101",
+      "name": "AnalisisBorradorSinNumeroHnLocalDb",
+      "properties": [
+        {
+          "id": "1:3794591041457460426",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:1630378619037780776",
+          "name": "solicitudLocalUuid",
+          "type": 9,
+          "flags": 2048,
+          "indexId": "6:7876081048722667543"
+        },
+        {
+          "id": "3:1709107100322928945",
+          "name": "userId",
+          "type": 9
+        },
+        {
+          "id": "4:3094527102470876635",
+          "name": "cedula",
+          "type": 9
+        },
+        {
+          "id": "5:7791683957159604526",
+          "name": "tipoSolicitud",
+          "type": 9
+        },
+        {
+          "id": "6:3144548345845017384",
+          "name": "monto",
+          "type": 8
+        },
+        {
+          "id": "7:6475010794326789329",
+          "name": "nombreCompleto",
+          "type": 9
+        },
+        {
+          "id": "8:7855341168978016454",
+          "name": "fechaCreacion",
+          "type": 10
+        },
+        {
+          "id": "9:2461698891199204101",
+          "name": "esGrupal",
+          "type": 1
+        }
+      ],
+      "relations": []
     }
   ],
-  "lastEntityId": "48:1794334276034625705",
-  "lastIndexId": "0:0",
+  "lastEntityId": "52:5884249879008927675",
+  "lastIndexId": "6:7876081048722667543",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,

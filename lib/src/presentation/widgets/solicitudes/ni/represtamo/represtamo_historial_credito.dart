@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/historial_credito/hisorial_credito_options_bottom_sheet.dart';
@@ -27,7 +28,6 @@ import 'package:flutter_multi_formatter/formatters/currency_input_formatter.dart
 import 'package:flutter_multi_formatter/formatters/formatter_extension_methods.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:uuid/uuid.dart';
 
 class ReprestamoHistorialCredito extends StatefulWidget {
   final PageController controller;
@@ -93,7 +93,7 @@ class _ReprestamoHistorialCreditoState
                   context
                       .read<SolicitudReprestamoCubit>()
                       .deleteHistorialCredito(uuid: e.uuid);
-                  localDbProvider.deleteHistorialByUuid(e.uuid);
+                  localDbProvider.deleteHistorialCreditoById(e.uuid);
                 },
               ),
             ),
@@ -276,7 +276,8 @@ class _CreateCreditoContainerFormState
   }
 
   Future<void> selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      titulo: 'Fecha de desembolso',
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
@@ -465,9 +466,20 @@ class _CreateCreditoContainerFormState
                       color: AppColors.greenLatern.withOpacity(0.4),
                       onPressed: () {
                         if (!formKey.currentState!.validate()) return;
-                        if (widget.isUpdate) {
-                          widget.cubit.updateHistorialCredito(
-                            updated: HistorialCredito(
+                        final localDb = HistorialCrediticioLocalDb(
+                          uuid: widget.cubit.state.uuid,
+                          entidad: entidad,
+                          monto: monto,
+                          tipoMonedaCodigo: tipoMonedaCodigo,
+                          tipoFrecuenciaCodigo: tipoFrecuenciaCodigo,
+                          cuota: cuota,
+                          saldo: saldo,
+                          estadoCodigo: estadoCodigo,
+                          fechaDesembolso: fechaDesembolso,
+                        );
+                        HistorialCredito historial(String localId) =>
+                            HistorialCredito(
+                              uuid: localId,
                               entidad: entidad,
                               monto: monto,
                               tipoMonedaCodigo: tipoMonedaCodigo,
@@ -476,38 +488,25 @@ class _CreateCreditoContainerFormState
                               saldo: saldo,
                               estadoCodigo: estadoCodigo,
                               fechaDesembolso: fechaDesembolso!,
-                              uuid: widget.uuid,
-                            ),
+                            );
+                        // El uuid en memoria es el id de la fila en ObjectBox.
+                        if (widget.isUpdate) {
+                          final localId = widget.uuid;
+                          localDbProvider.updateHistorialCreditoById(
+                            localId: localId,
+                            data: localDb,
                           );
+                          widget.cubit.updateHistorialCredito(
+                              updated: historial(localId));
                           context.pop();
                           return;
                         }
-                        widget.cubit.saveHistorialCredito(
-                          historialCredito: HistorialCredito(
-                            uuid: const Uuid().v4(),
-                            entidad: entidad,
-                            monto: monto,
-                            tipoMonedaCodigo: tipoMonedaCodigo,
-                            tipoFrecuenciaCodigo: tipoFrecuenciaCodigo,
-                            cuota: cuota,
-                            saldo: saldo,
-                            estadoCodigo: estadoCodigo,
-                            fechaDesembolso: fechaDesembolso!,
-                          ),
+                        final localId = localDbProvider.saveHistorialCredito(
+                          historialCreditoLocalDb: localDb,
                         );
-
-                        localDbProvider.saveHistorialCredito(
-                            historialCreditoLocalDb: HistorialCrediticioLocalDb(
-                          uuid: widget.cubit.state.uuid!,
-                          cuota: cuota,
-                          entidad: entidad,
-                          estadoCodigo: estadoCodigo,
-                          monto: monto,
-                          saldo: saldo,
-                          tipoFrecuenciaCodigo: tipoFrecuenciaCodigo,
-                          tipoMonedaCodigo: tipoMonedaCodigo,
-                          fechaDesembolso: fechaDesembolso,
-                        ));
+                        widget.cubit.saveHistorialCredito(
+                          historialCredito: historial(localId.toString()),
+                        );
 
                         context.pop();
                       },

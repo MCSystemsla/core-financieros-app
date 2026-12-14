@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
@@ -82,7 +83,8 @@ class _NuevaMenorOffline1State extends State<NuevaMenorOffline1>
     final DateTime now = DateTime.now();
     final DateTime eighteenYearsAgo =
         DateTime(now.year - 18, now.month, now.day);
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.nacimiento,
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(1930),
@@ -112,7 +114,9 @@ class _NuevaMenorOffline1State extends State<NuevaMenorOffline1>
   }
 
   Future<void> selectFechaEmisionDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.emision,
+      titulo: 'Emisión del documento',
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(1930),
@@ -147,7 +151,9 @@ class _NuevaMenorOffline1State extends State<NuevaMenorOffline1>
       fechaEmisionCedulaDate.month,
       fechaEmisionCedulaDate.day,
     );
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showRuedaFechaSheet(
+      tipo: TipoFecha.vencimiento,
+      titulo: 'Vencimiento del documento',
       context: context,
       initialDate: selectedDateFechaVencimiento,
       firstDate: tipoDocumento == 'CEDULAIDENTIDAD' && paisEmisor == 'NIC'
@@ -207,7 +213,7 @@ class _NuevaMenorOffline1State extends State<NuevaMenorOffline1>
     paisEmisorVer = widget.responseLocalDb.objPaisEmisorCedulaVer;
     paisNacimientoVer = widget.responseLocalDb.objPaisNacimientoIdVer;
     escolaridadVer = widget.responseLocalDb.objEscolaridadIdVer;
-    cantidadHijos = widget.responseLocalDb.cantidadHijos.toString();
+    cantidadHijos = widget.responseLocalDb.cantidadHijos?.toString();
     edadMinima = global<ObjectBoxService>()
         .getParametroByName(nombre: 'EDADMINIMACLIENTE');
     edadMaxima = global<ObjectBoxService>()
@@ -259,7 +265,7 @@ class _NuevaMenorOffline1State extends State<NuevaMenorOffline1>
             key: formKey,
             child: Column(
               children: [
-                if (widget.responseLocalDb.errorMsg!.isNotEmpty) ...[
+                if ((widget.responseLocalDb.errorMsg ?? '').isNotEmpty) ...[
                   const Gap(30),
                   Padding(
                     padding:
@@ -713,7 +719,7 @@ class _NuevaMenorOffline1State extends State<NuevaMenorOffline1>
                   ],
                   initialValue: cantidadHijos,
                   icon: Icon(
-                    Icons.phone,
+                    Icons.child_care,
                     color: AppColors.getPrimaryColor(),
                   ),
                   title: 'Cantidad Hijos',
@@ -724,7 +730,7 @@ class _NuevaMenorOffline1State extends State<NuevaMenorOffline1>
                     cantidadHijos = value;
                     cubit.onFieldChanged(
                       () => cubit.state.copyWith(
-                        cantidadHijos: int.tryParse(cantidadHijos ?? '0'),
+                        cantidadHijos: int.tryParse(value) ?? 0,
                       ),
                     );
                   },

@@ -24,7 +24,7 @@ class SolicitudAsalariadoCubit extends Cubit<SolicitudAsalariadoState> {
   Future<void> createSolicitudAsalariado() async {
     emit(state.copyWith(status: Status.inProgress));
     try {
-      final (isOk, msg, numeroSolicitud, solicitudId, tipoSolicitudId) =
+      final (isOk, msg, numeroSolicitud, solicitudId, tipoSolicitudId, _) =
           await _repository.createSolicitudAsalariado(
         solicitudAsalariado: SolicitudAsalariado(
           isOffline: state.isOffline,
@@ -274,6 +274,7 @@ class SolicitudAsalariadoCubit extends Cubit<SolicitudAsalariadoState> {
           state.montoMaximo == 0 ? (prev?.montoMaximo ?? 0) : state.montoMaximo,
       hasVerified:
           !state.hasVerified ? (prev?.hasVerified ?? false) : state.hasVerified,
+      numeroSolicitud: _prefer(state.numeroSolicitud, prev?.numeroSolicitud),
       isOffline: prev?.isOffline ?? false,
       objOrigenSolicitudId:
           _prefer(state.objOrigenSolicitudId, prev?.objOrigenSolicitudId),

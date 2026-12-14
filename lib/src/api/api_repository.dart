@@ -100,7 +100,7 @@ class DefaultAPIRepository implements APIRepository {
     headers.addAll(endpoint.headers);
     try {
       if (endpoint.typeBody == TypeBody.formData) {
-        return _formData(endpoint: endpoint, headers: headers);
+        return await _formData(endpoint: endpoint, headers: headers);
       } else {
         Response response = await requestDistributor(endpoint, url, headers);
 
@@ -149,7 +149,7 @@ class DefaultAPIRepository implements APIRepository {
           }
         }
 
-        return _handleResponse(response, needToValidateToken);
+        return await _handleResponse(response, needToValidateToken);
       }
     } catch (e) {
       return _handlerError(e);
@@ -265,16 +265,6 @@ class DefaultAPIRepository implements APIRepository {
         return map;
       }
     }
-    // try {
-    //   //si el error es por falta de token se supondra que se debe cerrar sesión
-    //   // if (decodedBody['message'] == 'Token not found') {
-    //   //   NavigationService.pushAndRemoveUntil(
-    //   //     context: AppConfig.shared.flavor.getNavigationKey().currentContext!,
-    //   //     screen: LoginScreen(),
-    //   //     routeName: LoginScreen.routeName,
-    //   //   );
-    //   // }
-    // } catch (_) {}
 
     _logger.d('Response error ${response.body}');
     await ErrorReporter.registerError(

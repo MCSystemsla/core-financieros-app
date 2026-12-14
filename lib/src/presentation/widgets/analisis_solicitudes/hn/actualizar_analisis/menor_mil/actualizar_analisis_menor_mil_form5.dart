@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
@@ -48,7 +49,8 @@ class _ActualizarAnalisisMenorMilForm5State
   late DateTime? fechaVerificacion3 =
       DateTime.tryParse(_initialState.fechaVerificacion3);
 
-  Future<DateTime?> _pickDate(DateTime? initialDate) => showDatePicker(
+  Future<DateTime?> _pickDate(DateTime? initialDate) => showRuedaFechaSheet(
+        titulo: 'Fecha de verificación',
         context: context,
         initialDate: initialDate,
         firstDate: DateTime(2000),

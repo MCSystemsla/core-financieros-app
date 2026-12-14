@@ -506,47 +506,76 @@ class ObjectBoxService {
       'ScrKivaEnergiaLimpia',
       'ScrKivaEnergiaLimpiaRecurrente',
     ];
+    // Solo las terminadas que aún no se sincronizaron (SPEC 09): una vez
+    // sincronizada, un Kiva nuevo con su uuid ya no se enlazaría.
+    bool esKivaSinNumero(
+      bool? isDone,
+      bool hasVerified,
+      String? uuid,
+      String? nombreFormularioKiva,
+    ) =>
+        isDone == true &&
+        !hasVerified &&
+        (uuid ?? '').isNotEmpty &&
+        kivaListProducts.contains(nombreFormularioKiva);
+
     try {
       final solicitudesNuevas = solicitudesResponsesBox.getAll().where(
-            (e) =>
-                e.isDone == true &&
-                kivaListProducts.contains(e.nombreFormularioKiva),
+            (e) => esKivaSinNumero(
+              e.isDone,
+              e.hasVerified,
+              e.uuid,
+              e.nombreFormularioKiva,
+            ),
           );
       final solicitudesReprestamo =
           solicitudesReprestamoResponsesBox.getAll().where(
-                (e) =>
-                    e.isDone == true &&
-                    kivaListProducts.contains(e.nombreFormularioKiva),
+                (e) => esKivaSinNumero(
+                  e.isDone,
+                  e.hasVerified,
+                  e.uuid,
+                  e.nombreFormularioKiva,
+                ),
               );
 
       final solicitudesAsalariado =
           solicitudesAsalariadoResponsesBox.getAll().where(
-                (e) =>
-                    e.isDone == true &&
-                    kivaListProducts.contains(e.nombreFormularioKiva),
+                (e) => esKivaSinNumero(
+                  e.isDone,
+                  e.hasVerified,
+                  e.uuid,
+                  e.nombreFormularioKiva,
+                ),
               );
       final listNuevas = solicitudesNuevas
           .map((e) => KivaSolicitudModel(
-                uuid: e.uuid!,
+                uuid: e.uuid ?? '',
                 nombre: '${e.nombre1 ?? 'N/A'} - ${e.apellido1 ?? 'N/A'}',
                 nombreFormularioKiva: e.nombreFormularioKiva ?? '',
                 cantidadHijos: e.cantidadHijos ?? 0,
+                cedula: e.cedula ?? '',
+                tipoSolicitud: 'NUEVAMENOR',
               ))
           .toList();
       final listAsalariado = solicitudesAsalariado
           .map((e) => KivaSolicitudModel(
-                uuid: e.uuid!,
+                uuid: e.uuid ?? '',
                 nombre: '${e.nombre1 ?? 'N/A'} - ${e.apellido1 ?? 'N/A'}',
                 nombreFormularioKiva: e.nombreFormularioKiva ?? '',
                 cantidadHijos: e.cantidadHijos ?? 0,
+                cedula: e.cedula ?? '',
+                tipoSolicitud: 'ASAL',
               ))
           .toList();
+      // ReprestamoResponsesLocalDb no guarda cantidadHijos: queda en 0.
       final listReprestamo = solicitudesReprestamo
           .map((e) => KivaSolicitudModel(
-                uuid: e.uuid!,
+                uuid: e.uuid ?? '',
                 nombre: e.nombreCompletoCliente ?? 'N/A',
                 nombreFormularioKiva: e.nombreFormularioKiva ?? '',
                 cantidadHijos: 0,
+                cedula: e.cedula ?? '',
+                tipoSolicitud: 'REPRESTAMO',
               ))
           .toList();
 
@@ -599,48 +628,69 @@ class ObjectBoxService {
   /// Marca como procesada (hasVerified) la solicitud en SU caja.
   /// Los ids de ObjectBox son autoincrementales por caja, así que buscar el
   /// mismo id en las tres cajas marcaría solicitudes que no corresponden.
-  void updateWhenSolicitdIsFailed({
+  ///
+  /// Devuelven `true` si el registro quedó marcado.
+  bool updateWhenSolicitdIsFailed({
     required dynamic solicitud,
     String? errorMsg,
   }) {
-    _markSolicitudVerified(solicitud: solicitud, errorMsg: errorMsg);
+    return _markSolicitudVerified(solicitud: solicitud, errorMsg: errorMsg);
   }
 
-  void updateWhenSolicitdIsDone({required dynamic solicitud}) {
-    _markSolicitudVerified(solicitud: solicitud);
+  bool updateWhenSolicitdIsDone({
+    required dynamic solicitud,
+    String? numeroSolicitud,
+  }) {
+    return _markSolicitudVerified(
+      solicitud: solicitud,
+      numeroSolicitud: numeroSolicitud,
+    );
   }
 
-  void _markSolicitudVerified({
+  bool _markSolicitudVerified({
     required dynamic solicitud,
     String? errorMsg,
+    String? numeroSolicitud,
   }) {
+    final numero =
+        numeroSolicitud != null && numeroSolicitud.isNotEmpty
+            ? numeroSolicitud
+            : null;
     try {
       switch (solicitud) {
         case ResponseLocalDb():
           final current = solicitudesResponsesBox.get(solicitud.id);
-          if (current == null) return;
+          if (current == null) return false;
           current.hasVerified = true;
           current.errorMsg = errorMsg;
+          if (numero != null) current.numeroSolicitud = numero;
           solicitudesResponsesBox.put(current, mode: PutMode.update);
+          return true;
         case ReprestamoResponsesLocalDb():
           final current = solicitudesReprestamoResponsesBox.get(solicitud.id);
-          if (current == null) return;
+          if (current == null) return false;
           current.hasVerified = true;
           current.errorMsg = errorMsg;
+          if (numero != null) current.numeroSolicitud = numero;
           solicitudesReprestamoResponsesBox.put(current, mode: PutMode.update);
+          return true;
         case AsalariadoResponsesLocalDb():
           final current = solicitudesAsalariadoResponsesBox.get(solicitud.id);
-          if (current == null) return;
+          if (current == null) return false;
           current.hasVerified = true;
           current.errorMsg = errorMsg;
+          if (numero != null) current.numeroSolicitud = numero;
           solicitudesAsalariadoResponsesBox.put(current, mode: PutMode.update);
+          return true;
         default:
           _logger.e(
             'Tipo de solicitud ${solicitud.runtimeType} no soportado al marcar hasVerified',
           );
+          return false;
       }
     } catch (e) {
       _logger.e(e.toString());
+      return false;
     }
   }
 
@@ -669,15 +719,40 @@ class ObjectBoxService {
     return results;
   }
 
-  void saveHistorialCredito({
+  /// Guarda el ítem y devuelve su `id` de ObjectBox. En NI ese id (como
+  /// texto) es el `uuid` del [HistorialCredito] en memoria, para poder
+  /// borrarlo o editarlo después con [deleteHistorialCreditoById] y
+  /// [updateHistorialCreditoById].
+  int saveHistorialCredito({
     required HistorialCrediticioLocalDb historialCreditoLocalDb,
   }) {
     try {
-      historialCrediticioBox.put(historialCreditoLocalDb);
+      return historialCrediticioBox.put(historialCreditoLocalDb);
     } catch (e) {
       _logger.e(e.toString());
       rethrow;
     }
+  }
+
+  void deleteHistorialCreditoById(String localId) {
+    final id = int.tryParse(localId);
+    if (id == null) return;
+    historialCrediticioBox.remove(id);
+  }
+
+  /// Sobrescribe la fila [localId] conservando el `uuid` de la solicitud.
+  void updateHistorialCreditoById({
+    required String localId,
+    required HistorialCrediticioLocalDb data,
+  }) {
+    final id = int.tryParse(localId);
+    if (id == null) return;
+    final current = historialCrediticioBox.get(id);
+    if (current == null) return;
+    data
+      ..id = id
+      ..uuid = current.uuid;
+    historialCrediticioBox.put(data);
   }
 
   void deleteHistorialByUuid(String uuid) {

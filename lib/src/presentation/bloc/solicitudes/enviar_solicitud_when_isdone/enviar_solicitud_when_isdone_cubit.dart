@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
+import 'package:core_financiero_app/src/config/helpers/kiva/kiva_proccess_solicitud/kiva_proccess_solicitud.dart';
+import 'package:core_financiero_app/src/config/helpers/error_handler/http_error_handler.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/asalariado/solicitud_asalariado.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/ni/historial_crediticio/historial_crediticio.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/asalariado_responses_local_db.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/represtamo_responses_local_db.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/responses_local_db.dart';
@@ -14,7 +17,16 @@ import 'package:logger/logger.dart';
 
 part 'enviar_solicitud_when_isdone_state.dart';
 
-typedef OnSolicitudCreditoIsKivaFn = Future<bool> Function({
+typedef _SyncData = ({
+  String? cedula,
+  String? uuid,
+  String? nombreFormularioKiva,
+  String? objProductoIdVer,
+  String nombreCliente,
+  String tipoSolicitud,
+});
+
+typedef OnSolicitudCreditoIsKivaFn = Future<KivaSyncResultado> Function({
   required String uuid,
   required String numeroSolicitud,
   required String solicitudId,
@@ -24,6 +36,10 @@ typedef OnSolicitudCreditoIsKivaFn = Future<bool> Function({
   required int tipoSolicitudId,
   required String nombreCliente,
 });
+
+/// Reenvía los Kivas cuyo formulario falló en una sincronización anterior.
+/// Devuelve un mensaje por cada uno que sigue pendiente.
+typedef OnReintentarKivasPendientesFn = Future<List<String>> Function();
 
 class EnviarSolicitudWhenIsdoneCubit
     extends Cubit<EnviarSolicitudWhenIsdoneState> {
@@ -42,19 +58,30 @@ class EnviarSolicitudWhenIsdoneCubit
     if (!isClosed) emit(state);
   }
 
-  void sendSolicitudWhenIsDone({
+  /// Errores con los que el servidor no llegó a procesar la solicitud: no se
+  /// marca como fallida y se reintenta en la próxima sincronización.
+  /// `timeOutError` es ambiguo (el servidor pudo crearla), pero perderla en
+  /// silencio es peor que un posible duplicado que el backend puede rechazar.
+  static const _erroresReintentables = {
+    ErrorNetworkCode.noConnection,
+    ErrorNetworkCode.timeOutError,
+    ErrorNetworkCode.serverError,
+  };
+
+  Future<void> sendSolicitudWhenIsDone({
     required bool isConnected,
     required OnSolicitudCreditoIsKivaFn onSolicitudCreditoIsKivaFn,
+    OnReintentarKivasPendientesFn? onReintentarKivasPendientesFn,
   }) async {
-    if (_isSyncing) {
+    if (_isSyncing || !isConnected) {
       _safeEmit(EnviarSolicitudWhenIsdoneInitial());
       return;
     }
 
-    List<String> errors = [];
-    List<String> solicitudesSent = [];
-    List<String> unSentCedulas = [];
-    List<String> unSentKivaForms = [];
+    final errors = <String>[];
+    final solicitudesSent = <String>[];
+    final unSentCedulas = <String>[];
+    final unSentKivaForms = <String>[];
 
     bool hasAnySent = false;
 
@@ -62,48 +89,103 @@ class EnviarSolicitudWhenIsdoneCubit
     _safeEmit(OnEnviarSolicitudWhenIsdoneLoading());
 
     try {
+      // Primero los Kivas que fallaron en una sincronización anterior: sus
+      // solicitudes ya están en el servidor y no vuelven a pasar por el ciclo.
+      if (onReintentarKivasPendientesFn != null) {
+        try {
+          unSentKivaForms.addAll(await onReintentarKivasPendientesFn());
+        } catch (e, stackTrace) {
+          _logger.e('Error reintentando Kivas pendientes',
+              error: e, stackTrace: stackTrace);
+        }
+      }
+
       final solicitudes = objectBoxService.sendSolicitudesWhenIsDone();
-      if (solicitudes.isEmpty || !isConnected) {
-        _safeEmit(EnviarSolicitudWhenIsdoneInitial());
+      if (solicitudes.isEmpty) {
+        _safeEmit(
+          unSentKivaForms.isEmpty
+              ? EnviarSolicitudWhenIsdoneInitial()
+              : OnEnviarSolicitudWhenIsdonePendingVerification(
+                  unsentCedulas: unSentCedulas,
+                  solicitudesSent: solicitudesSent,
+                  unsentKivaForms: unSentKivaForms,
+                  errors: errors,
+                  msgError:
+                      'Algunos formularios Kiva no se pudieron enviar.',
+                ),
+        );
         return;
       }
-      for (var solicitud in solicitudes) {
-        final data = _extractSyncData(solicitud);
-
-        (bool, String, String?, String?, int?) result;
+      for (final solicitud in solicitudes) {
+        // Un registro corrupto o de un tipo no soportado no debe cortar el
+        // envío de los demás.
+        final _SyncData data;
+        final CrearSolicitudNiResult result;
         try {
+          data = _extractSyncData(solicitud);
           result = await _sendSolicitud(solicitud: solicitud);
         } catch (e, stackTrace) {
           // No sabemos si el servidor la creó: no se marca, se reintenta en
           // la próxima sincronización.
-          _logger.e('Error creando solicitud ${data.cedula}',
+          _logger.e('Error creando solicitud ${solicitud.runtimeType}',
               error: e, stackTrace: stackTrace);
-          errors.add('Solicitud con cedula ${data.cedula}: $e');
+          errors.add('Solicitud no enviada: $e');
           continue;
         }
 
-        if (!result.$1) {
+        final (
+          isOk,
+          msg,
+          numeroSolicitud,
+          solicitudId,
+          tipoSolicitudId,
+          status,
+        ) = result;
+
+        if (!isOk) {
+          if (_erroresReintentables.contains(status)) {
+            errors.add(
+              'Solicitud con cédula ${data.cedula}: $msg '
+              'Se reintentará en la próxima sincronización.',
+            );
+            // Sin conexión, las siguientes también fallarían (cada una
+            // esperando su timeout): se dejan para la próxima vez.
+            if (status == ErrorNetworkCode.noConnection) break;
+            continue;
+          }
           objectBoxService.updateWhenSolicitdIsFailed(
             solicitud: solicitud,
-            errorMsg: result.$2,
+            errorMsg: msg,
           );
-          errors.add('Solicitud con cedula ${data.cedula}: ${result.$2}');
+          errors.add('Solicitud con cédula ${data.cedula}: $msg');
           continue;
         }
 
         // La solicitud ya existe en el servidor: marcarla antes de cualquier
         // paso posterior para que un fallo en cédulas/Kiva no provoque que se
         // vuelva a crear en la próxima sincronización.
-        objectBoxService.updateWhenSolicitdIsDone(solicitud: solicitud);
+        final marcada =
+            objectBoxService.updateWhenSolicitdIsDone(
+          solicitud: solicitud,
+          numeroSolicitud: numeroSolicitud,
+        );
+        if (!marcada) {
+          errors.add(
+            'La solicitud con cédula ${data.cedula} se creó en el servidor '
+            '(No. $numeroSolicitud), pero no se pudo marcar en el teléfono. '
+            'Avisa a soporte antes de volver a sincronizar.',
+          );
+        }
         hasAnySent = true;
-        solicitudesSent
-            .add('Solicitud de credito creada con cedula ${data.cedula}');
+        solicitudesSent.add(
+          'Solicitud de crédito No. $numeroSolicitud creada con cédula ${data.cedula}',
+        );
 
         try {
           final cedulaError = await _sendCedulaImages(
             cedula: data.cedula,
             tipoSolicitud: data.tipoSolicitud,
-            numeroSolicitud: result.$3,
+            numeroSolicitud: numeroSolicitud,
           );
           if (cedulaError != null) unSentCedulas.add(cedulaError);
         } catch (e, stackTrace) {
@@ -118,24 +200,41 @@ class EnviarSolicitudWhenIsdoneCubit
         if (nombreFormularioKiva.isEmpty) continue;
 
         try {
-          final isKivFormIsOk = await onSolicitudCreditoIsKivaFn(
-            solicitudId: result.$4 ?? '0',
-            numeroSolicitud: result.$3 ?? '0',
+          final resultadoKiva = await onSolicitudCreditoIsKivaFn(
+            solicitudId: solicitudId ?? '0',
+            numeroSolicitud: numeroSolicitud ?? '0',
             uuid: data.uuid ?? '',
             tipoProducto: nombreFormularioKiva,
             nombreFomularioKiva: nombreFormularioKiva,
             cedula: data.cedula ?? '',
-            tipoSolicitudId: result.$5 ?? 0,
+            tipoSolicitudId: tipoSolicitudId ?? 0,
             nombreCliente: data.nombreCliente,
           );
-          if (!isKivFormIsOk) {
-            unSentKivaForms.add(
-              'Error al enviar formulario Kiva: ${data.objProductoIdVer}',
-            );
-          } else {
-            solicitudesSent.add(
-              'Historia Kiva de Cedula a sido creada: ${data.cedula} ${data.objProductoIdVer}',
-            );
+          final etiqueta =
+              'solicitud No. $numeroSolicitud (cédula ${data.cedula})';
+          switch (resultadoKiva) {
+            case KivaSyncResultado.enviado:
+              solicitudesSent.add(
+                'Historia Kiva de Cedula a sido creada: ${data.cedula} ${data.objProductoIdVer}',
+              );
+            case KivaSyncResultado.enviadoSinImagenes:
+              solicitudesSent.add(
+                'Historia Kiva de Cedula a sido creada: ${data.cedula} ${data.objProductoIdVer}',
+              );
+              unSentKivaForms.add(
+                'Las imágenes Kiva de la $etiqueta no se subieron. '
+                'Reintenta desde Historial Kiva.',
+              );
+            case KivaSyncResultado.sinFormulario:
+              unSentKivaForms.add(
+                'La $etiqueta es Kiva pero no tiene formulario llenado. '
+                'Llénalo desde Cartera → Kiva con conexión.',
+              );
+            case KivaSyncResultado.fallido:
+              unSentKivaForms.add(
+                'El formulario Kiva de la $etiqueta no se envió. Quedó en '
+                'Historial Kiva y se reintentará en la próxima sincronización.',
+              );
           }
         } catch (e, stackTrace) {
           _logger.e('Error enviando formulario Kiva ${data.cedula}',
@@ -211,14 +310,7 @@ class EnviarSolicitudWhenIsdoneCubit
         : 'Error al enviar la imagen de la cédula $cedula al expediente digital.';
   }
 
-  ({
-    String? cedula,
-    String? uuid,
-    String? nombreFormularioKiva,
-    String? objProductoIdVer,
-    String nombreCliente,
-    String tipoSolicitud,
-  }) _extractSyncData(dynamic solicitud) {
+  _SyncData _extractSyncData(dynamic solicitud) {
     return switch (solicitud) {
       ResponseLocalDb() => (
           cedula: solicitud.cedula,
@@ -252,7 +344,7 @@ class EnviarSolicitudWhenIsdoneCubit
     };
   }
 
-  Future<(bool, String, String?, String?, int?)> _sendSolicitud({
+  Future<CrearSolicitudNiResult> _sendSolicitud({
     required dynamic solicitud,
   }) async {
     return switch (solicitud) {
@@ -271,6 +363,27 @@ class EnviarSolicitudWhenIsdoneCubit
           'Error en envio Solicitud de tipo ${solicitud.runtimeType} no soportado en el envío automático.',
         )
     };
+  }
+
+  /// Historial crediticio guardado en ObjectBox para la solicitud [uuid].
+  List<HistorialCredito> _historialCredito(String? uuid) {
+    if (uuid == null || uuid.isEmpty) return [];
+    return objectBoxService
+        .getHistorialCredito(uuid: uuid)
+        .map(
+          (e) => HistorialCredito(
+            uuid: e.id.toString(),
+            entidad: e.entidad ?? '',
+            monto: e.monto ?? 0,
+            tipoMonedaCodigo: e.tipoMonedaCodigo ?? '',
+            tipoFrecuenciaCodigo: e.tipoFrecuenciaCodigo ?? '',
+            cuota: e.cuota ?? 0,
+            saldo: e.saldo ?? 0,
+            estadoCodigo: e.estadoCodigo ?? '',
+            fechaDesembolso: e.fechaDesembolso ?? DateTime.now(),
+          ),
+        )
+        .toList();
   }
 
   SolicitudNuevaMenor _mapToSolicitudNuevaMenor(ResponseLocalDb solicitud) {
@@ -376,7 +489,7 @@ class EnviarSolicitudWhenIsdoneCubit
       telefonoBeneficiarioSeguro1: solicitud.telefonoBeneficiarioSeguro1 ?? '',
       plazoSolicitud: solicitud.plazoSolicitud ?? 0,
       fechaPrimerPagoSolicitud: solicitud.fechaPrimerPagoSolicitud ?? '',
-      historialCredito: [],
+      historialCredito: _historialCredito(solicitud.uuid),
     );
   }
 
@@ -437,7 +550,7 @@ class EnviarSolicitudWhenIsdoneCubit
       celularReprestamo: solicitud.celularReprestamo ?? '',
       fechaPrimerPagoSolicitud:
           DateTime.tryParse(solicitud.fechaPrimerPagoSolicitud.toString()),
-      historialCredito: [],
+      historialCredito: _historialCredito(solicitud.uuid),
     );
   }
 
@@ -559,7 +672,7 @@ class EnviarSolicitudWhenIsdoneCubit
       tiempoLaborarConyugue: solicitud.tiempoLaborarConyugue ?? '',
       totalIngresoMes: solicitud.totalIngresoMes ?? 0,
       totalIngresoMesConyugue: solicitud.totalIngresoMesConyugue ?? 0,
-      historialCredito: [],
+      historialCredito: _historialCredito(solicitud.uuid),
     );
   }
 }
