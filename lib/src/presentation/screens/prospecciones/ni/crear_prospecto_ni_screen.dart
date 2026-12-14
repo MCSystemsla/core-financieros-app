@@ -1,0 +1,368 @@
+import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
+import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
+import 'package:core_financiero_app/src/datasource/flavor/flavor.dart';
+import 'package:core_financiero_app/src/datasource/prospecciones/ni/prospecciones_catalogos.dart';
+import 'package:core_financiero_app/src/domain/repository/prospecciones/ni/prospecciones_repository_ni.dart';
+import 'package:core_financiero_app/src/domain/repository/solicitudes_credito/ni/solicitudes_credito_repository.dart';
+import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
+import 'package:core_financiero_app/src/presentation/bloc/prospecciones/ni/crear/crear_prospecto_ni_cubit.dart';
+import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/crear/prospecto_opcion_field.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/section_block_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+/// Formulario de crear prospecto (solo Nicaragua, SPEC 13). Devuelve `true`
+/// con `pop` cuando el prospecto se creó y el listado debe recargarse.
+class CrearProspectoNiScreen extends StatelessWidget {
+  const CrearProspectoNiScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => CrearProspectoNiCubit(
+        ProspeccionesRepositoryNiImpl(),
+        SolicitudCreditoRepositoryImpl(),
+      )..cargarCatalogos(),
+      child: const Scaffold(
+        backgroundColor: RedesignColors.background,
+        body: SafeArea(child: _CrearProspectoView()),
+      ),
+    );
+  }
+}
+
+class _CrearProspectoView extends StatelessWidget {
+  const _CrearProspectoView();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CrearProspectoNiCubit, CrearProspectoNiState>(
+      buildWhen: (anterior, actual) =>
+          anterior.catalogosStatus != actual.catalogosStatus,
+      builder: (context, state) {
+        final cubit = context.read<CrearProspectoNiCubit>();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ScreenHeaderWidget(
+              title: 'Nuevo prospecto',
+              subtitle: 'Registra los datos del cliente potencial.',
+              onBack: () => Navigator.maybePop(context),
+            ),
+            Expanded(
+              child: switch (state.catalogosStatus) {
+                Status.done => const _CrearProspectoForm(),
+                Status.error => OnErrorWidget(
+                    errorMsg: state.catalogosError,
+                    btnTitle: 'Reintentar',
+                    onPressed: cubit.cargarCatalogos,
+                  ),
+                _ => const ModernLoadingWidget(
+                    message: 'Cargando catálogos...',
+                  ),
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CrearProspectoForm extends StatefulWidget {
+  const _CrearProspectoForm();
+
+  @override
+  State<_CrearProspectoForm> createState() => _CrearProspectoFormState();
+}
+
+class _CrearProspectoFormState extends State<_CrearProspectoForm> {
+  final _formKey = GlobalKey<FormState>();
+
+  /// Código de Nicaragua en el catálogo `PAIS` (filtra los departamentos).
+  static final String _paisNicaragua =
+      getCurrentFlavorString(flavor: Flavor.nicaragua);
+
+  void _guardar() {
+    FocusScope.of(context).unfocus();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    // El envío se conecta en el paso 6 (pantalla de envío).
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<CrearProspectoNiCubit>();
+
+    return BlocBuilder<CrearProspectoNiCubit, CrearProspectoNiState>(
+      builder: (context, state) {
+        final estados = state.estados
+            .map((e) =>
+                OpcionCatalogoProspeccion(valor: e.valor, nombre: e.nombre))
+            .toList();
+
+        return Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.only(top: 20, bottom: 8),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionBlockWidget(
+                        label: 'DATOS PERSONALES',
+                        children: [
+                          _Texto(
+                            title: 'Nombre',
+                            isRequired: true,
+                            initialValue: state.nombre,
+                            icon: Icons.person_outline_rounded,
+                            maxLength: 150,
+                            validator: ClassValidator.validateRequired,
+                            onChanged: (v) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(nombre: v),
+                            ),
+                          ),
+                          _Texto(
+                            title: 'Cédula',
+                            hintText: 'Sin guiones, 14 caracteres',
+                            isRequired: true,
+                            initialValue: state.cedula,
+                            icon: Icons.badge_outlined,
+                            maxLength: 14,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp('[0-9A-Za-z]'),
+                              ),
+                              UpperCaseTextFormatter(),
+                            ],
+                            validator: (v) =>
+                                ClassValidator.validateCedulaByFlavor(
+                              v,
+                              Flavor.nicaragua,
+                            ),
+                            onChanged: (v) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(cedula: v),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SectionBlockWidget(
+                        label: 'CONTACTO',
+                        children: [
+                          _Texto(
+                            title: 'Celular',
+                            isRequired: true,
+                            initialValue: state.celular,
+                            icon: Icons.smartphone_rounded,
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            maxLength: 20,
+                            validator: ClassValidator.validateRequired,
+                            onChanged: (v) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(celular: v),
+                            ),
+                          ),
+                          _Texto(
+                            title: 'Teléfono',
+                            initialValue: state.telefono,
+                            icon: Icons.phone_outlined,
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            maxLength: 20,
+                            onChanged: (v) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(telefono: v),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SectionBlockWidget(
+                        label: 'UBICACIÓN',
+                        children: [
+                          CatalogoValorNacionalidad(
+                            codigo: 'DEP',
+                            where: _paisNicaragua,
+                            title: 'Departamento *',
+                            hintText: 'Selecciona una opción',
+                            validator: (v) =>
+                                ClassValidator.validateRequired(v?.valor),
+                            onChanged: (v) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(
+                                departamentoCodigo: v?.valor ?? '',
+                                municipioCodigo: '',
+                              ),
+                            ),
+                          ),
+                          if (state.departamentoCodigo.isNotEmpty)
+                            CatalogoValorNacionalidad(
+                              // La key recrea el selector (sin selección) al
+                              // cambiar el departamento.
+                              key: ValueKey('mun-${state.departamentoCodigo}'),
+                              codigo: 'MUN',
+                              where: state.departamentoCodigo,
+                              title: 'Municipio *',
+                              hintText: 'Selecciona una opción',
+                              validator: (v) =>
+                                  ClassValidator.validateRequired(v?.valor),
+                              onChanged: (v) => cubit.onFieldChanged(
+                                () => cubit.state.copyWith(
+                                  municipioCodigo: v?.valor ?? '',
+                                ),
+                              ),
+                            ),
+                          _Texto(
+                            title: 'Dirección',
+                            initialValue: state.direccion,
+                            icon: Icons.home_outlined,
+                            maxLength: 300,
+                            onChanged: (v) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(direccion: v),
+                            ),
+                          ),
+                          _Texto(
+                            title: 'Barrio',
+                            initialValue: state.barrio,
+                            icon: Icons.location_city_outlined,
+                            maxLength: 150,
+                            onChanged: (v) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(barrio: v),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SectionBlockWidget(
+                        label: 'PROSPECCIÓN',
+                        children: [
+                          ProspectoOpcionField(
+                            title: 'Origen',
+                            opciones: state.origenes,
+                            valor: state.origen,
+                            onChanged: (o) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(origen: o.valor),
+                            ),
+                          ),
+                          ProspectoOpcionField(
+                            title: 'Estado',
+                            opciones: estados,
+                            valor: state.estadoCodigo,
+                            onChanged: (o) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(estadoCodigo: o.valor),
+                            ),
+                          ),
+                          _Texto(
+                            title: 'Observación',
+                            initialValue: state.observacion,
+                            icon: Icons.notes_rounded,
+                            maxLength: 500,
+                            onChanged: (v) => cubit.onFieldChanged(
+                              () => cubit.state.copyWith(observacion: v),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            _BotonGuardar(onPressed: _guardar),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// `OutlineTextfieldWidget` sin su padding propio, porque
+/// `SectionBlockWidget` ya pone el margen lateral.
+class _Texto extends StatelessWidget {
+  final String title;
+  final String? hintText;
+  final bool isRequired;
+  final String initialValue;
+  final IconData icon;
+  final int maxLength;
+  final TextInputType keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final String? Function(String?)? validator;
+  final ValueChanged<String> onChanged;
+
+  const _Texto({
+    required this.title,
+    this.hintText,
+    this.isRequired = false,
+    required this.initialValue,
+    required this.icon,
+    this.maxLength = 500,
+    this.keyboardType = TextInputType.text,
+    this.inputFormatters,
+    this.validator,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlineTextfieldWidget(
+      title: isRequired ? '$title *' : title,
+      hintText: hintText ?? 'Ingresa ${title.toLowerCase()}',
+      initialValue: initialValue,
+      icon: Icon(icon),
+      maxLength: maxLength,
+      textInputType: keyboardType,
+      inputFormatters: inputFormatters,
+      validator: (value) => validator?.call(value?.toString()),
+      onChange: (value) => onChanged(value?.toString() ?? ''),
+      padding: EdgeInsets.zero,
+      marginTop: 0,
+    );
+  }
+}
+
+class _BotonGuardar extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _BotonGuardar({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      decoration: const BoxDecoration(
+        color: RedesignColors.surface,
+        border: Border(top: BorderSide(color: RedesignColors.border)),
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: FilledButton(
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            backgroundColor: RedesignColors.teal,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          child: const Text(
+            'Guardar',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
+    );
+  }
+}

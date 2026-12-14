@@ -32,7 +32,8 @@ class CrearProspectoNiCubit extends Cubit<CrearProspectoNiState> {
   /// form muestra el error y "Reintentar" vuelve a pedir los dos.
   Future<void> cargarCatalogos() async {
     if (state.catalogosStatus == Status.inProgress) return;
-    emit(state.copyWith(catalogosStatus: Status.inProgress, catalogosError: ''));
+    emit(
+        state.copyWith(catalogosStatus: Status.inProgress, catalogosError: ''));
 
     try {
       final (catalogos, estados) = await (
