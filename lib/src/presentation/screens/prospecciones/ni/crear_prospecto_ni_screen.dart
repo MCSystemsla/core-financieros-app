@@ -7,6 +7,7 @@ import 'package:core_financiero_app/src/domain/repository/prospecciones/ni/prosp
 import 'package:core_financiero_app/src/domain/repository/solicitudes_credito/ni/solicitudes_credito_repository.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/prospecciones/ni/crear/crear_prospecto_ni_cubit.dart';
+import 'package:core_financiero_app/src/presentation/screens/prospecciones/ni/crear_prospecto_ni_envio_screen.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/crear/descartar_prospecto_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/crear/prospecto_opcion_field.dart';
@@ -126,10 +127,23 @@ class _CrearProspectoFormState extends State<_CrearProspectoForm> {
   static final String _paisNicaragua =
       getCurrentFlavorString(flavor: Flavor.nicaragua);
 
-  void _guardar() {
+  /// Evita abrir dos pantallas de envío con un doble toque en "Guardar".
+  bool _abriendoEnvio = false;
+
+  Future<void> _guardar() async {
     FocusScope.of(context).unfocus();
+    if (_abriendoEnvio) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    // El envío se conecta en el paso 6 (pantalla de envío).
+
+    _abriendoEnvio = true;
+    final creado = await CrearProspectoNiEnvioScreen.open(
+      context,
+      context.read<CrearProspectoNiCubit>(),
+    );
+    _abriendoEnvio = false;
+    // Creado: el form se cierra sin confirmar (`pop` no pasa por el
+    // `PopScope`) y avisa al listado que recargue.
+    if (creado == true && mounted) Navigator.of(context).pop(true);
   }
 
   @override
