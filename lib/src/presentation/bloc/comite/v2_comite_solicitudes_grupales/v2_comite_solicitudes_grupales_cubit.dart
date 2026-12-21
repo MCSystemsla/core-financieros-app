@@ -73,6 +73,39 @@ class V2ComiteSolicitudesGrupalesCubit
     return true;
   }
 
+  /// Agrega el integrante verificado, o reemplaza su entrada si ya estaba
+  /// (mismo `numeroSolicitud`). Devuelve `true` si reemplazó.
+  bool upsertMember(ComiteGroupMember member) {
+    final index = state.groupMembers.indexWhere(
+      (m) => m.numeroSolicitud == member.numeroSolicitud,
+    );
+    if (index == -1) {
+      emit(state.copyWith(groupMembers: [...state.groupMembers, member]));
+      return false;
+    }
+    final members = [...state.groupMembers];
+    members[index] = member;
+    emit(state.copyWith(groupMembers: members));
+    return true;
+  }
+
+  /// Quita los verificados que usan la configuración compartida.
+  /// Devuelve cuántos quitó.
+  int quitarVerificadosCompartidos() {
+    final restantes = state.groupMembers
+        .where((m) => !m.modificaActa.usaConfiguracionCompartida)
+        .toList();
+    final quitados = state.groupMembers.length - restantes.length;
+    if (quitados > 0) {
+      emit(state.copyWith(groupMembers: restantes));
+    }
+    return quitados;
+  }
+
+  void limpiarVerificados() {
+    emit(state.copyWith(groupMembers: const []));
+  }
+
   void onFieldChanged(V2ComiteSolicitudesGrupalesState Function() copyWithFn) {
     emit(copyWithFn());
   }
