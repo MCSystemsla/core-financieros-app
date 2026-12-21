@@ -756,21 +756,17 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
       return;
     }
 
-    final isVerified =
-        context.read<V2ComiteSolicitudesGrupalesCubit>().addMemberToGroup(
-              context,
-              member: member,
-              isServicesCreated: isServicesCreated,
-            );
+    final reemplazo =
+        context.read<V2ComiteSolicitudesGrupalesCubit>().upsertMember(member);
 
-    if (isVerified) {
-      showV2CustomSnackbar(
-        context,
-        title: 'Acta Verificada',
-        type: SnackbarType.success,
-        message: 'Acta verificada con éxito',
-      );
-    }
+    showV2CustomSnackbar(
+      context,
+      title: reemplazo ? 'Acta actualizada' : 'Acta verificada',
+      type: SnackbarType.success,
+      message: reemplazo
+          ? 'Se reemplazó la verificación anterior del integrante'
+          : 'Acta verificada con éxito',
+    );
   }
 }
 
