@@ -127,6 +127,31 @@ class _ApprovedActasGrupal extends StatelessWidget {
   const _ApprovedActasGrupal({
     required this.grupoID,
   });
+
+  /// "OK" cierra el recibo. Al cerrarse (por "OK" o por gesto), se limpian
+  /// los verificados y se cierra el comité, de vuelta a las opciones del
+  /// grupo: así no se puede aprobar dos veces.
+  Future<void> _mostrarRecibo(
+    BuildContext context,
+    V2ComiteSolicitudesGrupalesState state,
+  ) async {
+    final navigator = Navigator.of(context);
+    final cubit = context.read<V2ComiteSolicitudesGrupalesCubit>();
+    await context.pushTransparentRoute(
+      ComiteApprovedSuccessTransactionCard(
+        monto: state.groupMembers.fold(
+          0.00,
+          (sum, element) => sum + element.modificaActa.monto,
+        ),
+        mensajeExito: state.successMsg,
+        responsables: state.responsables,
+        onOk: () => navigator.pop(),
+      ),
+      backgroundColor: const Color(0xffF1F1F1),
+    );
+    cubit.limpiarVerificados();
+    if (navigator.mounted) navigator.pop();
+  }
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<V2ComiteSolicitudesGrupalesCubit,
@@ -139,17 +164,7 @@ class _ApprovedActasGrupal extends StatelessWidget {
 
         if (state.status == Status.done) {
           context.hideLoading();
-          context.pushTransparentRoute(
-            ComiteApprovedSuccessTransactionCard(
-              monto: state.groupMembers.fold(
-                0.00,
-                (sum, element) => sum + element.modificaActa.monto,
-              ),
-              mensajeExito: state.successMsg,
-              responsables: state.responsables,
-            ),
-            backgroundColor: const Color(0xffF1F1F1),
-          );
+          _mostrarRecibo(context, state);
         }
         if (state.status == Status.error) {
           context.hideLoading();
