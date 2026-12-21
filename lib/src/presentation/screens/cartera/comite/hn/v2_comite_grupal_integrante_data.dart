@@ -1,9 +1,11 @@
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/domain/repository/comite/hn/comite_repository_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_integrante_data_form.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/cards/status_item_card/status_item_card.dart';
+import 'package:core_financiero_app/src/presentation/widgets/comite/hn/grupal/comite_grupal_integrante_chips.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -38,7 +40,6 @@ class _V2ComiteGrupalIntegranteDataState
   int? currentNumeroSolicitud;
   String? currentTipoSolicitud;
   String? currentNombreCliente;
-  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -46,22 +47,6 @@ class _V2ComiteGrupalIntegranteDataState
     currentNumeroSolicitud = widget.numeroSolicitud;
     currentTipoSolicitud = widget.tipoSolicitud;
     currentNombreCliente = widget.nombreCliente;
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    _scrollController.dispose();
-  }
-
-  void _scrollToIndex(int index) {
-    double itemWidth = 160;
-
-    _scrollController.animateTo(
-      index * itemWidth,
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.fastOutSlowIn,
-    );
   }
 
   @override
@@ -97,106 +82,94 @@ class _V2ComiteGrupalIntegranteDataState
         ),
       ],
       child: Scaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: Text(currentNombreCliente ?? 'Verificar integrantes'),
-        ),
-        body: Column(
-          children: [
-            const Gap(20),
-            BlocBuilder<ComiteSolicitudesGrupalesCubit,
-                ComiteSolicitudesGrupalesState>(
-              builder: (context, state) {
-                // Mientras se calcula, el carrusel queda bloqueado para que
-                // el resultado no caiga en el formulario de otro integrante.
-                final calculando = context.select(
-                  (V2ComiteCalculoDatosGrupalCubit c) =>
-                      c.state.status == Status.inProgress,
-                );
-                return SizedBox(
-                  height: 180,
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    shrinkWrap: true,
-                    scrollDirection: Axis.horizontal,
-                    itemCount: state.data.length,
-                    itemBuilder: (context, index) {
-                      final item = state.data[index];
-                      final bool estaVerificado = listaVerificados.any(
-                        (v) => v.numeroSolicitud == int.parse(item.numero),
-                      );
-
-                      return StatusItemCard(
-                        key: ValueKey('card_${item.id}'),
-                        enabled:
-                            state.status != Status.inProgress && !calculando,
-                        isSelected:
-                            int.parse(item.numero) == currentNumeroSolicitud,
-                        item: StatusItem(
-                          name: state.data[index].nombre,
-                          status: estaVerificado
-                              ? StatusComiteGrupalIntegranteEnum.completo
-                              : StatusComiteGrupalIntegranteEnum.pendiente,
-                          tipoSolicitud: state.data[index].tipoSolicitud,
-                          numeroSolicitud: int.parse(item.numero),
-                        ),
-                        onTap: () {
-                          final isSelected =
-                              int.parse(item.numero) == currentNumeroSolicitud;
-                          if (isSelected) return;
-                          _scrollToIndex(index);
-                          context
-                              .read<ComiteSolicitudCubit>()
-                              .getComiteSolicitud(
-                                numeroSolicitud: int.parse(item.numero),
-                                tipoSolicitud: item.tipoSolicitud,
-                              );
-                          setState(() {
-                            currentNumeroSolicitud = int.parse(item.numero);
-                            currentTipoSolicitud = item.tipoSolicitud;
-                            currentNombreCliente = item.nombre;
-                          });
-                        },
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
-            const Gap(20),
-            Expanded(
-              child: BlocBuilder<ComiteSolicitudCubit, ComiteSolicitudState>(
+        backgroundColor: RedesignColors.background,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              ScreenHeaderWidget(
+                title: currentNombreCliente ?? 'Verificar integrante',
+                subtitle: 'Solicitud ${currentNumeroSolicitud ?? ''}',
+                onBack: () => Navigator.of(context).maybePop(),
+              ),
+              const Gap(16),
+              BlocBuilder<ComiteSolicitudesGrupalesCubit,
+                  ComiteSolicitudesGrupalesState>(
                 builder: (context, state) {
-                  return switch (state.status) {
-                    Status.inProgress => const ModernLoadingWidget(
-                        message: 'Cargando datos de integrante...',
-                      ),
-                    Status.error => OnErrorWidget(
-                        errorMsg: state.errorMsg,
-                        btnTitle: 'Reintentar',
-                        onPressed: () {
-                          context
-                              .read<ComiteSolicitudCubit>()
-                              .getComiteSolicitud(
-                                numeroSolicitud: currentNumeroSolicitud ?? 0,
-                                tipoSolicitud: currentTipoSolicitud ?? '',
-                              );
-                        },
-                      ),
-                    Status.done => SingleChildScrollView(
-                        child: IntegranteDataForm(
-                          data: state.data,
-                          tipoSolicitud: currentTipoSolicitud ?? '',
-                          numeroSolicitud: currentNumeroSolicitud ?? 0,
-                          actaId: widget.actaId,
+                  // Mientras se calcula, los chips quedan bloqueados para que
+                  // el resultado no caiga en el formulario de otro integrante.
+                  final calculando = context.select(
+                    (V2ComiteCalculoDatosGrupalCubit c) =>
+                        c.state.status == Status.inProgress,
+                  );
+                  return ComiteGrupalIntegranteChips(
+                    enabled: state.status != Status.inProgress && !calculando,
+                    seleccionado: currentNumeroSolicitud,
+                    integrantes: [
+                      for (final item in state.data)
+                        ComiteGrupalIntegranteChip(
+                          numeroSolicitud: int.parse(item.numero),
+                          nombre: item.nombre,
+                          verificado: listaVerificados.any(
+                            (v) => v.numeroSolicitud == int.parse(item.numero),
+                          ),
                         ),
-                      ),
-                    _ => const SizedBox.shrink(),
-                  };
+                    ],
+                    onSelected: (chip) {
+                      if (chip.numeroSolicitud == currentNumeroSolicitud) {
+                        return;
+                      }
+                      final item = state.data.firstWhere(
+                        (d) => int.parse(d.numero) == chip.numeroSolicitud,
+                      );
+                      context.read<ComiteSolicitudCubit>().getComiteSolicitud(
+                            numeroSolicitud: chip.numeroSolicitud,
+                            tipoSolicitud: item.tipoSolicitud,
+                          );
+                      setState(() {
+                        currentNumeroSolicitud = chip.numeroSolicitud;
+                        currentTipoSolicitud = item.tipoSolicitud;
+                        currentNombreCliente = item.nombre;
+                      });
+                    },
+                  );
                 },
               ),
-            ),
-          ],
+              const Gap(16),
+              Expanded(
+                child: BlocBuilder<ComiteSolicitudCubit, ComiteSolicitudState>(
+                  builder: (context, state) {
+                    return switch (state.status) {
+                      Status.inProgress => const ModernLoadingWidget(
+                          message: 'Cargando datos de integrante...',
+                        ),
+                      Status.error => OnErrorWidget(
+                          errorMsg: state.errorMsg,
+                          btnTitle: 'Reintentar',
+                          onPressed: () {
+                            context
+                                .read<ComiteSolicitudCubit>()
+                                .getComiteSolicitud(
+                                  numeroSolicitud: currentNumeroSolicitud ?? 0,
+                                  tipoSolicitud: currentTipoSolicitud ?? '',
+                                );
+                          },
+                        ),
+                      Status.done => SingleChildScrollView(
+                          child: IntegranteDataForm(
+                            data: state.data,
+                            tipoSolicitud: currentTipoSolicitud ?? '',
+                            numeroSolicitud: currentNumeroSolicitud ?? 0,
+                            actaId: widget.actaId,
+                          ),
+                        ),
+                      _ => const SizedBox.shrink(),
+                    };
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
