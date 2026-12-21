@@ -161,18 +161,26 @@ class _ApprovedActasGrupal extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        if (state.groupMembers.isEmpty) {
+        final totalActas = context.select(
+          (ComiteSolicitudesGrupalesCubit c) => c.state.data.length,
+        );
+        if (totalActas == 0) {
           return const SizedBox.shrink();
         }
+        // Solo se aprueba con todos los integrantes verificados.
+        final todos = state.todosVerificados(totalActas);
+        final enviando = state.status == Status.inProgress;
         return Padding(
           padding: const EdgeInsets.all(15),
           child: CustomElevatedButton(
             icon: const Icon(Icons.check_circle_outline, color: Colors.white),
             color: Colors.green,
-            enabled: state.status != Status.inProgress,
-            text: state.status == Status.inProgress
+            enabled: todos && !enviando,
+            text: enviando
                 ? 'Aprobando actas...'
-                : 'Aprobar Actas de grupo',
+                : todos
+                    ? 'Aprobar actas de grupo'
+                    : 'Aprobar actas (${state.totalVerificados} de $totalActas verificados)',
             onPressed: () {
               context
                   .read<V2ComiteSolicitudesGrupalesCubit>()
