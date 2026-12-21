@@ -87,8 +87,8 @@ class GrupalModificaActa {
   final String sectorCodigo;
   final String actividadCodigo;
   final String fuenteFinanciamientoCodigo;
-  final int tasaInteresCorriente;
-  final int tasaInteresMoratorio;
+  final num tasaInteresCorriente;
+  final num tasaInteresMoratorio;
   final String monedaDesembolsoCodigo;
   final String tipoDesembolsoCodigo;
   final int promotorId;
@@ -98,7 +98,7 @@ class GrupalModificaActa {
   final num montoSinComision;
   final int periodoGracia;
   final bool esRetencion;
-  final int seguroMemorialMensual;
+  final num seguroMemorialMensual;
   final bool usaConfiguracionCompartida;
   final String tipoCreditoNombre;
   final String tipoProgramaCodigo;

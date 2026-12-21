@@ -693,11 +693,11 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
             ? state.periodoGracia
             : (periodoGracia ?? 0),
         porcentajeComision: porcentajeComision,
-        tasaInteresCorriente: interesCorriente.toInt(),
-        tasaInteresMoratorio: interesMoratorio.toInt(),
+        tasaInteresCorriente: interesCorriente,
+        tasaInteresMoratorio: interesMoratorio,
         comisionFinanciada: false,
         esRetencion: false,
-        seguroMemorialMensual: seguroMemorialMensual.toInt(),
+        seguroMemorialMensual: seguroMemorialMensual,
       ),
       insertaAprobacion: GrupalInsertaAprobacion(
         periodicidadPrinicipalCodigo: usaConfiguracionCompartida
