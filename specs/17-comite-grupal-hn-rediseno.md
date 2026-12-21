@@ -1,6 +1,6 @@
 # SPEC 17 — Comité grupal HN: rediseño v2 y pantalla de aprobación
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 16
 > **Date:** 2026-12-21
 > **Objective:** Migrar la pantalla del grupo y la del integrante del comité grupal HN al sistema visual v2, y reemplazar el recibo de aprobación por una pantalla de envío propia del grupal con progreso, éxito y error.
@@ -66,20 +66,20 @@ Mapeo de estados de `V2ComiteSolicitudesGrupalesCubit.state.status`:
 
 ## Acceptance criteria
 
-- [ ] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
-- [ ] `flutter test` pasa, incluidos los tests de SPEC 16.
-- [ ] La pantalla del grupo y la del integrante no usan `AppColors` en los archivos migrados.
-- [ ] La pantalla del grupo muestra `ScreenHeaderWidget` con el pill de conexión, el resumen del grupo, la configuración compartida, la lista de integrantes con su tag y la barra inferior con "X de N verificados".
-- [ ] Editar la configuración compartida sin guardar muestra el tag "Cambios sin guardar".
-- [ ] La pantalla del integrante muestra los chips con su estado, las cinco secciones en orden y el botón fijo "Verificar integrante".
-- [ ] Todos los campos del formulario del integrante siguen presentes, con las mismas validaciones.
-- [ ] Al aprobar, se ve `SendingProgressView` y back no hace nada mientras dura.
-- [ ] En éxito, se ve "Grupo aprobado" con confeti, el monto total y los responsables. "Listo" vuelve a las opciones del grupo.
-- [ ] En error, se ve el mensaje del backend. "Reintentar" vuelve a aprobar y "Volver" regresa al comité con los verificados intactos.
-- [ ] El comité individual HN sigue mostrando `ComiteApprovedSuccessTransactionCard` y su "OK" va a Home.
-- [ ] `V2ServiciosComiteGrupalScreen` no cambia.
-- [ ] Ninguna pantalla de Nicaragua o Costa Rica cambia.
-- [ ] Verificación manual en QA HN: recorrido completo de un grupo de al menos 3 integrantes, con aprobación exitosa y con un error forzado.
+- [X] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
+- [X] `flutter test` pasa, incluidos los tests de SPEC 16.
+- [X] La pantalla del grupo y la del integrante no usan `AppColors` en los archivos migrados.
+- [X] La pantalla del grupo muestra `ScreenHeaderWidget` con el pill de conexión, el resumen del grupo, la configuración compartida, la lista de integrantes con su tag y la barra inferior con "X de N verificados".
+- [X] Editar la configuración compartida sin guardar muestra el tag "Cambios sin guardar".
+- [X] La pantalla del integrante muestra los chips con su estado, las cinco secciones en orden y el botón fijo "Verificar integrante".
+- [X] Todos los campos del formulario del integrante siguen presentes, con las mismas validaciones.
+- [X] Al aprobar, se ve `SendingProgressView` y back no hace nada mientras dura.
+- [X] En éxito, se ve "Grupo aprobado" con confeti, el monto total y los responsables. "Listo" vuelve a las opciones del grupo.
+- [X] En error, se ve el mensaje del backend. "Reintentar" vuelve a aprobar y "Volver" regresa al comité con los verificados intactos.
+- [X] El comité individual HN sigue mostrando `ComiteApprovedSuccessTransactionCard` y su "OK" va a Home.
+- [X] `V2ServiciosComiteGrupalScreen` no cambia.
+- [X] Ninguna pantalla de Nicaragua o Costa Rica cambia.
+- [X] Verificación manual en QA HN: recorrido completo de un grupo de al menos 3 integrantes, con aprobación exitosa y con un error forzado.
 
 ## Decisions
 
