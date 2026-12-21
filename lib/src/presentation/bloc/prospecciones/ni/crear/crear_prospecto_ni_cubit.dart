@@ -7,7 +7,6 @@ import 'package:core_financiero_app/src/datasource/prospecciones/ni/prospeccione
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/catalogo/catalogo_valor.dart';
 import 'package:core_financiero_app/src/domain/exceptions/app_exception.dart';
 import 'package:core_financiero_app/src/domain/repository/prospecciones/ni/prospecciones_repository_ni.dart';
-import 'package:core_financiero_app/src/domain/repository/solicitudes_credito/ni/solicitudes_credito_repository.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:equatable/equatable.dart';
 
@@ -16,49 +15,61 @@ part 'crear_prospecto_ni_state.dart';
 /// Formulario de crear prospecto (Nicaragua, SPEC 13). Lo provee
 /// `CrearProspectoNiScreen`, que se lo pasa a la pantalla de envío.
 class CrearProspectoNiCubit extends Cubit<CrearProspectoNiState> {
-  static const String codigoCatalogoEstados = 'ESTADOPROSPECCION';
-
   final ProspeccionesRepositoryNi _prospeccionesRepository;
 
-  /// Catálogo general por código (`apiUrl` normal), para los estados.
-  final SolicitudesCreditoRepository _catalogoRepository;
+  CrearProspectoNiCubit(this._prospeccionesRepository)
+      : super(const CrearProspectoNiState());
 
-  CrearProspectoNiCubit(
-    this._prospeccionesRepository,
-    this._catalogoRepository,
-  ) : super(const CrearProspectoNiState());
+  /// Estado que se manda en el body mientras `ESTADOPROSPECCION` está
+  /// deshabilitado (ver `cargarCatalogos`).
+  static const String estadoPorDefecto = 'REG';
 
-  /// Pide en paralelo los orígenes y `ESTADOPROSPECCION`. Si falla uno, el
-  /// form muestra el error y "Reintentar" vuelve a pedir los dos.
+  /// Pide los orígenes. Si falla, el form muestra el error y "Reintentar".
+  ///
+  /// Temporal: la llamada a `ESTADOPROSPECCION` (`getEstadosProspeccion`)
+  /// está comentada y el body manda `estadoPorDefecto`. El campo Estado del
+  /// form también está oculto. Para reactivarlo, descomentar ambos.
   Future<void> cargarCatalogos() async {
     if (state.catalogosStatus == Status.inProgress) return;
     emit(
         state.copyWith(catalogosStatus: Status.inProgress, catalogosError: ''));
 
     try {
-      final (catalogos, estados) = await (
-        _prospeccionesRepository.getCatalogos(),
-        _catalogoRepository.getCatalogoByCodigo(codigo: codigoCatalogoEstados),
-      ).wait;
+      final catalogos = await _prospeccionesRepository.getCatalogos();
       if (isClosed) return;
-
-      if (estados.data.isEmpty) {
-        _emitErrorCatalogos('No se encontraron estados de prospección.');
-        return;
-      }
 
       emit(state.copyWith(
         catalogosStatus: Status.done,
         origenes: catalogos.origenes,
-        estados: estados.data,
       ));
-    } on ParallelWaitError<(ProspeccionesCatalogos?, CatalogoValor?),
-        (AsyncError?, AsyncError?)> catch (e) {
-      final error = e.errors.$1?.error ?? e.errors.$2?.error;
-      _emitErrorCatalogos(_mensaje(error));
     } catch (e) {
       _emitErrorCatalogos(_mensaje(e));
     }
+
+    // try {
+    //   final (catalogos, estados) = await (
+    //     _prospeccionesRepository.getCatalogos(),
+    //     _prospeccionesRepository.getEstadosProspeccion(),
+    //   ).wait;
+    //   if (isClosed) return;
+    //
+    //   if (estados.data.isEmpty) {
+    //     _emitErrorCatalogos('No se encontraron estados de prospección.');
+    //     return;
+    //   }
+    //
+    //   emit(state.copyWith(
+    //     catalogosStatus: Status.done,
+    //     origenes: catalogos.origenes,
+    //     estados: estados.data,
+    //   ));
+    // } on ParallelWaitError<(ProspeccionesCatalogos?, CatalogoValor?),
+    //     (AsyncError?, AsyncError?)> catch (e) {
+    //   final error = e.errors.$1?.error ?? e.errors.$2?.error;
+    //   _emitErrorCatalogos(_mensaje(error));
+    // } catch (e) {
+    //   _emitErrorCatalogos(_mensaje(e));
+    // }
   }
 
   void onFieldChanged(CrearProspectoNiState Function() cb) {
@@ -84,7 +95,9 @@ class CrearProspectoNiCubit extends Cubit<CrearProspectoNiState> {
       barrio: state.barrio,
       municipioCodigo: state.municipioCodigo,
       sucursal: LocalStorage().database,
-      estadoCodigo: state.estadoCodigo,
+      // Temporal: `ESTADOPROSPECCION` deshabilitado, ver `cargarCatalogos`.
+      // estadoCodigo: state.estadoCodigo,
+      estadoCodigo: estadoPorDefecto,
       origen: state.origen,
       observacion: state.observacion,
     );

@@ -80,3 +80,33 @@ class GetProspeccionesCatalogosNiEndpoint extends Endpoint {
         'Authorization': 'Bearer ${LocalStorage().jwt}',
       };
 }
+
+/// Temporal: `ESTADOPROSPECCION` todavía no está migrado en el catálogo
+/// general del `apiUrl` normal, así que se pide al mismo endpoint de catálogo
+/// (`/catalogo/obtener-catalogo-activos`) pero en el server temporal de
+/// prospecciones. Cuando backend lo migre, volver a
+/// `SolicitudesCreditoRepository.getCatalogoByCodigo` y borrar esta clase.
+class GetEstadosProspeccionNiEndpoint extends Endpoint {
+  static const String codigo = 'ESTADOPROSPECCION';
+
+  GetEstadosProspeccionNiEndpoint() {
+    setApiUrl = GetProspeccionesNiEndpoint.prospeccionesApiUrl;
+  }
+
+  @override
+  Method get method => Method.get;
+
+  @override
+  String get path => '/catalogo/obtener-catalogo-activos';
+
+  @override
+  Map<String, String> get headers => {
+        'Authorization': 'Bearer ${LocalStorage().jwt}',
+      };
+
+  @override
+  Map<String, dynamic> get queryParameters => {
+        'database': 'MC_CM',
+        'codigo': codigo,
+      };
+}

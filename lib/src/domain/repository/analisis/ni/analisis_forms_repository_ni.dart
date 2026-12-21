@@ -90,10 +90,7 @@ class AnalisisFormsRepositoryNiImpl extends AnalisisFormsRepositoryNi {
   Future<void> createAnalisisReprestamoMenorMil({
     required AnalisisMenorMilHN analisis,
   }) async {
-    // Se mantiene el mismo endpoint que usa Honduras hoy para no cambiar el
-    // comportamiento al separar el código. Si el backend de Nicaragua espera
-    // la ruta de represtamo, cambiar por CrearAnalisisMenorMilReprestamoNiEndpoint.
-    final endpoint = CrearAnalisisMenorMilNuevaNiEndpoint(
+    final endpoint = CrearAnalisisMenorMilReprestamoNiEndpoint(
       analisisSolicitudMenorMil: analisis,
     );
     await _post(endpoint);

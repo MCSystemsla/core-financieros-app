@@ -4,6 +4,7 @@ import 'package:core_financiero_app/src/config/helpers/error_handler/http_error_
 import 'package:core_financiero_app/src/datasource/prospecciones/ni/crear_prospecto_request.dart';
 import 'package:core_financiero_app/src/datasource/prospecciones/ni/prospecciones_catalogos.dart';
 import 'package:core_financiero_app/src/datasource/prospecciones/ni/prospecciones_response.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/ni/catalogo/catalogo_valor.dart';
 import 'package:core_financiero_app/src/domain/exceptions/app_exception.dart';
 import 'package:core_financiero_app/src/domain/repository/prospecciones/ni/endpoint/prospecciones_endpoint_ni.dart';
 import 'package:logger/logger.dart';
@@ -11,6 +12,10 @@ import 'package:logger/logger.dart';
 abstract class ProspeccionesRepositoryNi {
   Future<ProspeccionesResponse> getProspecciones({required int page});
   Future<ProspeccionesCatalogos> getCatalogos();
+
+  /// Temporal: `ESTADOPROSPECCION` desde el server de prospecciones
+  /// (ver `GetEstadosProspeccionNiEndpoint`).
+  Future<CatalogoValor> getEstadosProspeccion();
 
   /// Devuelve el `data.id` del prospecto creado (`''` si no viene).
   Future<String> crearProspecto(CrearProspectoRequest request);
@@ -56,6 +61,27 @@ class ProspeccionesRepositoryNiImpl implements ProspeccionesRepositoryNi {
         throw AppException(optionalMsg: errorMsg);
       }
       return ProspeccionesCatalogos.fromJson(resp);
+    } catch (e) {
+      _logger.e(e);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<CatalogoValor> getEstadosProspeccion() async {
+    final endpoint = GetEstadosProspeccionNiEndpoint();
+    try {
+      final resp = await _api.request(endpoint: endpoint);
+      if (resp['statusCode'] != 200) {
+        _logger.e(resp);
+        final (errorMsg, _) = getErrorMessage(
+          resp,
+          errorMsg:
+              'Tienes problemas de conexión. Revisa tu conexión a internet.',
+        );
+        throw AppException(optionalMsg: errorMsg);
+      }
+      return CatalogoValor.fromJson(resp);
     } catch (e) {
       _logger.e(e);
       rethrow;

@@ -1,6 +1,6 @@
 # SPEC 13 — Prospecciones NI: crear prospecto
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 12
 > **Date:** 2026-12-14
 > **Objective:** Permitir que el asesor de Nicaragua cree un prospecto en línea desde el listado de Prospecciones, con un formulario de una pantalla que envía `POST /prospecciones` y muestra el resultado en una pantalla de envío.
@@ -62,6 +62,8 @@ GET /prospecciones/catalogos
 (La respuesta real trae 15 orígenes.)
 
 Los estados salen del catálogo general por código `ESTADOPROSPECCION`, con el `getCatalogoByCodigo` que ya usa NI (`CatalogoSolicitudEndpoint`).
+
+> **Cambio temporal (2026-12-15):** `ESTADOPROSPECCION` todavía no está migrado en el `apiUrl` normal. Mientras tanto se pide con `GetEstadosProspeccionNiEndpoint` (`ProspeccionesRepositoryNi.getEstadosProspeccion`): mismo `/catalogo/obtener-catalogo-activos` y mismos query params, pero en el server temporal (`prospeccionesApiUrl`). Cuando backend lo migre, volver a `getCatalogoByCodigo` y borrar ese endpoint.
 
 ## Scope
 

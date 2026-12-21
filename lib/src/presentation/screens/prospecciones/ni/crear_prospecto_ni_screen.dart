@@ -2,9 +2,9 @@ import 'package:core_financiero_app/src/config/helpers/class_validator/class_val
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/datasource/flavor/flavor.dart';
-import 'package:core_financiero_app/src/datasource/prospecciones/ni/prospecciones_catalogos.dart';
+// Temporal: solo lo usa el campo Estado, comentado.
+// import 'package:core_financiero_app/src/datasource/prospecciones/ni/prospecciones_catalogos.dart';
 import 'package:core_financiero_app/src/domain/repository/prospecciones/ni/prospecciones_repository_ni.dart';
-import 'package:core_financiero_app/src/domain/repository/solicitudes_credito/ni/solicitudes_credito_repository.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/prospecciones/ni/crear/crear_prospecto_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/screens/prospecciones/ni/crear_prospecto_ni_envio_screen.dart';
@@ -28,10 +28,9 @@ class CrearProspectoNiScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CrearProspectoNiCubit(
-        ProspeccionesRepositoryNiImpl(),
-        SolicitudCreditoRepositoryImpl(),
-      )..cargarCatalogos(),
+      create: (_) =>
+          CrearProspectoNiCubit(ProspeccionesRepositoryNiImpl())
+            ..cargarCatalogos(),
       child: const Scaffold(
         backgroundColor: RedesignColors.background,
         body: SafeArea(child: _CrearProspectoView()),
@@ -152,10 +151,11 @@ class _CrearProspectoFormState extends State<_CrearProspectoForm> {
 
     return BlocBuilder<CrearProspectoNiCubit, CrearProspectoNiState>(
       builder: (context, state) {
-        final estados = state.estados
-            .map((e) =>
-                OpcionCatalogoProspeccion(valor: e.valor, nombre: e.nombre))
-            .toList();
+        // Temporal: `ESTADOPROSPECCION` deshabilitado (ver el campo Estado).
+        // final estados = state.estados
+        //     .map((e) =>
+        //         OpcionCatalogoProspeccion(valor: e.valor, nombre: e.nombre))
+        //     .toList();
 
         return Column(
           children: [
@@ -305,14 +305,16 @@ class _CrearProspectoFormState extends State<_CrearProspectoForm> {
                               () => cubit.state.copyWith(origen: o.valor),
                             ),
                           ),
-                          ProspectoOpcionField(
-                            title: 'Estado',
-                            opciones: estados,
-                            valor: state.estadoCodigo,
-                            onChanged: (o) => cubit.onFieldChanged(
-                              () => cubit.state.copyWith(estadoCodigo: o.valor),
-                            ),
-                          ),
+                          // Temporal: `ESTADOPROSPECCION` deshabilitado; el
+                          // body manda `CrearProspectoNiCubit.estadoPorDefecto`.
+                          // ProspectoOpcionField(
+                          //   title: 'Estado',
+                          //   opciones: estados,
+                          //   valor: state.estadoCodigo,
+                          //   onChanged: (o) => cubit.onFieldChanged(
+                          //     () => cubit.state.copyWith(estadoCodigo: o.valor),
+                          //   ),
+                          // ),
                           _Texto(
                             title: 'Observación',
                             initialValue: state.observacion,
