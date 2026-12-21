@@ -430,13 +430,16 @@ class _ModalSheetGrupales extends StatelessWidget {
                   color: Colors.deepPurple,
                   title: 'Comité Grupal',
                   subtitle: 'Aprobar comité grupal',
-                  onTap: () => {
-                    context.pushTransparentRoute(
-                      V2ComiteGrupalScreenHn(
+                  // MaterialPageRoute y no pushTransparentRoute: el gesto de
+                  // descartar de dismissible_page cerraría el comité sin
+                  // pasar por su confirmación de salida.
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => V2ComiteGrupalScreenHn(
                         grupoActivoData: grupoActivoData,
                       ),
                     ),
-                  },
+                  ),
                 ),
               ],
             ],

@@ -5,6 +5,7 @@ import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/v
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_edit_shared_data.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_user_card_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/header/comite_grupal_header_background.dart';
+import 'package:core_financiero_app/src/presentation/widgets/comite/hn/modal/confirmar_salir_comite_grupal_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/cards/comite/comite_approved_success_transaction_card.dart';
@@ -81,43 +82,85 @@ class V2ComiteGrupalScreenHn extends StatelessWidget {
           }
         },
         builder: (context, state) {
-          return Scaffold(
-            floatingActionButtonLocation:
-                FloatingActionButtonLocation.centerDocked,
-            floatingActionButton: _ApprovedActasGrupal(
-              grupoID: grupoActivoData.id,
-            ),
-            body: CustomScrollView(
-              slivers: [
-                SliverAppBar(
-                  centerTitle: true,
-                  iconTheme: const IconThemeData(color: Colors.white),
-                  title: const Text(
-                    'Comité Grupal',
-                    style: TextStyle(
-                      fontSize: 20,
-                      color: Colors.white,
+          return _ConfirmarSalirComite(
+            child: Scaffold(
+              floatingActionButtonLocation:
+                  FloatingActionButtonLocation.centerDocked,
+              floatingActionButton: _ApprovedActasGrupal(
+                grupoID: grupoActivoData.id,
+              ),
+              body: CustomScrollView(
+                slivers: [
+                  SliverAppBar(
+                    centerTitle: true,
+                    iconTheme: const IconThemeData(color: Colors.white),
+                    title: const Text(
+                      'Comité Grupal',
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: Colors.white,
+                      ),
+                    ),
+                    expandedHeight: 170,
+                    pinned: true,
+                    flexibleSpace: ComiteGrupalHeaderBackground(
+                      child: ComiteGrupalHeaderContent(
+                        grupoActivoData: grupoActivoData,
+                      ),
                     ),
                   ),
-                  expandedHeight: 170,
-                  pinned: true,
-                  flexibleSpace: ComiteGrupalHeaderBackground(
-                    child: ComiteGrupalHeaderContent(
-                      grupoActivoData: grupoActivoData,
-                    ),
+                  const SliverToBoxAdapter(child: Gap(20)),
+                  const SliverToBoxAdapter(child: ComiteGrupalEditSharedData()),
+                  const SliverToBoxAdapter(child: Gap(10)),
+                  ComiteGrupalUsersOnGrupalWidget(
+                    grupoActivoData: grupoActivoData,
                   ),
-                ),
-                const SliverToBoxAdapter(child: Gap(20)),
-                const SliverToBoxAdapter(child: ComiteGrupalEditSharedData()),
-                const SliverToBoxAdapter(child: Gap(10)),
-                ComiteGrupalUsersOnGrupalWidget(
-                  grupoActivoData: grupoActivoData,
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
       ),
+    );
+  }
+}
+
+/// Con verificados sin aprobar, el back del header y el del sistema piden
+/// confirmación. `Navigator.pop` directo (cierre tras aprobar) no pasa por
+/// aquí.
+class _ConfirmarSalirComite extends StatefulWidget {
+  final Widget child;
+  const _ConfirmarSalirComite({required this.child});
+
+  @override
+  State<_ConfirmarSalirComite> createState() => _ConfirmarSalirComiteState();
+}
+
+class _ConfirmarSalirComiteState extends State<_ConfirmarSalirComite> {
+  bool _confirmando = false;
+
+  Future<void> _intentarSalir(int verificados) async {
+    if (_confirmando) return;
+    _confirmando = true;
+    final salir = await confirmarSalirComiteGrupal(
+      context,
+      verificados: verificados,
+    );
+    _confirmando = false;
+    if (salir == true && mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final verificados = context.select(
+      (V2ComiteSolicitudesGrupalesCubit c) => c.state.totalVerificados,
+    );
+    return PopScope(
+      canPop: verificados == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _intentarSalir(verificados);
+      },
+      child: widget.child,
     );
   }
 }
@@ -152,6 +195,7 @@ class _ApprovedActasGrupal extends StatelessWidget {
     cubit.limpiarVerificados();
     if (navigator.mounted) navigator.pop();
   }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<V2ComiteSolicitudesGrupalesCubit,
