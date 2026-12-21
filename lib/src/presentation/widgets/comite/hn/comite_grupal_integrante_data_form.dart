@@ -585,6 +585,12 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
     );
   }
 
+  /// Plazo con el que se aprueba el acta: el de la configuración compartida
+  /// o el individual del integrante. Se usa en el cálculo, al cargar los
+  /// servicios y al crearlos, para que coincidan.
+  int _plazoEfectivo(V2ComiteConfigurationGrupalState config) =>
+      usaConfiguracionCompartida ? config.plazo : plazoMeses;
+
   Widget _buildSubmitButton(
     BuildContext context,
     V2ComiteCalculoDatosGrupalState state,
@@ -621,6 +627,8 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
 
               return;
             }
+            final config = configCubit.state;
+            final compartida = usaConfiguracionCompartida;
             context.read<V2ComiteCalculoDatosGrupalCubit>().calcularDatos(
                   esMantieneTasa: mantienesTasa,
                   esReestructuracion: esReestructuracion,
@@ -628,11 +636,20 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
                   monto: monto ?? 0,
                   actaID: widget.data.data.id ?? 0,
                   comisionSegurosFinanciado: 0,
-                  fechaPrimerPago: configCubit.state.fechaPrimerPago,
-                  formaPagoCodigo: configCubit.state.formaDePagoCodigo,
-                  monedaCodigo: configCubit.state.monedaCodigo,
-                  plazoMeses: configCubit.state.plazo,
-                  productoCodigo: configCubit.state.productoCodigo,
+                  fechaPrimerPago: compartida
+                      ? config.fechaPrimerPago
+                      : (fechaPrimerPago?.toIso8601String() ??
+                          config.fechaPrimerPago),
+                  formaPagoCodigo: compartida
+                      ? config.formaDePagoCodigo
+                      : (formaPago?.valor ?? config.formaDePagoCodigo),
+                  monedaCodigo: compartida
+                      ? config.monedaCodigo
+                      : (monedaDesembolso?.value ?? config.monedaCodigo),
+                  plazoMeses: _plazoEfectivo(config),
+                  productoCodigo: compartida
+                      ? config.productoCodigo
+                      : (producto?.value ?? config.productoCodigo),
                   paisCodigo: 'HN',
                   tipoCobroSaldoDeudorCodigo:
                       widget.data.data.formaCobroSaldoDeudorCodigo ?? '',
@@ -652,6 +669,7 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
   ) async {
     final data = widget.data.data;
     final state = config.state;
+    final plazo = _plazoEfectivo(state);
 
     final member = ComiteGroupMember(
       numeroSolicitud: widget.numeroSolicitud,
@@ -673,7 +691,7 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
             : tipoPrograma?.value ?? '',
         monto: monto ?? 0,
         montoSeguro: data.montoSeguroVida ?? 0,
-        plazo: usaConfiguracionCompartida ? state.plazo : plazoMeses,
+        plazo: plazo,
         sectorCodigo: sector?.value ?? '',
         actividadCodigo: actividad?.valor ?? '',
         fuenteFinanciamientoCodigo: usaConfiguracionCompartida
@@ -722,7 +740,7 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
                 )..getComiteServicios(
                     comiteId: data.id ?? 0,
                     numeroSolicitud: widget.numeroSolicitud,
-                    plazoCredito: state.plazo,
+                    plazoCredito: plazo,
                     montoCredito: monto?.toDouble() ?? 0,
                     capitalAdeudado: 0,
                     primaSegurosDanios: 0,
@@ -737,7 +755,7 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
             child: V2ServiciosComiteGrupalScreen(
               comiteId: data.id ?? 0,
               monto: monto?.toDouble() ?? 0,
-              plazoCredito: data.plazoSolicitud ?? 0,
+              plazoCredito: plazo,
             ),
           ),
           backgroundColor: const Color(0xffF1F1F1),
