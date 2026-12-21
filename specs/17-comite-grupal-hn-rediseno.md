@@ -1,6 +1,6 @@
 # SPEC 17 — Comité grupal HN: rediseño v2 y pantalla de aprobación
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 16
 > **Date:** 2026-12-21
 > **Objective:** Migrar la pantalla del grupo y la del integrante del comité grupal HN al sistema visual v2, y reemplazar el recibo de aprobación por una pantalla de envío propia del grupal con progreso, éxito y error.
