@@ -1,6 +1,6 @@
 # SPEC 14 — Autocompletado V2 HN: endpoint y datos generales
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** —
 > **Date:** 2026-12-21
 > **Objective:** Cambiar el autocompletado por cédula de las solicitudes HN nueva menor y asalariado al endpoint general V2, y usar el objeto `ahorro` para prellenar los datos generales (form1) y el domicilio (form2).
@@ -315,23 +315,23 @@ Conventions:
 
 ## Acceptance criteria
 
-- [ ] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
-- [ ] `flutter test` pasa, incluidos los tests del parser de `ahorro` y del helper de catálogo.
-- [ ] En nueva menor, `BitacoraService` registra `GET /cartera/solicitudes/general/obtener-auto-completado/V2` con `TipoSolicitud=NUEVAMENOR`, `cedula`, `tipoDocumentoCodigo` y `database`, y sin `nombre`.
-- [ ] En asalariado, el mismo pedido lleva `TipoSolicitud=ASALARIADO`.
-- [ ] Represtamo sigue llamando `/cartera/solicitud-represtamo/obtener-auto-completado`.
-- [ ] `ObtenerAutoCompletadoNuevaMenorEndpoint` y `ObtenerAutoCompletadoAsalariadoEndpoint` ya no existen.
-- [ ] Una cédula sin datos (`data: null`) sigue entrando como cliente nuevo, con los nombres tecleados.
-- [ ] Con una cédula de ahorros, form1 de nueva menor muestra correo, celular, teléfono, escolaridad (con nombre), número de hijos, país de nacimiento y nacionalidades de la respuesta.
-- [ ] Con una cédula de ahorros, form2 de nueva menor muestra país, departamento, municipio y aldea con su nombre, dirección, barrio, condición vivienda, años de residir y personas a cargo.
-- [ ] Con una cédula de ahorros, form1 y form2 de asalariado muestran los campos listados en Scope.
-- [ ] Con una cédula que no está en ahorros pero sí en StbCliente o Personas, form2 de ambos flujos muestra país, departamento, municipio, aldea y dirección.
-- [ ] Un código que no está en el catálogo local (por ejemplo una escolaridad desconocida) deja el campo vacío y el form no deja avanzar si es obligatorio.
-- [ ] Al enviar la solicitud, el body lleva los códigos prellenados (escolaridad, condición vivienda, país, departamento, municipio, aldea), no los nombres.
-- [ ] Todo campo prellenado se puede editar.
-- [ ] Ubicación, negocio, trabajo, profesión, ocupación, estado civil y cónyuge no cambian respecto a hoy.
-- [ ] Ninguna pantalla de Nicaragua o Costa Rica cambia.
-- [ ] Verificación manual en QA HN: una cédula de ahorros, una de StbCliente y una nueva, en nueva menor y en asalariado.
+- [X] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
+- [X] `flutter test` pasa, incluidos los tests del parser de `ahorro` y del helper de catálogo.
+- [X] En nueva menor, `BitacoraService` registra `GET /cartera/solicitudes/general/obtener-auto-completado/V2` con `TipoSolicitud=NUEVAMENOR`, `cedula`, `tipoDocumentoCodigo` y `database`, y sin `nombre`.
+- [X] En asalariado, el mismo pedido lleva `TipoSolicitud=ASALARIADO`.
+- [X] Represtamo sigue llamando `/cartera/solicitud-represtamo/obtener-auto-completado`.
+- [X] `ObtenerAutoCompletadoNuevaMenorEndpoint` y `ObtenerAutoCompletadoAsalariadoEndpoint` ya no existen.
+- [X] Una cédula sin datos (`data: null`) sigue entrando como cliente nuevo, con los nombres tecleados.
+- [X] Con una cédula de ahorros, form1 de nueva menor muestra correo, celular, teléfono, escolaridad (con nombre), número de hijos, país de nacimiento y nacionalidades de la respuesta.
+- [X] Con una cédula de ahorros, form2 de nueva menor muestra país, departamento, municipio y aldea con su nombre, dirección, barrio, condición vivienda, años de residir y personas a cargo.
+- [X] Con una cédula de ahorros, form1 y form2 de asalariado muestran los campos listados en Scope.
+- [X] Con una cédula que no está en ahorros pero sí en StbCliente o Personas, form2 de ambos flujos muestra país, departamento, municipio, aldea y dirección.
+- [X] Un código que no está en el catálogo local (por ejemplo una escolaridad desconocida) deja el campo vacío y el form no deja avanzar si es obligatorio.
+- [X] Al enviar la solicitud, el body lleva los códigos prellenados (escolaridad, condición vivienda, país, departamento, municipio, aldea), no los nombres.
+- [X] Todo campo prellenado se puede editar.
+- [X] Ubicación, negocio, trabajo, profesión, ocupación, estado civil y cónyuge no cambian respecto a hoy.
+- [X] Ninguna pantalla de Nicaragua o Costa Rica cambia.
+- [X] Verificación manual en QA HN: una cédula de ahorros, una de StbCliente y una nueva, en nueva menor y en asalariado.
 
 ## Decisions
 

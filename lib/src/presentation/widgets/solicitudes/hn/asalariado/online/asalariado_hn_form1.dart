@@ -3,6 +3,7 @@
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/datos_generales_prellenados.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/formatter/dash_formater.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
@@ -21,6 +22,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/cust
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/cargos_disponibles_dropdown.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/catalogo_items.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/inputs/country_input.dart';
@@ -64,6 +66,16 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
   DateTime? fechaNacimiento;
   bool isSolicitudGrupal = false;
 
+  /// Datos de ahorros (autocompletado V2) ya validados contra el catálogo.
+  late final DatosGeneralesPrellenados prellenado;
+
+  static const _honduras = ItemNacionalidad(
+    id: 0,
+    valor: 'HN',
+    nombre: 'Honduras',
+    relacion: '',
+  );
+
   @override
   void initState() {
     super.initState();
@@ -100,6 +112,24 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
         tipoPersonaCodigo: 'PERSONANATURAL',
         paisEmisorCedulaCodigo: 'HN',
         esRecurrente: widget.userByDocumentHnData?.esRecurrente,
+      ),
+    );
+    prellenado = resolverDatosGeneralesPrellenados(
+      ahorro: widget.userByDocumentHnData?.ahorro,
+      paises: localDpProvider.getNacionalidadPaises(codigo: 'PAIS'),
+      escolaridades: itemsDeCatalogo('ESCOLARIDAD'),
+    );
+    cubit.onFieldChanged(
+      () => cubit.state.copyWith(
+        email: prellenado.correo,
+        celular: prellenado.celular,
+        telefono: prellenado.telefono,
+        rtn: prellenado.rtn,
+        cantidadHijos: prellenado.cantidadHijos,
+        escolaridadCodigo: prellenado.escolaridad?.value,
+        paisEmisorCedulaCodigo: prellenado.paisEmisor?.valor,
+        paisNacimientoCodigo: prellenado.paisNacimiento?.valor,
+        nacinalidad: prellenado.nacionalidad1?.valor,
       ),
     );
     localDpProvider.saveCedulaClient(
@@ -486,12 +516,7 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
                     ),
                     const Gap(30),
                     CatalogoValorNacionalidad(
-                      selectedItem: const ItemNacionalidad(
-                        id: 0,
-                        valor: 'HN',
-                        nombre: 'Honduras',
-                        relacion: '',
-                      ),
+                      selectedItem: prellenado.paisNacimiento ?? _honduras,
                       codigo: 'PAIS',
                       onChanged: (item) {
                         if (item == null || !mounted) return;
@@ -565,6 +590,7 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
                     ),
                     const Gap(30),
                     OutlineTextfieldWidget(
+                      initialValue: prellenado.rtn,
                       hintText: 'RTN',
                       icon: Icon(Icons.confirmation_number,
                           color: AppColors.getPrimaryColor()),
@@ -586,12 +612,7 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
                     ),
                     const Gap(30),
                     CatalogoValorNacionalidad(
-                      selectedItem: const ItemNacionalidad(
-                        id: 0,
-                        valor: 'HN',
-                        nombre: 'Honduras',
-                        relacion: '',
-                      ),
+                      selectedItem: prellenado.nacionalidad1 ?? _honduras,
                       hintText: 'Nacionalidad',
                       title: 'Nacionalidad',
                       codigo: 'PAIS',
@@ -606,6 +627,7 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
                     ),
                     const Gap(30),
                     SearchDropdownWidget(
+                      selectedItem: prellenado.escolaridad,
                       validator: (value) => ClassValidator.validateRequired(
                         value?.value,
                       ),
@@ -623,12 +645,7 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
                     ),
                     const Gap(30),
                     CatalogoValorNacionalidad(
-                      selectedItem: const ItemNacionalidad(
-                        id: 0,
-                        valor: 'HN',
-                        nombre: 'Honduras',
-                        relacion: '',
-                      ),
+                      selectedItem: prellenado.paisEmisor ?? _honduras,
                       codigo: 'PAIS',
                       hintText: 'País Emisor de Documento',
                       onChanged: (item) {
@@ -690,6 +707,7 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
                     ),
                     const Gap(30),
                     CountryInput(
+                      initialValue: prellenado.celular,
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
                       countryCodeInput: CountryCodeInput.hn,
@@ -717,6 +735,7 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
                     ),
                     const Gap(30),
                     CountryInput(
+                      initialValue: prellenado.telefono,
                       countryCodeInput: CountryCodeInput.hn,
                       isRequired: true,
                       maxLength: 15,
@@ -744,6 +763,7 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
                     ),
                     const Gap(30),
                     OutlineTextfieldWidget(
+                      initialValue: prellenado.correo,
                       validator: (value) => ClassValidator.validateEmail(value),
                       hintText: 'Correo Electrónico',
                       icon:
@@ -761,6 +781,7 @@ class _AsalariadoHnForm1State extends State<AsalariadoHnForm1>
                     ),
                     const Gap(30),
                     OutlineTextfieldWidget(
+                      initialValue: prellenado.cantidadHijos?.toString(),
                       hintText: 'Cantidad de Hijos',
                       icon: Icon(
                         Icons.family_restroom,

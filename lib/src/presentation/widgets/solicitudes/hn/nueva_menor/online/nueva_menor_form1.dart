@@ -3,6 +3,7 @@
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/datos_generales_prellenados.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/formatter/dash_formater.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
@@ -23,6 +24,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/cust
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/cargos_disponibles_dropdown.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/catalogo_items.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/inputs/country_input.dart';
@@ -66,6 +68,9 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
   DateTime? fechaEmisionCedula;
   DateTime? fechaNacimiento;
   bool isSolicitudGrupal = false;
+
+  /// Datos de ahorros (autocompletado V2) ya validados contra el catálogo.
+  late final DatosGeneralesPrellenados prellenado;
   @override
   void initState() {
     super.initState();
@@ -106,6 +111,30 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
         paisEmisorCedulaCodigoNombre: 'Honduras',
         nacinalidadCodigoNombre: 'HN',
         esRecurrente: widget.userByDocumentHn?.esRecurrente,
+      ),
+    );
+    prellenado = resolverDatosGeneralesPrellenados(
+      ahorro: widget.userByDocumentHn?.ahorro,
+      paises: localDpProvider.getNacionalidadPaises(codigo: 'PAIS'),
+      escolaridades: itemsDeCatalogo('ESCOLARIDAD'),
+    );
+    cubit.onFieldChanged(
+      () => cubit.state.copyWith(
+        email: prellenado.correo,
+        celular: prellenado.celular,
+        telefono: prellenado.telefono,
+        rtn: prellenado.rtn,
+        cantidadHijos: prellenado.cantidadHijos,
+        escolaridadCodigo: prellenado.escolaridad?.value,
+        paisEmisorCedulaCodigo: prellenado.paisEmisor?.valor,
+        paisEmisorCedulaCodigoNombre: prellenado.paisEmisor?.nombre,
+        paisNacimientoCodigo: prellenado.paisNacimiento?.valor,
+        nacinalidadCodigo: prellenado.nacionalidad1?.valor,
+        nacinalidadCodigoNombre: prellenado.nacionalidad1?.nombre,
+        nacinalidad2Codigo: prellenado.nacionalidad2?.valor,
+        nacinalidad2CodigoNombre: prellenado.nacionalidad2?.nombre,
+        nacinalidad3Codigo: prellenado.nacionalidad3?.valor,
+        nacinalidad3CodigoNombre: prellenado.nacionalidad3?.nombre,
       ),
     );
     localDpProvider.saveCedulaClient(
@@ -614,6 +643,7 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('rtn'),
+                      initialValue: prellenado.rtn,
                       hintText: 'Ingresa RTN',
                       icon: Icon(
                         Icons.confirmation_number,
@@ -637,6 +667,7 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     ),
                     OutlineTextfieldWidget(
                       key: const ValueKey('email'),
+                      initialValue: prellenado.correo,
                       maxLength: 50,
                       validator: (value) => ClassValidator.validateEmail(value),
                       icon: Icon(
@@ -658,12 +689,13 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     CatalogoValorNacionalidad(
                       key: const ValueKey('paisEmisorCedulaCodigo'),
-                      selectedItem: const ItemNacionalidad(
-                        id: 0,
-                        valor: 'HN',
-                        nombre: 'Honduras',
-                        relacion: '',
-                      ),
+                      selectedItem: prellenado.paisEmisor ??
+                          const ItemNacionalidad(
+                            id: 0,
+                            valor: 'HN',
+                            nombre: 'Honduras',
+                            relacion: '',
+                          ),
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.valor),
                       hintText: 'input.select_option'.tr(),
@@ -736,6 +768,7 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     CountryInput(
                       key: const ValueKey('celular'),
+                      initialValue: prellenado.celular,
                       countryCodeInput: CountryCodeInput.hn,
                       maxLength: 50,
                       isRequired: true,
@@ -764,6 +797,7 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     CountryInput(
                       key: const ValueKey('telefono'),
+                      initialValue: prellenado.telefono,
                       countryCodeInput: CountryCodeInput.hn,
                       maxLength: 50,
                       isRequired: true,
@@ -789,6 +823,7 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     SearchDropdownWidget(
                       key: const ValueKey('escolaridadCodigo'),
+                      selectedItem: prellenado.escolaridad,
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.value),
@@ -809,6 +844,7 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('cantidadHijos'),
+                      initialValue: prellenado.cantidadHijos?.toString(),
                       hintText: 'Ingresa Cantidad Hijos',
                       // validator: (value) => ClassValidator.validateRequired(value),
                       icon: Icon(Icons.family_restroom,
@@ -856,12 +892,13 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     CatalogoValorNacionalidad(
                       key: const ValueKey('paisNacimientoCodigo'),
-                      selectedItem: const ItemNacionalidad(
-                        id: 0,
-                        valor: 'HN',
-                        nombre: 'Honduras',
-                        relacion: '',
-                      ),
+                      selectedItem: prellenado.paisNacimiento ??
+                          const ItemNacionalidad(
+                            id: 0,
+                            valor: 'HN',
+                            nombre: 'Honduras',
+                            relacion: '',
+                          ),
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.valor),
                       hintText: 'Ingresa País Nacimiento',
@@ -927,12 +964,13 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     CatalogoValorNacionalidad(
                       key: const ValueKey('nacinalidadCodigo'),
-                      selectedItem: const ItemNacionalidad(
-                        id: 0,
-                        nombre: 'Honduras',
-                        valor: 'HN',
-                        relacion: '',
-                      ),
+                      selectedItem: prellenado.nacionalidad1 ??
+                          const ItemNacionalidad(
+                            id: 0,
+                            nombre: 'Honduras',
+                            valor: 'HN',
+                            relacion: '',
+                          ),
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.valor),
                       hintText: 'Ingresa Nacionalidad 1',
@@ -951,6 +989,7 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     CatalogoValorNacionalidad(
                       key: const ValueKey('nacinalidad2Codigo'),
+                      selectedItem: prellenado.nacionalidad2,
                       hintText: 'Ingresa Nacionalidad 2',
                       title: 'Segunda Nacionalidad',
                       codigo: 'PAIS',
@@ -967,6 +1006,7 @@ class _NuevaMenorForm1State extends State<NuevaMenorForm1>
                     const Gap(30),
                     CatalogoValorNacionalidad(
                       key: const ValueKey('nacinalidad3Codigo'),
+                      selectedItem: prellenado.nacionalidad3,
                       hintText: 'Ingresa Nacionalidad 3',
                       title: 'Tercera Nacionalidad',
                       codigo: 'PAIS',

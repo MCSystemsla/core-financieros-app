@@ -462,10 +462,10 @@ class SolicitudesCreditoHnRepositoryImpl
     required String cedula,
     required String tipoDocumentoCodigo,
   }) async {
-    final endpoint = ObtenerAutoCompletadoNuevaMenorEndpoint(
-      nombre: nombre,
+    final endpoint = ObtenerAutoCompletadoV2HnEndpoint(
       cedula: cedula,
       tipoDocumentoCodigo: tipoDocumentoCodigo,
+      tipoSolicitud: 'NUEVAMENOR',
     );
     try {
       final resp = await _api.request(endpoint: endpoint);
@@ -525,10 +525,10 @@ class SolicitudesCreditoHnRepositoryImpl
     required String cedula,
     required String tipoDocumentoCodigo,
   }) async {
-    final endpoint = ObtenerAutoCompletadoAsalariadoEndpoint(
-      nombre: nombre,
+    final endpoint = ObtenerAutoCompletadoV2HnEndpoint(
       cedula: cedula,
       tipoDocumentoCodigo: tipoDocumentoCodigo,
+      tipoSolicitud: 'ASALARIADO',
     );
     try {
       final resp = await _api.request(endpoint: endpoint);

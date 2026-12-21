@@ -162,30 +162,37 @@ class GetParametroByCodigoEndpoint extends Endpoint {
       };
 }
 
-class ObtenerAutoCompletadoNuevaMenorEndpoint extends Endpoint {
-  final String nombre;
+/// Autocompletado general V2 por cédula (nueva menor y asalariado).
+///
+/// Busca en ahorros, luego en el cliente de la sucursal (StbCliente) y luego
+/// en Personas. Si la cédula está en ahorros, `data` trae además `ahorro`.
+class ObtenerAutoCompletadoV2HnEndpoint extends Endpoint {
   final String cedula;
   final String tipoDocumentoCodigo;
-  ObtenerAutoCompletadoNuevaMenorEndpoint({
-    required this.nombre,
+
+  /// `NUEVAMENOR` o `ASALARIADO`.
+  final String tipoSolicitud;
+
+  ObtenerAutoCompletadoV2HnEndpoint({
     required this.cedula,
     required this.tipoDocumentoCodigo,
+    required this.tipoSolicitud,
   });
   @override
   Method get method => Method.get;
 
   @override
-  String get path => '/cartera/solicitud-nueva-menor/obtener-auto-completado';
+  String get path => '/cartera/solicitudes/general/obtener-auto-completado/V2';
   @override
   Map<String, String> get headers => {
         'Authorization': 'Bearer ${LocalStorage().jwt}',
       };
   @override
   Map<String, String> get queryParameters => {
-        'database': LocalStorage().database,
-        'nombre': nombre,
         'cedula': cedula,
         'tipoDocumentoCodigo': tipoDocumentoCodigo,
+        'TipoSolicitud': tipoSolicitud,
+        'database': LocalStorage().database,
       };
 }
 
@@ -203,33 +210,6 @@ class ObtenerAutoCompletadoReprestamoEndpoint extends Endpoint {
 
   @override
   String get path => '/cartera/solicitud-represtamo/obtener-auto-completado';
-  @override
-  Map<String, String> get headers => {
-        'Authorization': 'Bearer ${LocalStorage().jwt}',
-      };
-  @override
-  Map<String, String> get queryParameters => {
-        'database': LocalStorage().database,
-        'nombre': nombre,
-        'cedula': cedula,
-        'tipoDocumentoCodigo': tipoDocumentoCodigo,
-      };
-}
-
-class ObtenerAutoCompletadoAsalariadoEndpoint extends Endpoint {
-  final String nombre;
-  final String cedula;
-  final String tipoDocumentoCodigo;
-  ObtenerAutoCompletadoAsalariadoEndpoint({
-    required this.nombre,
-    required this.cedula,
-    required this.tipoDocumentoCodigo,
-  });
-  @override
-  Method get method => Method.get;
-
-  @override
-  String get path => '/cartera/solicitud-asalariado/obtener-auto-completado';
   @override
   Map<String, String> get headers => {
         'Authorization': 'Bearer ${LocalStorage().jwt}',
