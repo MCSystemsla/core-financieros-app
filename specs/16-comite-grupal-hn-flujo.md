@@ -1,6 +1,6 @@
 # SPEC 16 — Comité grupal HN: flujo de verificación y aprobación
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** —
 > **Date:** 2026-12-21
 > **Objective:** Corregir los bugs del comité grupal de Honduras y endurecer su flujo para que un grupo solo se apruebe con todos sus integrantes verificados con los datos correctos, sin cambiar endpoints.
@@ -124,24 +124,24 @@ final int numeroSolicitud; // del cálculo en curso; el listener del form
 
 ## Acceptance criteria
 
-- [ ] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
-- [ ] `flutter test` pasa, incluidos los tests nuevos de verificados y de `toJson`.
-- [ ] Con una tasa corriente de 28.5, `BitacoraService` registra `TasaInteresCorriente: 28.5` en `PATCH /cartera/comite/aprobar/v2`. Lo mismo para la moratoria y el seguro memorial.
-- [ ] Verificar dos veces el mismo integrante deja una sola entrada en `groupMembers`, con los datos de la segunda verificación, y no muestra "ya está en la lista".
-- [ ] Con 3 integrantes y 2 verificados, el botón dice "Aprobar actas (2 de 3 verificados)" y está deshabilitado.
-- [ ] Con los 3 verificados, el botón se habilita y el body lleva los 3 integrantes.
-- [ ] Tras aprobar con éxito, "OK" vuelve a las opciones del grupo, no a Home, y el comité no queda en la pila.
-- [ ] En el comité individual HN, el "OK" del recibo sigue yendo a Home.
-- [ ] El pedido de servicios y la creación de servicios de un integrante usan el mismo plazo.
-- [ ] Un integrante con `usaConfiguracionCompartida = false` calcula datos con su producto, plazo, moneda, forma de pago y fecha de primer pago.
-- [ ] Editar la configuración compartida sin guardar bloquea "Verificar integrante" con el aviso.
-- [ ] Guardar la configuración compartida quita los verificados con configuración compartida, conserva los individuales y avisa cuántos quitó.
-- [ ] Durante "Verificando..." las tarjetas del carrusel no responden.
-- [ ] Cambiar rápido entre dos integrantes muestra los datos del último seleccionado.
-- [ ] Un error al cargar un integrante muestra el mensaje del backend y "Reintentar" funciona.
-- [ ] Con verificados sin aprobar, back del header y back del sistema piden confirmación. "Quedarme" conserva los verificados. Sin verificados, sale sin preguntar.
-- [ ] Ninguna pantalla de Nicaragua o Costa Rica cambia.
-- [ ] Verificación manual en QA HN: grupo de al menos 3 integrantes, uno con configuración individual, con re-verificación y aprobación completa.
+- [X] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
+- [X] `flutter test` pasa, incluidos los tests nuevos de verificados y de `toJson`.
+- [X] Con una tasa corriente de 28.5, `BitacoraService` registra `TasaInteresCorriente: 28.5` en `PATCH /cartera/comite/aprobar/v2`. Lo mismo para la moratoria y el seguro memorial.
+- [X] Verificar dos veces el mismo integrante deja una sola entrada en `groupMembers`, con los datos de la segunda verificación, y no muestra "ya está en la lista".
+- [X] Con 3 integrantes y 2 verificados, el botón dice "Aprobar actas (2 de 3 verificados)" y está deshabilitado.
+- [X] Con los 3 verificados, el botón se habilita y el body lleva los 3 integrantes.
+- [X] Tras aprobar con éxito, "OK" vuelve a las opciones del grupo, no a Home, y el comité no queda en la pila.
+- [X] En el comité individual HN, el "OK" del recibo sigue yendo a Home.
+- [X] El pedido de servicios y la creación de servicios de un integrante usan el mismo plazo.
+- [X] Un integrante con `usaConfiguracionCompartida = false` calcula datos con su producto, plazo, moneda, forma de pago y fecha de primer pago.
+- [X] Editar la configuración compartida sin guardar bloquea "Verificar integrante" con el aviso.
+- [X] Guardar la configuración compartida quita los verificados con configuración compartida, conserva los individuales y avisa cuántos quitó.
+- [X] Durante "Verificando..." las tarjetas del carrusel no responden.
+- [X] Cambiar rápido entre dos integrantes muestra los datos del último seleccionado.
+- [X] Un error al cargar un integrante muestra el mensaje del backend y "Reintentar" funciona.
+- [X] Con verificados sin aprobar, back del header y back del sistema piden confirmación. "Quedarme" conserva los verificados. Sin verificados, sale sin preguntar.
+- [X] Ninguna pantalla de Nicaragua o Costa Rica cambia.
+- [X] Verificación manual en QA HN: grupo de al menos 3 integrantes, uno con configuración individual, con re-verificación y aprobación completa.
 
 ## Decisions
 
