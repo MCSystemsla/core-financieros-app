@@ -16,11 +16,16 @@ class UserByDocumentState extends Equatable {
   final String pais;
   final String departamento;
   final String municipio;
+  final String aldea;
   final String direccion;
   final String fechaEmision;
   final String fechaExpira;
   final String tipoDocumento;
   final bool esRecurrente;
+
+  /// Datos de ahorros del autocompletado V2. `null` si la cédula no vino de
+  /// ahorros.
+  final AhorroClienteHn? ahorro;
   const UserByDocumentState({
     this.errorMsg = '',
     this.status = UserByDocumentStatus.notStarted,
@@ -34,15 +39,17 @@ class UserByDocumentState extends Equatable {
     this.pais = '',
     this.departamento = '',
     this.municipio = '',
+    this.aldea = '',
     this.direccion = '',
     this.fechaEmision = '',
     this.fechaExpira = '',
     this.tipoDocumento = '',
     this.esRecurrente = false,
+    this.ahorro,
   });
 
   @override
-  List<Object> get props => [
+  List<Object?> get props => [
         status,
         errorMsg,
         cedula,
@@ -55,6 +62,7 @@ class UserByDocumentState extends Equatable {
         pais,
         departamento,
         municipio,
+        aldea,
         direccion,
         fechaEmision,
         fechaExpira,
@@ -75,11 +83,16 @@ class UserByDocumentState extends Equatable {
     String? pais,
     String? departamento,
     String? municipio,
+    String? aldea,
     String? direccion,
     String? fechaEmision,
     String? fechaExpira,
     String? tipoDocumento,
     bool? esRecurrente,
+    AhorroClienteHn? ahorro,
+
+    /// Deja `ahorro` en `null` (una búsqueda nueva sin ahorros).
+    bool limpiarAhorro = false,
   }) {
     return UserByDocumentState(
       status: status ?? this.status,
@@ -94,11 +107,13 @@ class UserByDocumentState extends Equatable {
       pais: pais ?? this.pais,
       departamento: departamento ?? this.departamento,
       municipio: municipio ?? this.municipio,
+      aldea: aldea ?? this.aldea,
       direccion: direccion ?? this.direccion,
       fechaEmision: fechaEmision ?? this.fechaEmision,
       fechaExpira: fechaExpira ?? this.fechaExpira,
       tipoDocumento: tipoDocumento ?? this.tipoDocumento,
       esRecurrente: esRecurrente ?? this.esRecurrente,
+      ahorro: limpiarAhorro ? null : ahorro ?? this.ahorro,
     );
   }
 }
