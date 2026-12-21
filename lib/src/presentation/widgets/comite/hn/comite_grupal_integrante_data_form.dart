@@ -2,7 +2,7 @@ import 'package:core_financiero_app/src/config/helpers/class_validator/class_val
 import 'package:core_financiero_app/src/config/helpers/select_date/select_date_helper.dart';
 import 'package:core_financiero_app/src/config/helpers/snackbar/custom_snackbar.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
-import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite__approved_grupal_schema.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_solicitud_response.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/catalogo_frecuencia_pago/catalogo_frecuencia_pago.dart';
@@ -18,6 +18,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/sea
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/tipos_credito_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/search/sheet_search_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/switch/custom_switch.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/section_block_widget.dart';
 import 'package:core_financiero_app/src/utils/extensions/catalogo_type/catalogo_type.dart';
 import 'package:core_financiero_app/src/utils/extensions/date/date_extension.dart';
 import 'package:core_financiero_app/src/utils/extensions/string/string_extension.dart';
@@ -26,7 +27,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_multi_formatter/flutter_multi_formatter.dart';
-import 'package:gap/gap.dart';
 
 import '../../../bloc/comite/comite_create_servicios/comite_create_servicios_cubit.dart';
 import '../../../bloc/comite/comite_servicios/comite_servicios_cubit.dart';
@@ -173,374 +173,346 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
         }
       },
       builder: (context, state) {
-        return Form(
-          key: formKey,
-          child: Column(
-            children: [
-              const Gap(20),
-              Padding(
-                padding: const EdgeInsets.all(10),
-                child: CustomSwitch(
-                  enabled: false,
-                  value: usaConfiguracionCompartida,
-                  onChanged: (value) {
-                    setState(() => usaConfiguracionCompartida = value);
-                  },
-                  title: 'El cliente usa la configuración compartida?',
-                  subtitle:
-                      'La configuración compartida es la configuración que se aplica a todos los integrantes del grupo',
-                ),
-              ),
-              const Gap(20),
-              _FormCard(
-                child: Column(
-                  children: [
-                    if (!usaConfiguracionCompartida) ...[
-                      _buildInputsSharedIndividuals(context, widget.data),
-                      const Gap(25),
+        // El botón "Verificar integrante" queda fijo abajo, fuera del
+        // scroll. Con el teclado abierto, el Scaffold encoge el cuerpo y el
+        // botón sube con él, así que no tapa el último campo.
+        return Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionBlockWidget(
+                        label: 'CONFIGURACIÓN',
+                        children: [
+                          _SwitchCard(
+                            child: CustomSwitch(
+                              enabled: false,
+                              value: usaConfiguracionCompartida,
+                              onChanged: (value) {
+                                setState(
+                                  () => usaConfiguracionCompartida = value,
+                                );
+                              },
+                              title:
+                                  'El cliente usa la configuración compartida?',
+                              subtitle:
+                                  'La configuración compartida es la configuración que se aplica a todos los integrantes del grupo',
+                            ),
+                          ),
+                        ],
+                      ),
+                      // Solo con configuración individual.
+                      if (!usaConfiguracionCompartida) ...[
+                        SectionBlockWidget(
+                          label: 'DATOS DEL CRÉDITO',
+                          children: _buildDatosCredito(context),
+                        ),
+                        SectionBlockWidget(
+                          label: 'PARÁMETROS DE PAGO',
+                          children: _buildParametrosPago(),
+                        ),
+                      ],
+                      SectionBlockWidget(
+                        label: 'MONTO Y ACTIVIDAD',
+                        children: _buildMainInputs(
+                          context,
+                          calculoCubit,
+                          calculoCubit.state,
+                        ),
+                      ),
+                      SectionBlockWidget(
+                        label: 'OPCIONES',
+                        children: _buildOpciones(),
+                      ),
                     ],
-                  ],
+                  ),
                 ),
               ),
-              const Gap(25),
-              _FormCard(
-                child: Column(
-                  children: [
-                    _buildMainInputs(
-                      context,
-                      calculoCubit,
-                      calculoCubit.state,
-                    ),
-                    const Gap(12),
-                    _buildParametersSection(context, state, calculoCubit),
-                  ],
-                ),
-              ),
-              const Gap(20),
-              _buildSubmitButton(context, state, configCubit),
-              const Gap(30),
-            ],
-          ),
+            ),
+            _buildSubmitButton(context, state, configCubit),
+          ],
         );
       },
     );
   }
 
-  Widget _buildInputsSharedIndividuals(
-      BuildContext context, ComiteSolicitudResponse data) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 16, top: 20),
-          child: Text(
-            'Datos del crédito',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
+  /// Datos del crédito de la configuración individual.
+  List<Widget> _buildDatosCredito(BuildContext context) {
+    return [
+      SearchDropdownWidget(
+        key: const Key('productoDropdown'),
+        selectedItem: producto,
+        validator: (value) => ClassValidator.validateRequired(
+          value?.value.toString(),
         ),
-        const Gap(12),
-        SearchDropdownWidget(
-          key: const Key('productoDropdown'),
-          selectedItem: producto,
-          validator: (value) => ClassValidator.validateRequired(
-            value?.value.toString(),
-          ),
-          codigo: 'PRODUCTO',
-          onChanged: (item) {
-            if (item == null) return;
-            producto = item;
-          },
-          title: 'Producto',
+        codigo: 'PRODUCTO',
+        onChanged: (item) {
+          if (item == null) return;
+          producto = item;
+        },
+        title: 'Producto',
+      ),
+      OutlineTextfieldWidget(
+        initialValue: plazoMeses.toString(),
+        key: const Key('plazoDropdown'),
+        title: 'Plazo en meses',
+        padding: _paddingCampo,
+        validator: (value) => ClassValidator.validateRequired(value),
+        icon: const Icon(
+          Icons.schedule_outlined,
+          color: RedesignColors.teal,
         ),
-        const Divider(),
-        OutlineTextfieldWidget(
-          initialValue: plazoMeses.toString(),
-          key: const Key('plazoDropdown'),
-          title: 'Plazo en meses',
-          validator: (value) => ClassValidator.validateRequired(value),
-          icon: Icon(
-            Icons.schedule_outlined,
-            color: AppColors.getPrimaryColor(),
-          ),
-          textInputType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-          ],
-          onChange: (value) {
-            final newValue = toNumericString(value);
-            plazoMeses = int.tryParse(newValue) ?? 0;
-          },
+        textInputType: TextInputType.number,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+        ],
+        onChange: (value) {
+          final newValue = toNumericString(value);
+          plazoMeses = int.tryParse(newValue) ?? 0;
+        },
+      ),
+      OutlineTextfieldWidget(
+        initialValue: periodoGracia?.toString().toNullIfEmptyOrZero(),
+        key: const Key('periodoGraciaDropdown'),
+        title: 'Periodo de gracia',
+        padding: _paddingCampo,
+        readOnly: true,
+        textInputType: TextInputType.number,
+        icon: const Icon(
+          Icons.schedule_outlined,
+          color: RedesignColors.teal,
         ),
-        const Gap(20),
-        OutlineTextfieldWidget(
-          initialValue: periodoGracia?.toString().toNullIfEmptyOrZero(),
-          key: const Key('periodoGraciaDropdown'),
-          title: 'Periodo de gracia',
-          readOnly: true,
-          textInputType: TextInputType.number,
-          icon: Icon(
-            Icons.schedule_outlined,
-            color: AppColors.getPrimaryColor(),
-          ),
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-          ],
-          onChange: (value) {
-            final newValue = toNumericString(value);
-            periodoGracia = int.tryParse(newValue) ?? 0;
-          },
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+        ],
+        onChange: (value) {
+          final newValue = toNumericString(value);
+          periodoGracia = int.tryParse(newValue) ?? 0;
+        },
+      ),
+      FuentesFinanciamientosDropdown(
+        selectedItem: fuenteFinanciamiento,
+        key: const Key('fuenteFinanciamientoDropdown'),
+        isRequired: true,
+        onChanged: (item) {
+          if (item == null) return;
+          fuenteFinanciamiento = item;
+        },
+        validator: (value) => ClassValidator.validateRequired(value?.value),
+      ),
+      OutlineTextfieldWidget(
+        hintText: fechaPrimerPago?.selectorFormat(),
+        key: const Key('fechaPrimerPagoDropdown'),
+        title: 'Fecha de primer pago',
+        padding: _paddingCampo,
+        onTap: () async {
+          final date = await pickDate(context, tipo: TipoFecha.primerPago);
+          if (date == null) return;
+          setState(() => fechaPrimerPago = date);
+        },
+        validator: (value) =>
+            ClassValidator.validateRequired(fechaPrimerPago?.selectorFormat()),
+        readOnly: true,
+        icon: const Icon(
+          Icons.calendar_today_outlined,
+          color: RedesignColors.teal,
         ),
-        const Gap(20),
-        FuentesFinanciamientosDropdown(
-          selectedItem: fuenteFinanciamiento,
-          key: const Key('fuenteFinanciamientoDropdown'),
-          isRequired: true,
-          onChanged: (item) {
-            if (item == null) return;
-            fuenteFinanciamiento = item;
-          },
-          validator: (value) => ClassValidator.validateRequired(value?.value),
-        ),
-        const Gap(20),
-        OutlineTextfieldWidget(
-          hintText: fechaPrimerPago?.selectorFormat(),
-          key: const Key('fechaPrimerPagoDropdown'),
-          title: 'Fecha de primer pago',
-          onTap: () async {
-            final date = await pickDate(context, tipo: TipoFecha.primerPago);
-            if (date == null) return;
-            setState(() => fechaPrimerPago = date);
-          },
-          validator: (value) => ClassValidator.validateRequired(
-              fechaPrimerPago?.selectorFormat()),
-          readOnly: true,
-          icon: Icon(
-            Icons.calendar_today_outlined,
-            color: AppColors.getPrimaryColor(),
-          ),
-          inputFormatters: [
-            UpperCaseTextFormatter(),
-          ],
-          onChange: (value) {},
-        ),
-        const Gap(20),
-        Padding(
-          padding: const EdgeInsets.only(left: 16, top: 20),
-          child: Text(
-            'Parametros',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-        ),
-        const Gap(12),
-        SearchDropdownWidget(
-          key: const Key('monedaDropdown'),
-          selectedItem: monedaDesembolso,
-          isRequired: true,
-          codigo: 'MONEDA',
-          enabled: true,
-          title: 'Moneda de desembolso',
-          validator: (value) => ClassValidator.validateRequired(value?.value),
-          onChanged: (item) {
-            if (item == null) return;
-            monedaDesembolso = item;
-          },
-        ),
-        const Gap(12),
-        SearchDropdownWidget(
-          key: const Key('tipoDesembolsoDropdown'),
-          selectedItem: tipoDesembolso,
-          isRequired: true,
-          codigo: CatalogoType.tipoDesembolsos.codigo,
-          validator: (value) => ClassValidator.validateRequired(value?.value),
-          enabled: true,
-          title: 'Tipo Desembolso',
-          onChanged: (item) {
-            if (item == null) return;
-            tipoDesembolso = item;
-          },
-        ),
-        const Gap(12),
-        CatalogoFrecuenciaPagoDropdown(
-          key: const Key('formaDePagoDropdown'),
-          selectedItem: formaPago,
-          isRequired: true,
-          title: 'Forma de pago',
-          validator: (value) => ClassValidator.validateRequired(value?.valor),
-          onChanged: (value) {
-            if (value == null) return;
-            formaPago = value;
-          },
-        ),
-        const Gap(12),
-        CatalogoFrecuenciaPagoDropdown(
-          key: const Key('periodicidadPrincipalDropdown'),
-          selectedItem: periodicidadPrincipal,
-          isRequired: true,
-          title: 'Periodicidad principal',
-          validator: (value) => ClassValidator.validateRequired(value?.valor),
-          onChanged: (value) {
-            if (value == null) return;
-            periodicidadPrincipal = value;
-          },
-        ),
-        const Gap(12),
-        CatalogoFrecuenciaPagoDropdown(
-          key: const Key('periodicidadInteresDropdown'),
-          selectedItem: periodicidadInteres,
-          isRequired: true,
-          onChanged: (item) {
-            if (item == null) return;
-            periodicidadInteres = item;
-          },
-          title: 'Periodicidad interes',
-          validator: (value) => ClassValidator.validateRequired(value?.valor),
-        ),
-        const Gap(12),
-        TiposCreditoDropdown(
-          key: const Key('tipoCreditoDropdown'),
-          selectedItem: tipoCredito,
-          // selectedItem: tipoCredito,
-          isRequired: true,
-          validator: (value) => ClassValidator.validateRequired(value?.name),
-          onChanged: (item) {
-            if (item == null) return;
-            tipoCredito = Item(
-              name: item.name,
-              value: item.value.toString(),
-            );
-          },
-        ),
-        const Gap(12),
-        SearchDropdownWidget(
-          key: const Key('tipoProgramaDropdown'),
-          selectedItem: tipoPrograma,
-          isRequired: true,
-          // selectedItem: programa,
-          codigo: CatalogoType.programa.codigo,
-          validator: (value) => ClassValidator.validateRequired(
-            value?.value.toString(),
-          ),
-          title: 'Programa',
-          onChanged: (item) {
-            if (item == null) return;
-            tipoPrograma = item;
-          },
-        ),
-        const Gap(12),
-        OutlineTextfieldWidget(
-          initialValue: observacion,
-          key: const Key('observacionesDropdown'),
-          title: 'Observaciones',
-          // validator: (value) => ClassValidator.validateRequired(value),
-          icon: Icon(
-            Icons.comment,
-            color: AppColors.getPrimaryColor(),
-          ),
-          inputFormatters: [
-            UpperCaseTextFormatter(),
-          ],
-          onChange: (value) {
-            observacion = value;
-          },
-        ),
-      ],
-    );
+        inputFormatters: [
+          UpperCaseTextFormatter(),
+        ],
+        onChange: (value) {},
+      ),
+    ];
   }
 
-  // --- Funciones de Construcción de UI ---
-  Widget _buildMainInputs(
+  /// Parámetros de pago de la configuración individual.
+  List<Widget> _buildParametrosPago() {
+    return [
+      SearchDropdownWidget(
+        key: const Key('monedaDropdown'),
+        selectedItem: monedaDesembolso,
+        isRequired: true,
+        codigo: 'MONEDA',
+        enabled: true,
+        title: 'Moneda de desembolso',
+        validator: (value) => ClassValidator.validateRequired(value?.value),
+        onChanged: (item) {
+          if (item == null) return;
+          monedaDesembolso = item;
+        },
+      ),
+      SearchDropdownWidget(
+        key: const Key('tipoDesembolsoDropdown'),
+        selectedItem: tipoDesembolso,
+        isRequired: true,
+        codigo: CatalogoType.tipoDesembolsos.codigo,
+        validator: (value) => ClassValidator.validateRequired(value?.value),
+        enabled: true,
+        title: 'Tipo Desembolso',
+        onChanged: (item) {
+          if (item == null) return;
+          tipoDesembolso = item;
+        },
+      ),
+      CatalogoFrecuenciaPagoDropdown(
+        key: const Key('formaDePagoDropdown'),
+        selectedItem: formaPago,
+        isRequired: true,
+        title: 'Forma de pago',
+        validator: (value) => ClassValidator.validateRequired(value?.valor),
+        onChanged: (value) {
+          if (value == null) return;
+          formaPago = value;
+        },
+      ),
+      CatalogoFrecuenciaPagoDropdown(
+        key: const Key('periodicidadPrincipalDropdown'),
+        selectedItem: periodicidadPrincipal,
+        isRequired: true,
+        title: 'Periodicidad principal',
+        validator: (value) => ClassValidator.validateRequired(value?.valor),
+        onChanged: (value) {
+          if (value == null) return;
+          periodicidadPrincipal = value;
+        },
+      ),
+      CatalogoFrecuenciaPagoDropdown(
+        key: const Key('periodicidadInteresDropdown'),
+        selectedItem: periodicidadInteres,
+        isRequired: true,
+        onChanged: (item) {
+          if (item == null) return;
+          periodicidadInteres = item;
+        },
+        title: 'Periodicidad interes',
+        validator: (value) => ClassValidator.validateRequired(value?.valor),
+      ),
+      TiposCreditoDropdown(
+        key: const Key('tipoCreditoDropdown'),
+        selectedItem: tipoCredito,
+        // selectedItem: tipoCredito,
+        isRequired: true,
+        validator: (value) => ClassValidator.validateRequired(value?.name),
+        onChanged: (item) {
+          if (item == null) return;
+          tipoCredito = Item(
+            name: item.name,
+            value: item.value.toString(),
+          );
+        },
+      ),
+      SearchDropdownWidget(
+        key: const Key('tipoProgramaDropdown'),
+        selectedItem: tipoPrograma,
+        isRequired: true,
+        // selectedItem: programa,
+        codigo: CatalogoType.programa.codigo,
+        validator: (value) => ClassValidator.validateRequired(
+          value?.value.toString(),
+        ),
+        title: 'Programa',
+        onChanged: (item) {
+          if (item == null) return;
+          tipoPrograma = item;
+        },
+      ),
+      OutlineTextfieldWidget(
+        initialValue: observacion,
+        key: const Key('observacionesDropdown'),
+        title: 'Observaciones',
+        padding: _paddingCampo,
+        icon: const Icon(
+          Icons.comment,
+          color: RedesignColors.teal,
+        ),
+        inputFormatters: [
+          UpperCaseTextFormatter(),
+        ],
+        onChange: (value) {
+          observacion = value;
+        },
+      ),
+    ];
+  }
+
+  /// Monto, sector y actividad.
+  List<Widget> _buildMainInputs(
     BuildContext context,
     V2ComiteCalculoDatosGrupalCubit cubit,
     V2ComiteCalculoDatosGrupalState state,
   ) {
-    return Column(
-      children: [
-        OutlineTextfieldWidget(
-          key: const Key('montoDropdown'),
-          initialValue: monto?.toCurrencyString(),
-          title: 'Monto solicitado',
-          hintText: 'Ingrese el monto solicitado',
-          textInputType: TextInputType.number,
-          inputFormatters: [
-            CurrencyInputFormatter(),
-          ],
-          isRequired: true,
-          icon: const Icon(Icons.wallet, color: Colors.green),
-          onChange: (value) {
-            final newValue = toNumericString(value, allowPeriod: true);
+    return [
+      OutlineTextfieldWidget(
+        key: const Key('montoDropdown'),
+        initialValue: monto?.toCurrencyString(),
+        title: 'Monto solicitado',
+        hintText: 'Ingrese el monto solicitado',
+        padding: _paddingCampo,
+        textInputType: TextInputType.number,
+        inputFormatters: [
+          CurrencyInputFormatter(),
+        ],
+        isRequired: true,
+        icon: const Icon(Icons.wallet, color: RedesignColors.green),
+        onChange: (value) {
+          final newValue = toNumericString(value, allowPeriod: true);
 
-            setState(() {
-              monto = num.tryParse(newValue);
-            });
+          setState(() {
+            monto = num.tryParse(newValue);
+          });
 
-            cubit.onFieldChanged(
-              () => state.copyWith(monto: num.tryParse(newValue)),
-            );
-          },
-        ),
-        const Gap(12),
-        SearchDropdownWidget(
-          key: const Key('sectorDropdown'),
-          isRequired: true,
-          title: 'Sector',
-          codigo: CatalogoType.sectorEconomico.codigo,
-          validator: (v) => ClassValidator.validateRequired(v?.value),
-          selectedItem: sector,
-          onChanged: (item) {
-            if (item == null) return;
-            sector = item;
-          },
-        ),
-        const Gap(12),
-        CatalogoActividadesCNBSDropdown(
-          key: const Key('actividadDropdown'),
-          selectedItem: actividad,
-          enabled: true,
-          hintText: 'Selecciona una actividad',
-          isRequired: true,
-          title: 'Actividad',
-          onChanged: (item) {
-            if (item == null) return;
-            actividad = item;
-          },
-        ),
-      ],
-    );
+          cubit.onFieldChanged(
+            () => state.copyWith(monto: num.tryParse(newValue)),
+          );
+        },
+      ),
+      SearchDropdownWidget(
+        key: const Key('sectorDropdown'),
+        isRequired: true,
+        title: 'Sector',
+        codigo: CatalogoType.sectorEconomico.codigo,
+        validator: (v) => ClassValidator.validateRequired(v?.value),
+        selectedItem: sector,
+        onChanged: (item) {
+          if (item == null) return;
+          sector = item;
+        },
+      ),
+      CatalogoActividadesCNBSDropdown(
+        key: const Key('actividadDropdown'),
+        selectedItem: actividad,
+        enabled: true,
+        hintText: 'Selecciona una actividad',
+        isRequired: true,
+        title: 'Actividad',
+        onChanged: (item) {
+          if (item == null) return;
+          actividad = item;
+        },
+      ),
+    ];
   }
 
-  Widget _buildParametersSection(
-      BuildContext context,
-      V2ComiteCalculoDatosGrupalState state,
-      V2ComiteCalculoDatosGrupalCubit cubit) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 16, top: 20, bottom: 12),
-          child: Text(
-            'Parámetros',
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium!
-                .copyWith(fontWeight: FontWeight.bold),
-          ),
-        ),
-        // CustomSwitch(
-        //   value: esReestructuracion,
-        //   subtitle: 'Si es un acta de reestructuración?',
-        //   title: 'Es Reestructuración',
-        //   onChanged: (v) {
-        //     // setState(() {
-        //     //   esReestructuracion = v;
-        //     // });
-        //   },
-        // ),
-        const Divider(),
-        CustomSwitch(
+  /// Al vencimiento y cuota nivelada.
+  List<Widget> _buildOpciones() {
+    return [
+      // CustomSwitch(
+      //   value: esReestructuracion,
+      //   subtitle: 'Si es un acta de reestructuración?',
+      //   title: 'Es Reestructuración',
+      //   onChanged: (v) {
+      //     // setState(() {
+      //     //   esReestructuracion = v;
+      //     // });
+      //   },
+      // ),
+      _SwitchCard(
+        child: CustomSwitch(
           value: alVencimiento,
           subtitle: 'Si es un acta de al vencimiento?',
           title: 'Al vencimiento',
@@ -550,30 +522,31 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
             });
           },
         ),
-        // const Divider(),
-        // CustomSwitch(
-        //   title: 'Mantener tasa interés anterior',
-        //   value: mantienesTasa,
-        //   onChanged: (v) {
-        //     setState(() {
-        //       mantienesTasa = v;
-        //     });
-        //   },
-        //   subtitle: 'Si se mantiene la tasa de interés?',
-        // ),
-        // const Divider(),
-        // CustomSwitch(
-        //   title: 'Financiar comision y seguros',
-        //   subtitle: 'Si se financia la comisión y los seguros?',
-        //   value: financiaComisionYSeguros,
-        //   onChanged: (v) {
-        //     setState(() {
-        //       financiaComisionYSeguros = v;
-        //     });
-        //   },
-        // ),
-        const Divider(),
-        CustomSwitch(
+      ),
+      // const Divider(),
+      // CustomSwitch(
+      //   title: 'Mantener tasa interés anterior',
+      //   value: mantienesTasa,
+      //   onChanged: (v) {
+      //     setState(() {
+      //       mantienesTasa = v;
+      //     });
+      //   },
+      //   subtitle: 'Si se mantiene la tasa de interés?',
+      // ),
+      // const Divider(),
+      // CustomSwitch(
+      //   title: 'Financiar comision y seguros',
+      //   subtitle: 'Si se financia la comisión y los seguros?',
+      //   value: financiaComisionYSeguros,
+      //   onChanged: (v) {
+      //     setState(() {
+      //       financiaComisionYSeguros = v;
+      //     });
+      //   },
+      // ),
+      _SwitchCard(
+        child: CustomSwitch(
           title: 'Cuota nivelada',
           subtitle: 'Cuota nivelada',
           value: cuotaNivelada,
@@ -583,8 +556,8 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
             });
           },
         ),
-      ],
-    );
+      ),
+    ];
   }
 
   /// Plazo con el que se aprueba el acta: el de la configuración compartida
@@ -600,9 +573,17 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
   ) {
     final isLoading = state.status == Status.inProgress;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      child: CustomElevatedButton(
+    // Barra fija abajo. SafeArea respeta el padding del sistema y lo suelta
+    // cuando el teclado está abierto.
+    return Container(
+      decoration: const BoxDecoration(
+        color: RedesignColors.surface,
+        border: Border(top: BorderSide(color: RedesignColors.border)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      child: SafeArea(
+        top: false,
+        child: CustomElevatedButton(
           enabled: !isLoading,
           icon: isLoading
               ? const SizedBox(
@@ -610,11 +591,11 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
                   height: 15,
                   child: CircularProgressIndicator(
                     strokeWidth: 4,
-                    color: Colors.white,
+                    color: RedesignColors.surface,
                   ),
                 )
-              : const Icon(Icons.check_circle, color: Colors.white),
-          color: Colors.green,
+              : const Icon(Icons.check_circle, color: RedesignColors.surface),
+          color: RedesignColors.green,
           text: isLoading ? 'Verificando...' : 'Verificar integrante',
           onPressed: () {
             if (!formKey.currentState!.validate()) return;
@@ -667,7 +648,9 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
                   tipoCobroSaldoDeudorCodigo:
                       widget.data.data.formaCobroSaldoDeudorCodigo ?? '',
                 );
-          }),
+          },
+        ),
+      ),
     );
   }
 
@@ -801,21 +784,25 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
   }
 }
 
-// Widget de soporte para el diseño de tarjeta
-class _FormCard extends StatelessWidget {
+/// Padding horizontal de los `OutlineTextfieldWidget` dentro de un
+/// `SectionBlockWidget` (que ya pone 20 px): 5 px, igual que los dropdowns.
+const _paddingCampo = EdgeInsets.symmetric(horizontal: 5, vertical: 5);
+
+/// Contenedor v2 de un `CustomSwitch` (superficie blanca con borde).
+class _SwitchCard extends StatelessWidget {
   final Widget child;
-  const _FormCard({required this.child});
+  const _SwitchCard({required this.child});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))
-        ],
+    // Material propio para que el tile y el ripple del SwitchListTile se
+    // pinten dentro de la tarjeta.
+    return Material(
+      color: RedesignColors.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: RedesignColors.border),
       ),
       child: child,
     );

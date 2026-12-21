@@ -155,13 +155,11 @@ class _V2ComiteGrupalIntegranteDataState
                                 );
                           },
                         ),
-                      Status.done => SingleChildScrollView(
-                          child: IntegranteDataForm(
-                            data: state.data,
-                            tipoSolicitud: currentTipoSolicitud ?? '',
-                            numeroSolicitud: currentNumeroSolicitud ?? 0,
-                            actaId: widget.actaId,
-                          ),
+                      Status.done => IntegranteDataForm(
+                          data: state.data,
+                          tipoSolicitud: currentTipoSolicitud ?? '',
+                          numeroSolicitud: currentNumeroSolicitud ?? 0,
+                          actaId: widget.actaId,
                         ),
                       _ => const SizedBox.shrink(),
                     };
