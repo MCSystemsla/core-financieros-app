@@ -1,6 +1,7 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/select_date/select_date_helper.dart';
+import 'package:core_financiero_app/src/config/helpers/snackbar/custom_snackbar.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/catalogo_frecuencia_pago/catalogo_frecuencia_pago.dart';
@@ -28,6 +29,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../bloc/comite/comite_solicitudes_grupales/comite_solicitudes_grupales_cubit.dart';
 import '../../../bloc/comite/v2_comite_configuration_grupal/v2_comite_configuration_grupal_cubit.dart';
+import '../../../bloc/comite/v2_comite_solicitudes_grupales/v2_comite_solicitudes_grupales_cubit.dart';
 
 class ComiteGrupalEditSharedData extends StatefulWidget {
   const ComiteGrupalEditSharedData({super.key});
@@ -52,11 +54,26 @@ class _ComiteGrupalEditSharedDataState extends State<ComiteGrupalEditSharedData>
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == Status.done) {
+          // Los verificados con la configuración compartida se hicieron con
+          // los datos anteriores: hay que volver a verificarlos.
+          final quitados = context
+              .read<V2ComiteSolicitudesGrupalesCubit>()
+              .quitarVerificadosCompartidos();
           CustomAlertDialog(
             context: context,
             title: 'Datos de configuración creados exitosamente',
             onDone: () => context.pop(),
           ).showDialog(context, dialogType: DialogType.success);
+          if (quitados > 0) {
+            showV2CustomSnackbar(
+              context,
+              title: 'Verificaciones quitadas',
+              type: SnackbarType.warning,
+              message: quitados == 1
+                  ? 'Se quitó 1 verificación. Vuelve a verificar ese integrante.'
+                  : 'Se quitaron $quitados verificaciones. Vuelve a verificar esos integrantes.',
+            );
+          }
         }
         if (state.status == Status.error) {
           CustomAlertDialog(

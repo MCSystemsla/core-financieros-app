@@ -627,6 +627,16 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
 
               return;
             }
+            if (configCubit.state.hayCambiosSinGuardar) {
+              showV2CustomSnackbar(
+                context,
+                title: 'Configuración sin guardar',
+                type: SnackbarType.warning,
+                message:
+                    'Guarda la configuración compartida antes de verificar.',
+              );
+              return;
+            }
             final config = configCubit.state;
             final compartida = usaConfiguracionCompartida;
             context.read<V2ComiteCalculoDatosGrupalCubit>().calcularDatos(

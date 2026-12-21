@@ -34,7 +34,11 @@ class V2ComiteConfigurationGrupalCubit
           fechaPrimerPago: DateTime.parse(state.fechaPrimerPago),
         ),
       );
-      emit(state.copyWith(status: Status.done, dataAreLoaded: true));
+      emit(state.copyWith(
+        status: Status.done,
+        dataAreLoaded: true,
+        hayCambiosSinGuardar: false,
+      ));
     } on AppException catch (e) {
       emit(state.copyWith(status: Status.error, errorMsg: e.optionalMsg));
     } catch (e) {
@@ -73,6 +77,7 @@ class V2ComiteConfigurationGrupalCubit
           tipoProgramaNombre: data.data.tipoProgramaNombre,
           fuenteFinanciamientoNombre: data.data.fuenteFinanciamientoNombre,
           dataAreLoaded: data.data.dataAreLoaded,
+          hayCambiosSinGuardar: false,
         ),
       );
     } on AppException catch (e) {
@@ -88,7 +93,9 @@ class V2ComiteConfigurationGrupalCubit
     }
   }
 
+  /// Edición del asesor en la configuración compartida: marca cambios sin
+  /// guardar, que bloquean "Verificar integrante" hasta guardar.
   void onFieldChanged(V2ComiteConfigurationGrupalState Function() copyWithFn) {
-    emit(copyWithFn());
+    emit(copyWithFn().copyWith(hayCambiosSinGuardar: true));
   }
 }
