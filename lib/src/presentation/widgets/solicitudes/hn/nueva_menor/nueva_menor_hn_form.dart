@@ -101,6 +101,11 @@ class _NuevaMenorHnFormState extends State<NuevaMenorHnForm> {
                           DateTime.tryParse(userByDocumentProvider.fechaExpira),
                       tipoDocumento: userByDocumentProvider.tipoDocumento,
                       esRecurrente: userByDocumentProvider.esRecurrente,
+                      pais: userByDocumentProvider.pais,
+                      departamento: userByDocumentProvider.departamento,
+                      municipio: userByDocumentProvider.municipio,
+                      aldea: userByDocumentProvider.aldea,
+                      ahorro: userByDocumentProvider.ahorro,
                     ),
                   ),
                   NuevaMenorForm2(
@@ -121,6 +126,11 @@ class _NuevaMenorHnFormState extends State<NuevaMenorHnForm> {
                           DateTime.tryParse(userByDocumentProvider.fechaExpira),
                       tipoDocumento: userByDocumentProvider.tipoDocumento,
                       esRecurrente: userByDocumentProvider.esRecurrente,
+                      pais: userByDocumentProvider.pais,
+                      departamento: userByDocumentProvider.departamento,
+                      municipio: userByDocumentProvider.municipio,
+                      aldea: userByDocumentProvider.aldea,
+                      ahorro: userByDocumentProvider.ahorro,
                     ),
                   ),
                   NuevaMenorForm3(

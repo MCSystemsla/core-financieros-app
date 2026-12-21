@@ -148,6 +148,11 @@ class _AsalariadoHnFormState extends State<AsalariadoHnForm> {
                           DateTime.tryParse(userByDocumentProvider.fechaExpira),
                       tipoDocumento: userByDocumentProvider.tipoDocumento,
                       esRecurrente: userByDocumentProvider.esRecurrente,
+                      pais: userByDocumentProvider.pais,
+                      departamento: userByDocumentProvider.departamento,
+                      municipio: userByDocumentProvider.municipio,
+                      aldea: userByDocumentProvider.aldea,
+                      ahorro: userByDocumentProvider.ahorro,
                     ),
                   ),
                   AsalariadoHnForm2(
@@ -168,6 +173,11 @@ class _AsalariadoHnFormState extends State<AsalariadoHnForm> {
                           DateTime.tryParse(userByDocumentProvider.fechaExpira),
                       tipoDocumento: userByDocumentProvider.tipoDocumento,
                       esRecurrente: userByDocumentProvider.esRecurrente,
+                      pais: userByDocumentProvider.pais,
+                      departamento: userByDocumentProvider.departamento,
+                      municipio: userByDocumentProvider.municipio,
+                      aldea: userByDocumentProvider.aldea,
+                      ahorro: userByDocumentProvider.ahorro,
                     ),
                   ),
                   AsalariadoHnForm3(

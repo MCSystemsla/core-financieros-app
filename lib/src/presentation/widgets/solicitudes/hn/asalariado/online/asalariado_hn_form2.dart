@@ -1,8 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/ubicacion_prellenada.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/asalariado/local_db/solicitudes_hn_box_service.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/user_by_document/user_by_document.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_aslariado_hn_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
@@ -34,16 +37,28 @@ class _AsalariadoHnForm2State extends State<AsalariadoHnForm2>
   String? depWhereClause;
   String? munWhereClause;
   String? aldeaWhereClause;
+  late final UbicacionPrellenada ubicacion;
   @override
   void initState() {
     super.initState();
     final cubit = context.read<SolicitudAslariadoHnCubit>();
-    depWhereClause = widget.userByDocumentHnData?.pais ?? 'HN';
+    ubicacion = resolverUbicacionPrellenada(
+      pais: widget.userByDocumentHnData?.pais,
+      departamento: widget.userByDocumentHnData?.departamento,
+      municipio: widget.userByDocumentHnData?.municipio,
+      aldea: widget.userByDocumentHnData?.aldea,
+      catalogo: (codigo, where) => global<SolicitudesHnBoxService>()
+          .getNacionalidadPaises(codigo: codigo, whereClause: where),
+    );
+    depWhereClause = ubicacion.pais.valor;
+    munWhereClause = ubicacion.departamento?.valor;
+    aldeaWhereClause = ubicacion.municipio?.valor;
     cubit.onFieldChanged(
       () => cubit.state.copyWith(
-        paisCasaCodigo: widget.userByDocumentHnData?.pais ?? 'HN',
-        departamentoCasaCodigo: widget.userByDocumentHnData?.departamento ?? '',
-        municipioCasaCodigo: widget.userByDocumentHnData?.municipio ?? '',
+        paisCasaCodigo: ubicacion.pais.valor,
+        departamentoCasaCodigo: ubicacion.departamento?.valor ?? '',
+        municipioCasaCodigo: ubicacion.municipio?.valor ?? '',
+        aldeaCodigo: ubicacion.aldea?.valor ?? '',
       ),
     );
   }
@@ -64,12 +79,7 @@ class _AsalariadoHnForm2State extends State<AsalariadoHnForm2>
                 CatalogoValorNacionalidad(
                   validator: (value) =>
                       ClassValidator.validateRequired(value?.valor),
-                  selectedItem: ItemNacionalidad(
-                    id: 0,
-                    valor: widget.userByDocumentHnData?.pais ?? 'HN',
-                    nombre: widget.userByDocumentHnData?.pais ?? 'Honduras',
-                    relacion: '',
-                  ),
+                  selectedItem: ubicacion.pais,
                   hintText: 'País de Casa',
                   title: 'Pais de Casa',
                   codigo: 'PAIS',
@@ -89,12 +99,7 @@ class _AsalariadoHnForm2State extends State<AsalariadoHnForm2>
                 CatalogoValorNacionalidad(
                   validator: (value) =>
                       ClassValidator.validateRequired(value?.valor),
-                  selectedItem: ItemNacionalidad(
-                    id: 0,
-                    valor: widget.userByDocumentHnData?.departamento ?? '',
-                    nombre: widget.userByDocumentHnData?.departamento ?? '',
-                    relacion: '',
-                  ),
+                  selectedItem: ubicacion.departamento,
                   hintText: 'Departamento de Casa',
                   title: 'Departamento de Casa',
                   codigo: 'DEP',
@@ -115,12 +120,7 @@ class _AsalariadoHnForm2State extends State<AsalariadoHnForm2>
                 CatalogoValorNacionalidad(
                   validator: (value) =>
                       ClassValidator.validateRequired(value?.valor),
-                  selectedItem: ItemNacionalidad(
-                    id: 0,
-                    valor: widget.userByDocumentHnData?.municipio ?? '',
-                    nombre: widget.userByDocumentHnData?.municipio ?? '',
-                    relacion: '',
-                  ),
+                  selectedItem: ubicacion.municipio,
                   codigo: 'MUN',
                   hintText: 'Municipio de Casa',
                   title: 'Municipio de Casa',
@@ -141,6 +141,7 @@ class _AsalariadoHnForm2State extends State<AsalariadoHnForm2>
                 CatalogoValorNacionalidad(
                   validator: (value) =>
                       ClassValidator.validateRequired(value?.valor),
+                  selectedItem: ubicacion.aldea,
                   hintText: 'Aldea',
                   title: 'Aldea de Casa',
                   codigo: 'ALD',

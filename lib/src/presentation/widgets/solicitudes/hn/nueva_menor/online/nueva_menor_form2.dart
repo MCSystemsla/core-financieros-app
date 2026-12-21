@@ -1,9 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/ubicacion_prellenada.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/asalariado/local_db/solicitudes_hn_box_service.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/user_by_document/user_by_document.dart';
 import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_nueva_menor_hn_cubit.dart';
@@ -39,21 +41,33 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
   String? depWhereClause;
   String? munWhereClause;
   String? aldeaWhereClause;
+  late final UbicacionPrellenada ubicacion;
 
   @override
   void initState() {
     super.initState();
     final cubit = context.read<SolicitudNuevaMenorHnCubit>();
-    depWhereClause = widget.userByDocumentHn.pais ?? 'HN';
+    ubicacion = resolverUbicacionPrellenada(
+      pais: widget.userByDocumentHn.pais,
+      departamento: widget.userByDocumentHn.departamento,
+      municipio: widget.userByDocumentHn.municipio,
+      aldea: widget.userByDocumentHn.aldea,
+      catalogo: (codigo, where) => global<SolicitudesHnBoxService>()
+          .getNacionalidadPaises(codigo: codigo, whereClause: where),
+    );
+    depWhereClause = ubicacion.pais.valor;
+    munWhereClause = ubicacion.departamento?.valor;
+    aldeaWhereClause = ubicacion.municipio?.valor;
     cubit.onFieldChanged(
       () => cubit.state.copyWith(
-        paisCasaCodigo: widget.userByDocumentHn.pais ?? 'HN',
-        paisCasaCodigoNombre: widget.userByDocumentHn.pais ?? 'Honduras',
-        departamentoCasaCodigo: widget.userByDocumentHn.departamento ?? '',
-        departamentoCasaCodigoNombre:
-            widget.userByDocumentHn.departamento ?? '',
-        municipioCasaCodigo: widget.userByDocumentHn.municipio ?? '',
-        municipioCasaCodigoNombre: widget.userByDocumentHn.municipio ?? '',
+        paisCasaCodigo: ubicacion.pais.valor,
+        paisCasaCodigoNombre: ubicacion.pais.nombre,
+        departamentoCasaCodigo: ubicacion.departamento?.valor ?? '',
+        departamentoCasaCodigoNombre: ubicacion.departamento?.nombre ?? '',
+        municipioCasaCodigo: ubicacion.municipio?.valor ?? '',
+        municipioCasaCodigoNombre: ubicacion.municipio?.nombre ?? '',
+        aldeaCasaCodigo: ubicacion.aldea?.valor ?? '',
+        aldeaCasaCodigoNombre: ubicacion.aldea?.nombre ?? '',
       ),
     );
   }
@@ -74,12 +88,7 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
                   children: [
                     CatalogoValorNacionalidad(
                       key: const ValueKey('paisCasaCodigo'),
-                      selectedItem: ItemNacionalidad(
-                        id: 0,
-                        nombre: widget.userByDocumentHn.pais ?? 'Honduras',
-                        valor: widget.userByDocumentHn.pais ?? 'HN',
-                        relacion: '',
-                      ),
+                      selectedItem: ubicacion.pais,
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.valor),
                       hintText: 'Ingresa País Casa',
@@ -118,12 +127,7 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
                       const Gap(30),
                       CatalogoValorNacionalidad(
                         key: const ValueKey('departamentoCasaCodigo'),
-                        selectedItem: ItemNacionalidad(
-                          id: 0,
-                          valor: widget.userByDocumentHn.departamento ?? '',
-                          nombre: widget.userByDocumentHn.departamento ?? '',
-                          relacion: '',
-                        ),
+                        selectedItem: ubicacion.departamento,
                         validator: (value) =>
                             ClassValidator.validateRequired(value?.valor),
                         hintText: 'Ingresa Departamento Casa',
@@ -147,12 +151,7 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
                       const Gap(30),
                       CatalogoValorNacionalidad(
                         key: const ValueKey('municipioCasaCodigo'),
-                        selectedItem: ItemNacionalidad(
-                          id: 0,
-                          valor: widget.userByDocumentHn.municipio ?? '',
-                          nombre: widget.userByDocumentHn.municipio ?? '',
-                          relacion: '',
-                        ),
+                        selectedItem: ubicacion.municipio,
                         where: munWhereClause,
                         validator: (value) =>
                             ClassValidator.validateRequired(value?.valor),
@@ -175,6 +174,7 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
                       const Gap(30),
                       CatalogoValorNacionalidad(
                         key: const ValueKey('aldeaCasaCodigo'),
+                        selectedItem: ubicacion.aldea,
                         where: aldeaWhereClause,
                         enabled: true,
                         validator: (value) =>
