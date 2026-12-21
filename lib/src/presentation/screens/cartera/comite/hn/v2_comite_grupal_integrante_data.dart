@@ -2,6 +2,7 @@ import 'package:core_financiero_app/src/domain/repository/comite/hn/comite_repos
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_integrante_data_form.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/cards/status_item_card/status_item_card.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -170,7 +171,18 @@ class _V2ComiteGrupalIntegranteDataState
                     Status.inProgress => const ModernLoadingWidget(
                         message: 'Cargando datos de integrante...',
                       ),
-                    Status.error => const Text('Error'),
+                    Status.error => OnErrorWidget(
+                        errorMsg: state.errorMsg,
+                        btnTitle: 'Reintentar',
+                        onPressed: () {
+                          context
+                              .read<ComiteSolicitudCubit>()
+                              .getComiteSolicitud(
+                                numeroSolicitud: currentNumeroSolicitud ?? 0,
+                                tipoSolicitud: currentTipoSolicitud ?? '',
+                              );
+                        },
+                      ),
                     Status.done => SingleChildScrollView(
                         child: IntegranteDataForm(
                           data: state.data,
