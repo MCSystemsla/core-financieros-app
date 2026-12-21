@@ -83,9 +83,8 @@ class V2ComiteGrupalScreenHn extends StatelessWidget {
           return _ConfirmarSalirComite(
             child: Scaffold(
               backgroundColor: RedesignColors.background,
-              floatingActionButtonLocation:
-                  FloatingActionButtonLocation.centerDocked,
-              floatingActionButton: _ApprovedActasGrupal(
+              // Barra fija: progreso de verificados y botón de aprobar.
+              bottomNavigationBar: _ApprovedActasGrupal(
                 grupoID: grupoActivoData.id,
                 nombreGrupo: grupoActivoData.nombreCompleto,
               ),
@@ -202,21 +201,70 @@ class _ApprovedActasGrupal extends StatelessWidget {
         if (totalActas == 0) {
           return const SizedBox.shrink();
         }
-        // Solo se aprueba con todos los integrantes verificados.
         final todos = state.todosVerificados(totalActas);
         final enviando = state.status == Status.inProgress;
-        return Padding(
-          padding: const EdgeInsets.all(15),
-          child: CustomElevatedButton(
-            icon: const Icon(Icons.check_circle_outline, color: Colors.white),
-            color: Colors.green,
-            enabled: todos && !enviando,
-            text: enviando
-                ? 'Aprobando actas...'
-                : todos
-                    ? 'Aprobar actas de grupo'
-                    : 'Aprobar actas (${state.totalVerificados} de $totalActas verificados)',
-            onPressed: () => _aprobar(context),
+        final verificados = state.totalVerificados.clamp(0, totalActas);
+        return Container(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            14,
+            20,
+            14 + MediaQuery.of(context).padding.bottom,
+          ),
+          decoration: const BoxDecoration(
+            color: RedesignColors.surface,
+            border: Border(top: BorderSide(color: RedesignColors.border)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '$verificados de $totalActas verificados',
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: RedesignColors.ink,
+                      ),
+                    ),
+                  ),
+                  if (!todos)
+                    const Text(
+                      'Verifica a todos para aprobar',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: RedesignColors.inkMuted,
+                      ),
+                    ),
+                ],
+              ),
+              const Gap(8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  value: verificados / totalActas,
+                  minHeight: 6,
+                  color: RedesignColors.green,
+                  backgroundColor: RedesignColors.border,
+                ),
+              ),
+              const Gap(12),
+              CustomElevatedButton(
+                icon: const Icon(
+                  Icons.check_circle_outline,
+                  color: RedesignColors.surface,
+                ),
+                color: RedesignColors.green,
+                // Solo se aprueba con todos los integrantes verificados.
+                enabled: todos && !enviando,
+                text:
+                    enviando ? 'Aprobando actas...' : 'Aprobar actas de grupo',
+                onPressed: () => _aprobar(context),
+              ),
+            ],
           ),
         );
       },
