@@ -5,7 +5,7 @@ import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branc
 import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/comite_grupal_aprobacion_screen.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/v2_comite_grupal_integrante_data.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_edit_shared_data.dart';
-import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_user_card_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/comite/hn/grupal/comite_grupal_integrante_card.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/grupal/comite_grupal_resumen_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/modal/confirmar_salir_comite_grupal_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
@@ -265,60 +265,96 @@ class ComiteGrupalUsersOnGrupalWidget extends StatelessWidget {
               ),
             ),
           Status.done => SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).padding.bottom + 10,
+              padding: EdgeInsets.fromLTRB(
+                16,
+                0,
+                16,
+                MediaQuery.of(context).padding.bottom + 10,
               ),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
-                    final item = state.data[index];
+                    if (index == 0) {
+                      return _TituloIntegrantes(
+                        verificados: listaVerificados.length,
+                        total: state.data.length,
+                      );
+                    }
+                    final item = state.data[index - 1];
                     final bool estaVerificado = listaVerificados.any(
                       (v) => v.numeroSolicitud == int.parse(item.numero),
                     );
-                    return ComiteGrupalUserCardWidget(
-                      isVerified: estaVerificado,
-                      name: state.data[index].nombre,
-                      amount: state.data[index].monto.toDouble(),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (ctx) => MultiBlocProvider(
-                              providers: [
-                                BlocProvider.value(
-                                  value: context
-                                      .read<V2ComiteSolicitudesGrupalesCubit>(),
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: ComiteGrupalIntegranteCard(
+                        verificado: estaVerificado,
+                        nombre: item.nombre,
+                        numeroSolicitud: item.numero,
+                        monto: item.monto,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (ctx) => MultiBlocProvider(
+                                providers: [
+                                  BlocProvider.value(
+                                    value: context.read<
+                                        V2ComiteSolicitudesGrupalesCubit>(),
+                                  ),
+                                  BlocProvider.value(
+                                    value: context.read<
+                                        V2ComiteConfigurationGrupalCubit>(),
+                                  ),
+                                  BlocProvider.value(
+                                    value: context
+                                        .read<ComiteSolicitudesGrupalesCubit>(),
+                                  ),
+                                ],
+                                child: V2ComiteGrupalIntegranteData(
+                                  key: ValueKey(item.id),
+                                  numeroSolicitud: int.parse(item.numero),
+                                  tipoSolicitud: item.tipoSolicitud,
+                                  nombreCliente: item.nombre,
+                                  actaId: item.id,
                                 ),
-                                BlocProvider.value(
-                                  value: context
-                                      .read<V2ComiteConfigurationGrupalCubit>(),
-                                ),
-                                BlocProvider.value(
-                                  value: context
-                                      .read<ComiteSolicitudesGrupalesCubit>(),
-                                ),
-                              ],
-                              child: V2ComiteGrupalIntegranteData(
-                                key: ValueKey(state.data[index].id),
-                                numeroSolicitud:
-                                    int.parse(state.data[index].numero),
-                                tipoSolicitud: state.data[index].tipoSolicitud,
-                                nombreCliente: state.data[index].nombre,
-                                actaId: state.data[index].id,
                               ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     );
                   },
-                  childCount: state.data.length,
+                  // +1 por el título "Integrantes (X de N verificados)".
+                  childCount: state.data.length + 1,
                 ),
               ),
             ),
           _ => const SliverToBoxAdapter(child: SizedBox.shrink()),
         };
       },
+    );
+  }
+}
+
+class _TituloIntegrantes extends StatelessWidget {
+  final int verificados;
+  final int total;
+
+  const _TituloIntegrantes({required this.verificados, required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 12, 4, 12),
+      child: Text(
+        'Integrantes ($verificados de $total verificados)',
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
+          color: RedesignColors.ink,
+        ),
+      ),
     );
   }
 }
