@@ -215,6 +215,21 @@ Creating (SPEC 13): the "Nuevo prospecto" FAB of `ProspeccionesNiScreen` opens `
 
 Specs: `specs/12-prospecciones-ni-listado.md`, `specs/13-prospecciones-ni-crear.md` (crear).
 
+### HN: autocompletado V2 (nueva menor and asalariado)
+
+The cédula lookup before creating an HN nueva menor or asalariado request (`AddUserCedulaHnScreen`, `AddUserCedulaAsalariadoScreen`) calls `GET /cartera/solicitudes/general/obtener-auto-completado/V2` (`ObtenerAutoCompletadoV2HnEndpoint`) with `cedula`, `tipoDocumentoCodigo`, `TipoSolicitud` (`NUEVAMENOR` or `ASALARIADO`) and `database`, without `nombre`. The backend searches ahorros, then the branch client (StbCliente), then Personas. Represtamo (`ObtenerAutoCompletadoReprestamoEndpoint`) and fiadores (`AnalisisObtenerAutoCompletadoEndpointHN`) still use V1.
+
+- The response keeps the V1 fields of `UserDocumentDataHN`, plus `aldea`. When the cédula is in ahorros, it also has `ahorro` (`AhorroClienteHn` in `datasource/solicitudes/hn/user_by_document/ahorro_cliente_hn.dart`: `cliente` and `personaNatural`, with cónyuge, `direccionCasa`, negocio, trabajo and references). Everything is nullable. A missing list is empty, and an empty object (`{}`) is `null`. `data: null` is still a new client.
+- `UserByDocumentCubit` and `UserByDocumentAsalariadoCubit` keep `aldea` and `ahorro` in state. Each new lookup replaces or clears `ahorro` (`limpiarAhorro`), so data from a previous cédula never leaks into the form.
+- Form1 and form2 of both flows prefill from it:
+  - form1: correo, celular, teléfono, RTN, escolaridad, hijos, país emisor, país de nacimiento and nacionalidades.
+  - form2: país/departamento/municipio/aldea and dirección from the top-level fields (so it also works without `ahorro`), plus barrio, caserío (asalariado only), condición vivienda, años de residir and personas a cargo (nueva menor only) from `direccionCasa`.
+- The pure resolvers live in `config/helpers/catalogo/`: `nombreDeCodigo`/`nombreDeCodigoNacionalidad` (`nombre_catalogo.dart`), `resolverUbicacionPrellenada` (`ubicacion_prellenada.dart`, the País → Departamento → Municipio → Aldea cascade), and `resolverDatosGeneralesPrellenados`/`resolverDomicilioPrellenado` (`datos_generales_prellenados.dart`).
+- A catalog code is prefilled only if it exists in the local catalog. Dropdowns then show the catalog name. An unknown code leaves the field empty for the advisor to pick. Países fall back to `HN`. From lists (teléfonos, celulares), the first item is used.
+- Not prefilled yet (SPEC 15): negocio, trabajo, profesión, ocupación, estado civil, cónyuge, personas a cargo in asalariado, and familiar cercano. Ubicación (URB/RUR) is never prefilled.
+
+Spec: `specs/14-autocompletado-v2-hn.md`.
+
 ### Solicitudes by estado (paginated lists)
 
 Lists of credit requests filtered by `EstadoCredito` go through one cubit per country: `SolicitudesByEstadoHnCubit` (`bloc/solicitudes/hn/cubit/solicitudes_by_estado_hn/`) and `SolicitudesByEstadoNiCubit` (`bloc/solicitudes/ni/cubit/solicitudes_by_estado_ni/`, backed by `SolicitudesCreditoRepository.getSolicitudesByEstado` in `domain/repository/solicitudes_credito/ni/`). The NI cubit replaced the old `SolicitudNuevaByEstadoCubit`. Pattern:
