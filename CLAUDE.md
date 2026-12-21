@@ -230,6 +230,21 @@ The cédula lookup before creating an HN nueva menor or asalariado request (`Add
 
 Spec: `specs/14-autocompletado-v2-hn.md`.
 
+### HN: comité grupal
+
+`V2ComiteGrupalScreenHn` opens from the group's options in `CrearGrupoCreditoGrupalScreen` (permission `aprobarComiteGrupal`), with `Navigator.push(MaterialPageRoute)`, not `pushTransparentRoute`, so the dismiss gesture cannot skip the exit confirmation. Flow: load the group's actas (`ComiteSolicitudesGrupalesCubit`) and the shared configuration (`V2ComiteConfigurationGrupalCubit`) → open each member (`V2ComiteGrupalIntegranteData` + `IntegranteDataForm`) → "Verificar integrante" runs `calcularDatos`, then `V2ServiciosComiteGrupalScreen` creates the services → the member goes into `V2ComiteSolicitudesGrupalesCubit.state.groupMembers` (memory only) → "Aprobar actas de grupo" sends them all to `PATCH /cartera/comite/aprobar/v2`.
+
+- Approval needs every member verified: the button shows "Aprobar actas (X de N verificados)" and stays disabled until `todosVerificados(actas.length)`.
+- Verifying a member again replaces its entry (`upsertMember`), and the services are created again. The cubit takes no `BuildContext` and shows no dialogs.
+- Tasa corriente, tasa moratoria and seguro memorial are decimals (`num`) in `GrupalModificaActa`; never `toInt()` them.
+- One effective plazo (`_plazoEfectivo`: shared, or the member's own when `usaConfiguracionCompartida` is `false`) for the calculation, loading services and creating them. With an individual configuration, `calcularDatos` also uses the member's producto, moneda, forma de pago and fecha de primer pago.
+- Editing the shared configuration sets `hayCambiosSinGuardar` (`onFieldChanged`), which blocks "Verificar integrante" until it is saved. Saving it removes the members verified with the shared configuration (`quitarVerificadosCompartidos`) and warns how many.
+- While a calculation runs, the member carousel is disabled. The calculation state carries `numeroSolicitud`, and the form ignores results for another member. `ComiteSolicitudCubit` (shared with the individual comité) drops responses from older requests.
+- After a successful approval, closing the receipt (`ComiteApprovedSuccessTransactionCard(onOk: ...)`, by "OK" or by gesture) clears the verified members and pops the comité back to the group's options. Without `onOk` the receipt still goes to Home (individual comité).
+- With verified members not yet approved, header back and system back ask "¿Salir del comité?" (`confirmarSalirComiteGrupal`, `widgets/comite/hn/modal/`).
+
+Spec: `specs/16-comite-grupal-hn-flujo.md`. The v2 redesign is `specs/17-comite-grupal-hn-rediseno.md`.
+
 ### Solicitudes by estado (paginated lists)
 
 Lists of credit requests filtered by `EstadoCredito` go through one cubit per country: `SolicitudesByEstadoHnCubit` (`bloc/solicitudes/hn/cubit/solicitudes_by_estado_hn/`) and `SolicitudesByEstadoNiCubit` (`bloc/solicitudes/ni/cubit/solicitudes_by_estado_ni/`, backed by `SolicitudesCreditoRepository.getSolicitudesByEstado` in `domain/repository/solicitudes_credito/ni/`). The NI cubit replaced the old `SolicitudNuevaByEstadoCubit`. Pattern:
