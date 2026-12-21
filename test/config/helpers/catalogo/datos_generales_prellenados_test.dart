@@ -109,4 +109,65 @@ void main() {
       expect(datos.nacionalidad1, isNull);
     });
   });
+
+  group('resolverDomicilioPrellenado', () {
+    const tiposVivienda = [
+      Item(name: 'Propia', value: 'PROPIA'),
+      Item(name: 'Alquilada', value: 'ALQUILADA'),
+    ];
+
+    test('toma barrio, caserío, condición, años y dependientes', () {
+      final domicilio = resolverDomicilioPrellenado(
+        ahorro: _ahorro(
+          persona: {
+            'CantidadDependientes': 3,
+            'direccionCasa': {
+              'Barrio': 'KENNEDY',
+              'Caserio': 'EL PORVENIR',
+              'TipoPropiedad': 'PROPIA',
+              'AnosResidirCasa': 5,
+            },
+          },
+        ),
+        tiposVivienda: tiposVivienda,
+      );
+
+      expect(domicilio.barrio, 'KENNEDY');
+      expect(domicilio.caserio, 'EL PORVENIR');
+      expect(domicilio.condicionVivienda!.value, 'PROPIA');
+      expect(domicilio.condicionVivienda!.name, 'Propia');
+      expect(domicilio.anosResidir, 5);
+      expect(domicilio.personasACargo, 3);
+    });
+
+    test('condición desconocida y caserío null no se prellenan', () {
+      final domicilio = resolverDomicilioPrellenado(
+        ahorro: _ahorro(
+          persona: {
+            'direccionCasa': {
+              'Caserio': null,
+              'TipoPropiedad': 'FAMILIAR',
+            },
+          },
+        ),
+        tiposVivienda: tiposVivienda,
+      );
+
+      expect(domicilio.caserio, isNull);
+      expect(domicilio.condicionVivienda, isNull);
+      expect(domicilio.anosResidir, isNull);
+    });
+
+    test('sin direccionCasa o sin ahorro no prellena nada', () {
+      for (final ahorro in [_ahorro(), null]) {
+        final domicilio = resolverDomicilioPrellenado(
+          ahorro: ahorro,
+          tiposVivienda: tiposVivienda,
+        );
+        expect(domicilio.barrio, isNull);
+        expect(domicilio.condicionVivienda, isNull);
+        expect(domicilio.personasACargo, isNull);
+      }
+    });
+  });
 }

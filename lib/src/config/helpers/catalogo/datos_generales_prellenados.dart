@@ -79,6 +79,50 @@ DatosGeneralesPrellenados resolverDatosGeneralesPrellenados({
   );
 }
 
+/// Datos del domicilio (form2 de nueva menor y asalariado HN) que se
+/// prellenan desde `ahorro.personaNatural.direccionCasa`.
+///
+/// País, departamento, municipio, aldea y dirección no van aquí: salen de los
+/// campos de primer nivel de la respuesta (`resolverUbicacionPrellenada`).
+class DomicilioPrellenado {
+  final String? barrio;
+  final String? caserio;
+  final Item? condicionVivienda;
+  final int? anosResidir;
+  final int? personasACargo;
+
+  const DomicilioPrellenado({
+    this.barrio,
+    this.caserio,
+    this.condicionVivienda,
+    this.anosResidir,
+    this.personasACargo,
+  });
+}
+
+/// Saca de [ahorro] el domicilio que conoce el catálogo local.
+///
+/// [tiposVivienda] es el catálogo `TIPOVIVIENDA`; `TipoPropiedad` que no está
+/// en él no se prellena. `personasACargo` es `CantidadDependientes`.
+DomicilioPrellenado resolverDomicilioPrellenado({
+  required AhorroClienteHn? ahorro,
+  required List<Item> tiposVivienda,
+}) {
+  final persona = ahorro?.personaNatural;
+  final casa = persona?.direccionCasa;
+  final condicionNombre = nombreDeCodigo(tiposVivienda, casa?.tipoPropiedad);
+
+  return DomicilioPrellenado(
+    barrio: _texto(casa?.barrio),
+    caserio: _texto(casa?.caserio),
+    condicionVivienda: condicionNombre == null
+        ? null
+        : Item(name: condicionNombre, value: casa!.tipoPropiedad!.trim()),
+    anosResidir: casa?.anosResidir,
+    personasACargo: persona?.cantidadDependientes,
+  );
+}
+
 /// El texto sin espacios alrededor, o `null` si queda vacío.
 String? _texto(String? value) {
   final limpio = value?.trim() ?? '';

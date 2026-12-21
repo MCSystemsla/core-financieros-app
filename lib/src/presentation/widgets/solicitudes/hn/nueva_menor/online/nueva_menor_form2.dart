@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/datos_generales_prellenados.dart';
 import 'package:core_financiero_app/src/config/helpers/catalogo/ubicacion_prellenada.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
@@ -13,6 +14,7 @@ import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textf
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/catalogo_items.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/search/sheet_search_dropdown.dart';
@@ -42,6 +44,7 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
   String? munWhereClause;
   String? aldeaWhereClause;
   late final UbicacionPrellenada ubicacion;
+  late final DomicilioPrellenado domicilio;
 
   @override
   void initState() {
@@ -68,6 +71,19 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
         municipioCasaCodigoNombre: ubicacion.municipio?.nombre ?? '',
         aldeaCasaCodigo: ubicacion.aldea?.valor ?? '',
         aldeaCasaCodigoNombre: ubicacion.aldea?.nombre ?? '',
+      ),
+    );
+    domicilio = resolverDomicilioPrellenado(
+      ahorro: widget.userByDocumentHn.ahorro,
+      tiposVivienda: itemsDeCatalogo('TIPOVIVIENDA'),
+    );
+    cubit.onFieldChanged(
+      () => cubit.state.copyWith(
+        barrioCasa: domicilio.barrio,
+        condicionCasaCodigo: domicilio.condicionVivienda?.value,
+        condicionCasaCodigoNombre: domicilio.condicionVivienda?.name,
+        anosResidirCasa: domicilio.anosResidir,
+        personasACargo: domicilio.personasACargo,
       ),
     );
   }
@@ -219,6 +235,7 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('barrioCasa'),
+                      initialValue: domicilio.barrio,
                       isRequired: true,
                       inputFormatters: [
                         UpperCaseTextFormatter(),
@@ -239,6 +256,7 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
                     const Gap(30),
                     SearchDropdownWidget(
                       key: const ValueKey('condicionCasaCodigo'),
+                      selectedItem: domicilio.condicionVivienda,
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.value),
@@ -259,6 +277,7 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('anosResidirCasa'),
+                      initialValue: domicilio.anosResidir?.toString(),
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
@@ -284,6 +303,7 @@ class _NuevaMenorForm2State extends State<NuevaMenorForm2>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('personasACargo'),
+                      initialValue: domicilio.personasACargo?.toString(),
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
