@@ -28,6 +28,9 @@ class V2ComiteConfigurationGrupalState extends Equatable {
   final String productoCodigo;
   final String productoNombre;
   final bool dataAreLoaded;
+
+  /// `true` cuando el asesor editó la configuración y no la guardó.
+  final bool hayCambiosSinGuardar;
   const V2ComiteConfigurationGrupalState({
     this.errorMsg = '',
     this.status = Status.notStarted,
@@ -55,11 +58,13 @@ class V2ComiteConfigurationGrupalState extends Equatable {
     this.tipoProgramaNombre = '',
     this.fuenteFinanciamientoNombre = '',
     this.dataAreLoaded = false,
+    this.hayCambiosSinGuardar = false,
   });
 
   @override
   List<Object> get props => [
         dataAreLoaded,
+        hayCambiosSinGuardar,
         getConfigurationStatus,
         errorMsg,
         status,
@@ -114,6 +119,7 @@ class V2ComiteConfigurationGrupalState extends Equatable {
     String? productoCodigo,
     String? productoNombre,
     bool? dataAreLoaded,
+    bool? hayCambiosSinGuardar,
   }) {
     return V2ComiteConfigurationGrupalState(
       errorMsg: errorMsg ?? this.errorMsg,
@@ -149,6 +155,7 @@ class V2ComiteConfigurationGrupalState extends Equatable {
       productoCodigo: productoCodigo ?? this.productoCodigo,
       productoNombre: productoNombre ?? this.productoNombre,
       dataAreLoaded: dataAreLoaded ?? this.dataAreLoaded,
+      hayCambiosSinGuardar: hayCambiosSinGuardar ?? this.hayCambiosSinGuardar,
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:core_financiero_app/src/domain/repository/comite/hn/comite_repos
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_integrante_data_form.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/cards/status_item_card/status_item_card.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -106,6 +107,12 @@ class _V2ComiteGrupalIntegranteDataState
             BlocBuilder<ComiteSolicitudesGrupalesCubit,
                 ComiteSolicitudesGrupalesState>(
               builder: (context, state) {
+                // Mientras se calcula, el carrusel queda bloqueado para que
+                // el resultado no caiga en el formulario de otro integrante.
+                final calculando = context.select(
+                  (V2ComiteCalculoDatosGrupalCubit c) =>
+                      c.state.status == Status.inProgress,
+                );
                 return SizedBox(
                   height: 180,
                   child: ListView.builder(
@@ -121,7 +128,8 @@ class _V2ComiteGrupalIntegranteDataState
 
                       return StatusItemCard(
                         key: ValueKey('card_${item.id}'),
-                        enabled: state.status != Status.inProgress,
+                        enabled:
+                            state.status != Status.inProgress && !calculando,
                         isSelected:
                             int.parse(item.numero) == currentNumeroSolicitud,
                         item: StatusItem(
@@ -163,7 +171,18 @@ class _V2ComiteGrupalIntegranteDataState
                     Status.inProgress => const ModernLoadingWidget(
                         message: 'Cargando datos de integrante...',
                       ),
-                    Status.error => const Text('Error'),
+                    Status.error => OnErrorWidget(
+                        errorMsg: state.errorMsg,
+                        btnTitle: 'Reintentar',
+                        onPressed: () {
+                          context
+                              .read<ComiteSolicitudCubit>()
+                              .getComiteSolicitud(
+                                numeroSolicitud: currentNumeroSolicitud ?? 0,
+                                tipoSolicitud: currentTipoSolicitud ?? '',
+                              );
+                        },
+                      ),
                     Status.done => SingleChildScrollView(
                         child: IntegranteDataForm(
                           data: state.data,

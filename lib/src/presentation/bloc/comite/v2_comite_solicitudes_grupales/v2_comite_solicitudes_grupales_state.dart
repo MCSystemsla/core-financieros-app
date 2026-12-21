@@ -17,6 +17,15 @@ class V2ComiteSolicitudesGrupalesState extends Equatable {
     this.groupMembers = const [],
   });
 
+  bool estaVerificado(int numeroSolicitud) =>
+      groupMembers.any((m) => m.numeroSolicitud == numeroSolicitud);
+
+  int get totalVerificados => groupMembers.length;
+
+  /// `true` solo si hay integrantes y todos están verificados.
+  bool todosVerificados(int totalIntegrantes) =>
+      totalIntegrantes > 0 && totalVerificados >= totalIntegrantes;
+
   @override
   List<Object> get props => [
         grupoID,

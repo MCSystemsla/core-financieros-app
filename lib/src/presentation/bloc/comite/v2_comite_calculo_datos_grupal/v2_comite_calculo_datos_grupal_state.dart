@@ -19,6 +19,10 @@ class V2ComiteCalculoDatosGrupalState extends Equatable {
   final double comisionSegurosFinanciado;
   final String tipoCobroSaldoDeudorCodigo;
   final String paisCodigo;
+
+  /// Integrante del cálculo en curso. El formulario ignora un resultado
+  /// de otro integrante.
+  final int numeroSolicitud;
   const V2ComiteCalculoDatosGrupalState({
     this.status = Status.notStarted,
     this.errorMsg = '',
@@ -36,6 +40,7 @@ class V2ComiteCalculoDatosGrupalState extends Equatable {
     this.comisionSegurosFinanciado = 0,
     this.tipoCobroSaldoDeudorCodigo = '',
     this.paisCodigo = '',
+    this.numeroSolicitud = 0,
     this.data = const ComiteCalculoDatosResponse(
       data: ComiteData(
         interes: ComiteInteres(
@@ -78,6 +83,7 @@ class V2ComiteCalculoDatosGrupalState extends Equatable {
         comisionSegurosFinanciado,
         tipoCobroSaldoDeudorCodigo,
         paisCodigo,
+        numeroSolicitud,
         data!,
         errorMsg,
       ];
@@ -100,6 +106,7 @@ class V2ComiteCalculoDatosGrupalState extends Equatable {
     double? comisionSegurosFinanciado,
     String? tipoCobroSaldoDeudorCodigo,
     String? paisCodigo,
+    int? numeroSolicitud,
   }) {
     return V2ComiteCalculoDatosGrupalState(
       status: status ?? this.status,
@@ -122,6 +129,7 @@ class V2ComiteCalculoDatosGrupalState extends Equatable {
       tipoCobroSaldoDeudorCodigo:
           tipoCobroSaldoDeudorCodigo ?? this.tipoCobroSaldoDeudorCodigo,
       paisCodigo: paisCodigo ?? this.paisCodigo,
+      numeroSolicitud: numeroSolicitud ?? this.numeroSolicitud,
     );
   }
 }
