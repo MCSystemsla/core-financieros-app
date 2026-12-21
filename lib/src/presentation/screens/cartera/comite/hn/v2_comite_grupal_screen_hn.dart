@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/grupales/grupo_activo_response.dart';
 import 'package:core_financiero_app/src/domain/repository/comite/hn/comite_repository_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
@@ -5,12 +6,13 @@ import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/c
 import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/v2_comite_grupal_integrante_data.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_edit_shared_data.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_user_card_widget.dart';
-import 'package:core_financiero_app/src/presentation/widgets/comite/hn/header/comite_grupal_header_background.dart';
+import 'package:core_financiero_app/src/presentation/widgets/comite/hn/grupal/comite_grupal_resumen_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/modal/confirmar_salir_comite_grupal_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -80,39 +82,41 @@ class V2ComiteGrupalScreenHn extends StatelessWidget {
         builder: (context, state) {
           return _ConfirmarSalirComite(
             child: Scaffold(
+              backgroundColor: RedesignColors.background,
               floatingActionButtonLocation:
                   FloatingActionButtonLocation.centerDocked,
               floatingActionButton: _ApprovedActasGrupal(
                 grupoID: grupoActivoData.id,
                 nombreGrupo: grupoActivoData.nombreCompleto,
               ),
-              body: CustomScrollView(
-                slivers: [
-                  SliverAppBar(
-                    centerTitle: true,
-                    iconTheme: const IconThemeData(color: Colors.white),
-                    title: const Text(
-                      'Comité Grupal',
-                      style: TextStyle(
-                        fontSize: 20,
-                        color: Colors.white,
+              body: SafeArea(
+                bottom: false,
+                child: CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: ScreenHeaderWidget(
+                        title: 'Comité grupal',
+                        subtitle: grupoActivoData.nombreCompleto,
+                        // Pasa por el PopScope de _ConfirmarSalirComite.
+                        onBack: () => Navigator.of(context).maybePop(),
                       ),
                     ),
-                    expandedHeight: 170,
-                    pinned: true,
-                    flexibleSpace: ComiteGrupalHeaderBackground(
-                      child: ComiteGrupalHeaderContent(
+                    const SliverToBoxAdapter(child: Gap(20)),
+                    SliverToBoxAdapter(
+                      child: ComiteGrupalResumenWidget(
                         grupoActivoData: grupoActivoData,
                       ),
                     ),
-                  ),
-                  const SliverToBoxAdapter(child: Gap(20)),
-                  const SliverToBoxAdapter(child: ComiteGrupalEditSharedData()),
-                  const SliverToBoxAdapter(child: Gap(10)),
-                  ComiteGrupalUsersOnGrupalWidget(
-                    grupoActivoData: grupoActivoData,
-                  ),
-                ],
+                    const SliverToBoxAdapter(child: Gap(20)),
+                    const SliverToBoxAdapter(
+                      child: ComiteGrupalEditSharedData(),
+                    ),
+                    const SliverToBoxAdapter(child: Gap(10)),
+                    ComiteGrupalUsersOnGrupalWidget(
+                      grupoActivoData: grupoActivoData,
+                    ),
+                  ],
+                ),
               ),
             ),
           );
