@@ -13,15 +13,11 @@ class ComiteApprovedSuccessTransactionCard extends StatelessWidget {
   final List<ComiteAprovedResponsable> responsables;
   final String mensajeExito;
 
-  /// Acción del botón "OK". Sin ella va a Home (comité individual).
-  final VoidCallback? onOk;
-
   const ComiteApprovedSuccessTransactionCard({
     super.key,
     required this.monto,
     required this.responsables,
     this.mensajeExito = '¡Enviado exitosamente!',
-    this.onOk,
   });
 
   @override
@@ -116,7 +112,7 @@ class ComiteApprovedSuccessTransactionCard extends StatelessWidget {
               child: CustomElevatedButton(
                 color: AppColors.getPrimaryColor(),
                 text: 'OK',
-                onPressed: onOk ?? () => context.push('/'),
+                onPressed: () => context.push('/'),
               ),
             ),
             const Gap(20),

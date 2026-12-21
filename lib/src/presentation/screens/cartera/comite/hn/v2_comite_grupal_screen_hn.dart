@@ -1,23 +1,19 @@
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/grupales/grupo_activo_response.dart';
 import 'package:core_financiero_app/src/domain/repository/comite/hn/comite_repository_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
+import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/comite_grupal_aprobacion_screen.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/v2_comite_grupal_integrante_data.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_edit_shared_data.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_grupal_user_card_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/header/comite_grupal_header_background.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/modal/confirmar_salir_comite_grupal_dialog.dart';
-import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/cards/comite/comite_approved_success_transaction_card.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
-import 'package:core_financiero_app/src/utils/extensions/loading/loading_extension.dart';
-import 'package:dismissible_page/dismissible_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../bloc/comite/comite_calculo_datos/comite_calculo_datos_cubit.dart';
 import '../../../../bloc/comite/comite_solicitudes_grupales/comite_solicitudes_grupales_cubit.dart';
 import '../../../../bloc/comite/fuentes_financiamientos/fuentes_financiamientos_cubit.dart';
@@ -88,6 +84,7 @@ class V2ComiteGrupalScreenHn extends StatelessWidget {
                   FloatingActionButtonLocation.centerDocked,
               floatingActionButton: _ApprovedActasGrupal(
                 grupoID: grupoActivoData.id,
+                nombreGrupo: grupoActivoData.nombreCompleto,
               ),
               body: CustomScrollView(
                 slivers: [
@@ -167,58 +164,33 @@ class _ConfirmarSalirComiteState extends State<_ConfirmarSalirComite> {
 
 class _ApprovedActasGrupal extends StatelessWidget {
   final int grupoID;
+  final String nombreGrupo;
   const _ApprovedActasGrupal({
     required this.grupoID,
+    required this.nombreGrupo,
   });
 
-  /// "OK" cierra el recibo. Al cerrarse (por "OK" o por gesto), se limpian
-  /// los verificados y se cierra el comité, de vuelta a las opciones del
-  /// grupo: así no se puede aprobar dos veces.
-  Future<void> _mostrarRecibo(
-    BuildContext context,
-    V2ComiteSolicitudesGrupalesState state,
-  ) async {
+  /// Abre `ComiteGrupalAprobacionScreen`, que aprueba al abrirse. Si vuelve
+  /// `true` ("Listo"), se limpian los verificados y se cierra el comité, de
+  /// vuelta a las opciones del grupo: así no se puede aprobar dos veces.
+  Future<void> _aprobar(BuildContext context) async {
     final navigator = Navigator.of(context);
     final cubit = context.read<V2ComiteSolicitudesGrupalesCubit>();
-    await context.pushTransparentRoute(
-      ComiteApprovedSuccessTransactionCard(
-        monto: state.groupMembers.fold(
-          0.00,
-          (sum, element) => sum + element.modificaActa.monto,
-        ),
-        mensajeExito: state.successMsg,
-        responsables: state.responsables,
-        onOk: () => navigator.pop(),
-      ),
-      backgroundColor: const Color(0xffF1F1F1),
+    final aprobado = await ComiteGrupalAprobacionScreen.open(
+      context,
+      cubit: cubit,
+      grupoID: grupoID,
+      nombreGrupo: nombreGrupo,
     );
+    if (aprobado != true) return;
     cubit.limpiarVerificados();
     if (navigator.mounted) navigator.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<V2ComiteSolicitudesGrupalesCubit,
+    return BlocBuilder<V2ComiteSolicitudesGrupalesCubit,
         V2ComiteSolicitudesGrupalesState>(
-      listenWhen: (previous, current) => previous.status != current.status,
-      listener: (context, state) {
-        if (state.status == Status.inProgress) {
-          context.showLoading(message: 'Aprobando actas...');
-        }
-
-        if (state.status == Status.done) {
-          context.hideLoading();
-          _mostrarRecibo(context, state);
-        }
-        if (state.status == Status.error) {
-          context.hideLoading();
-          CustomAlertDialog(
-            context: context,
-            title: state.errorMsg,
-            onDone: () => context.pop(),
-          ).showDialog(context);
-        }
-      },
       builder: (context, state) {
         final totalActas = context.select(
           (ComiteSolicitudesGrupalesCubit c) => c.state.data.length,
@@ -240,13 +212,7 @@ class _ApprovedActasGrupal extends StatelessWidget {
                 : todos
                     ? 'Aprobar actas de grupo'
                     : 'Aprobar actas (${state.totalVerificados} de $totalActas verificados)',
-            onPressed: () {
-              context
-                  .read<V2ComiteSolicitudesGrupalesCubit>()
-                  .aprobarActasGrupal(
-                    grupoID: grupoID,
-                  );
-            },
+            onPressed: () => _aprobar(context),
           ),
         );
       },
