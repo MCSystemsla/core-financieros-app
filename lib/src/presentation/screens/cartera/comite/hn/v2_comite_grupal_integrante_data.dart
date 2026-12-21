@@ -106,6 +106,12 @@ class _V2ComiteGrupalIntegranteDataState
             BlocBuilder<ComiteSolicitudesGrupalesCubit,
                 ComiteSolicitudesGrupalesState>(
               builder: (context, state) {
+                // Mientras se calcula, el carrusel queda bloqueado para que
+                // el resultado no caiga en el formulario de otro integrante.
+                final calculando = context.select(
+                  (V2ComiteCalculoDatosGrupalCubit c) =>
+                      c.state.status == Status.inProgress,
+                );
                 return SizedBox(
                   height: 180,
                   child: ListView.builder(
@@ -121,7 +127,8 @@ class _V2ComiteGrupalIntegranteDataState
 
                       return StatusItemCard(
                         key: ValueKey('card_${item.id}'),
-                        enabled: state.status != Status.inProgress,
+                        enabled:
+                            state.status != Status.inProgress && !calculando,
                         isSelected:
                             int.parse(item.numero) == currentNumeroSolicitud,
                         item: StatusItem(

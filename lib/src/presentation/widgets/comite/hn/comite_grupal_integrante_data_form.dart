@@ -149,7 +149,9 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
 
     return BlocConsumer<V2ComiteCalculoDatosGrupalCubit,
         V2ComiteCalculoDatosGrupalState>(
-      listenWhen: (previous, current) => previous.status != current.status,
+      listenWhen: (previous, current) =>
+          previous.status != current.status &&
+          current.numeroSolicitud == widget.numeroSolicitud,
       listener: (context, state) {
         if (state.status == Status.done) {
           _handleSubmission(
@@ -645,6 +647,7 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
                   financiaComisionYSeguros: financiaComisionYSeguros,
                   monto: monto ?? 0,
                   actaID: widget.data.data.id ?? 0,
+                  numeroSolicitud: widget.numeroSolicitud,
                   comisionSegurosFinanciado: 0,
                   fechaPrimerPago: compartida
                       ? config.fechaPrimerPago

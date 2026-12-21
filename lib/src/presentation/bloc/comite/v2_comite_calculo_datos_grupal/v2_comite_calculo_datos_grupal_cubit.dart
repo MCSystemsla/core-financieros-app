@@ -27,8 +27,12 @@ class V2ComiteCalculoDatosGrupalCubit
     required bool esReestructuracion,
     required bool esMantieneTasa,
     required bool financiaComisionYSeguros,
+    required int numeroSolicitud,
   }) async {
-    emit(state.copyWith(status: Status.inProgress));
+    emit(state.copyWith(
+      status: Status.inProgress,
+      numeroSolicitud: numeroSolicitud,
+    ));
     await Future.delayed(const Duration(seconds: 2));
     try {
       final resp = await _repository.obtenerCalculoDatos(
