@@ -197,14 +197,23 @@ Spec: `specs/09-kiva-solicitud-sin-numero.md`.
 
 ### NI: prospecciones
 
-Nicaragua only, online only. Creating and editing a prospecto come in later specs.
+Nicaragua only, online only. Editing a prospecto comes in a later spec.
 
 - Entry: a "Prospecciones" `HomeItemCard` in `HomeItemsWidget`, visible with `Flavor.nicaragua` and a connection, no `TypeAction`. The guard matters, because `ni` code also reaches Costa Rica.
 - `GET /prospecciones` (`GetProspeccionesNiEndpoint`, `domain/repository/prospecciones/ni/`) sends `page`, `pageSize=25` and `direccion=primera` (meaning unknown, kept fixed as backend gave it), with no `database`. `ProspeccionesResponse` computes `hasMore` from `PaginaActual < PaginasTotales`, because the backend does not send it. Do not reuse `MetaDataPagination`.
 - `ProspeccionesNiScreen` (`screens/prospecciones/ni/`) provides its own `ProspeccionesNiCubit` (`cargar` = page 1 and pull-to-refresh, `cargarMas` = next page; a failed next page keeps the list and shows "Reintentar" at the bottom). Cards are `ProspectoCard`; tapping one opens `ProspectoDetalleSheet` (read-only, row data only, no HTTP).
 - `Fecha` arrives as UTC midnight: format it with `selectorFormat()` without `toLocal()`, or it shows one day earlier in Nicaragua.
+- All prospecciones endpoints temporarily point to `ni-core-financiero.mcsystem.net` through `setApiUrl` (`GetProspeccionesNiEndpoint.prospeccionesApiUrl`), not the `apiUrl` from the api-key files. Remove it once backend publishes them on the normal server.
 
-Spec: `specs/12-prospecciones-ni-listado.md`.
+Creating (SPEC 13): the "Nuevo prospecto" FAB of `ProspeccionesNiScreen` opens `CrearProspectoNiScreen` (`screens/prospecciones/ni/`), one screen with sections, driven by `CrearProspectoNiCubit` (`bloc/prospecciones/ni/crear/`, provided by the screen).
+
+- On open it loads two catalogs in parallel, online: origins from `GET /prospecciones/catalogos` (`data.origenes`, `ProspeccionesCatalogos`) and states from the catalog `ESTADOPROSPECCION` (`ProspeccionesRepositoryNi.getEstadosProspeccion`, `GetEstadosProspeccionNiEndpoint`: same `/catalogo/obtener-catalogo-activos` as the general catalog, but temporarily on the prospecciones server, because `ESTADOPROSPECCION` is not migrated on the normal `apiUrl` yet; switch back to `getCatalogoByCodigo` once it is). If either fails, the form shows the error and "Reintentar". Both use `ProspectoOpcionField` (`widgets/prospecciones/ni/crear/`), because `SearchDropdownV2` only reads local catalogs. Nothing is preselected.
+- Required: Nombre, Cédula (14 characters without dashes, ending in a letter, `validateCedulaByFlavor`), Celular, Municipio, Origen and Estado. Municipio is a Departamento → Municipio cascade (`CatalogoValorNacionalidad`, `DEP` filtered by `NIC`); the departamento is not sent.
+- `CrearProspectoRequest` (`datasource/prospecciones/ni/`) sends `Sucursal = LocalStorage().database` and no `database`. It omits `Telefono`, `Direccion`, `Barrio` and `Observacion` when empty.
+- Leaving the form with data asks `confirmarDescartarProspecto` ("¿Descartar el prospecto?").
+- "Guardar" pushes `CrearProspectoNiEnvioScreen` (`POST /prospecciones`, `CreateProspectoNiEndpoint`; success is 200 or 201 with `data.id`). It shows `SendingProgressView`, then success with the id as folio, or the error with "Reintentar" / "Volver al formulario". "Volver al listado" pops `true` through the form, and the list reloads page 1.
+
+Specs: `specs/12-prospecciones-ni-listado.md`, `specs/13-prospecciones-ni-crear.md` (crear).
 
 ### Solicitudes by estado (paginated lists)
 

@@ -2,6 +2,7 @@ import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/domain/repository/prospecciones/ni/prospecciones_repository_ni.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/prospecciones/ni/prospecciones_ni_cubit.dart';
+import 'package:core_financiero_app/src/presentation/screens/prospecciones/ni/crear_prospecto_ni_screen.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/prospecto_card.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/prospecto_detalle_sheet.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
@@ -25,6 +26,7 @@ class ProspeccionesNiScreen extends StatelessWidget {
           ProspeccionesNiCubit(ProspeccionesRepositoryNiImpl())..cargar(),
       child: const Scaffold(
         backgroundColor: RedesignColors.background,
+        floatingActionButton: _NuevoProspectoFab(),
         body: SafeArea(
           bottom: false,
           child: _ProspeccionesView(),
@@ -135,7 +137,8 @@ class _ProspeccionesViewState extends State<_ProspeccionesView> {
     return ListView.builder(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(bottom: 24),
+      // Espacio para que el FAB no tape la última tarjeta.
+      padding: const EdgeInsets.only(bottom: 96),
       itemCount: state.prospectos.length + (conPie ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= state.prospectos.length) {
@@ -153,6 +156,34 @@ class _ProspeccionesViewState extends State<_ProspeccionesView> {
           onTap: () => ProspectoDetalleSheet.show(context, prospecto),
         );
       },
+    );
+  }
+}
+
+/// Abre el formulario de crear prospecto (SPEC 13). Si vuelve `true`, el
+/// prospecto se creó y la lista se recarga desde la página 1.
+class _NuevoProspectoFab extends StatelessWidget {
+  const _NuevoProspectoFab();
+
+  Future<void> _abrir(BuildContext context) async {
+    final cubit = context.read<ProspeccionesNiCubit>();
+    final creado = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const CrearProspectoNiScreen()),
+    );
+    if (creado == true && !cubit.isClosed) cubit.cargar();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FloatingActionButton.extended(
+      onPressed: () => _abrir(context),
+      backgroundColor: RedesignColors.teal,
+      foregroundColor: Colors.white,
+      icon: const Icon(Icons.person_add_alt_1_rounded),
+      label: const Text(
+        'Nuevo prospecto',
+        style: TextStyle(fontWeight: FontWeight.w600),
+      ),
     );
   }
 }
