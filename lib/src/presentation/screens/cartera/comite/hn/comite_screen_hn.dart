@@ -110,6 +110,7 @@ class _ListDataWidget extends StatelessWidget {
                     numeroSolicitud: int.parse(data[index].numero),
                     tipoSolicitud: data[index].tipoSolicitud,
                     actaId: data[index].id,
+                    cedula: data[index].cedula,
                     esUltimoRegistro: false,
                     esAprobacionMasiva: false,
                     grupoID: data[index].grupoID ?? 0,

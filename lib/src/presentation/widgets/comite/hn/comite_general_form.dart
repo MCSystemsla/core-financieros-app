@@ -24,12 +24,16 @@ class ComiteGeneralForm extends StatefulWidget {
   final PageController pageController;
   final ComiteSolicitudData data;
   final int actaId;
+
+  /// Cédula del cliente; se usa para pedir sus créditos pendientes.
+  final String cedula;
   final String tipoSolicitud;
   const ComiteGeneralForm({
     super.key,
     required this.pageController,
     required this.data,
     required this.actaId,
+    required this.cedula,
     required this.tipoSolicitud,
   });
   @override

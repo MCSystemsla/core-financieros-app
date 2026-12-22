@@ -17,6 +17,9 @@ class ComiteFormScreen extends StatelessWidget {
   final int numeroSolicitud;
   final String tipoSolicitud;
   final int actaId;
+
+  /// Cédula del cliente; se usa para pedir sus créditos pendientes.
+  final String cedula;
   final int grupoID;
   final bool esUltimoRegistro;
   final bool esAprobacionMasiva;
@@ -24,6 +27,7 @@ class ComiteFormScreen extends StatelessWidget {
     required this.numeroSolicitud,
     required this.tipoSolicitud,
     required this.actaId,
+    required this.cedula,
     this.grupoID = 0,
     this.esUltimoRegistro = false,
     required this.esAprobacionMasiva,
@@ -101,6 +105,7 @@ class ComiteFormScreen extends StatelessWidget {
                       pageController: pageController,
                       data: state.data.data,
                       actaId: actaId,
+                      cedula: cedula,
                       tipoSolicitud: tipoSolicitud,
                     ),
                     // _ComiteOtrosForm(
