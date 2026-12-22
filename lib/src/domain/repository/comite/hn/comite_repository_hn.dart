@@ -9,6 +9,8 @@ import 'package:core_financiero_app/src/datasource/comite/comite_aproved_respons
 import 'package:core_financiero_app/src/datasource/comite/comite_calculo_datos_response.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_create_configuration_grupal.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_create_service_schema.dart';
+import 'package:core_financiero_app/src/datasource/comite/comite_credito_cancelar_request.dart';
+import 'package:core_financiero_app/src/datasource/comite/comite_creditos_pendientes_response.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_fuentes_financiamiento_response.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_get_configuration_data.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_rechazar_acta.dart';
@@ -88,6 +90,14 @@ abstract class ComiteRepositoryHN {
   });
   Future<String> rechazarActa({
     required ComiteRechazarActa data,
+  });
+  Future<ComiteCreditosPendientesResponse> obtenerCreditosPendientes({
+    required String cedula,
+  });
+
+  /// Lanza [AppException] si el status no es 200 o `ok` no es `true`.
+  Future<void> upsertCreditosCancelar({
+    required List<CreditoCancelarRequest> data,
   });
 }
 
@@ -422,6 +432,42 @@ class ComiteRepositoryHNImpl implements ComiteRepositoryHN {
         throw AppException(optionalMsg: errorMsg.toString());
       }
       return resp['message'];
+    } catch (e) {
+      _logger.e(e);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ComiteCreditosPendientesResponse> obtenerCreditosPendientes({
+    required String cedula,
+  }) async {
+    final endpoint = ObtenerCreditosPendientesHnEndpoint(cedula: cedula);
+    try {
+      final resp = await _api.request(endpoint: endpoint);
+      if (resp['statusCode'] != 200) {
+        final (errorMsg, _) = getErrorMessage(resp);
+        throw AppException(optionalMsg: errorMsg.toString());
+      }
+      return ComiteCreditosPendientesResponse.fromJson(resp);
+    } catch (e) {
+      _logger.e(e);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> upsertCreditosCancelar({
+    required List<CreditoCancelarRequest> data,
+  }) async {
+    final endpoint = UpsertCreditoCancelarHnEndpoint(data: data);
+    try {
+      final resp = await _api.request(endpoint: endpoint);
+      if (resp['statusCode'] != 200 || resp['ok'] != true) {
+        _logger.i(endpoint.bodyList);
+        final (errorMsg, _) = getErrorMessage(resp);
+        throw AppException(optionalMsg: errorMsg.toString());
+      }
     } catch (e) {
       _logger.e(e);
       rethrow;

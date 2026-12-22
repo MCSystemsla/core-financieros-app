@@ -81,7 +81,7 @@ class DefaultAPIRepository implements APIRepository {
       final Map<String, dynamic> body = {
         'path': url.path,
         'method': endpoint.method.name.toUpperCase(),
-        'body': endpoint.body,
+        'body': endpoint.bodyList ?? endpoint.body,
       };
       BitacoraService.registerBitacora(payload: body.toString());
     } catch (e) {
@@ -161,17 +161,19 @@ class DefaultAPIRepository implements APIRepository {
     Uri url,
     Map<String, String> headers,
   ) async {
+    // Un body con un arreglo en la raíz va en bodyList; si no, el Map de body.
+    final Object body = endpoint.bodyList ?? endpoint.body;
     switch (endpoint.method) {
       case Method.get:
         return _get(url, headers);
       case Method.post:
-        return _post(url, headers, endpoint.body);
+        return _post(url, headers, body);
       case Method.put:
-        return _put(url, headers, endpoint.body);
+        return _put(url, headers, body);
       case Method.patch:
-        return _patch(url, headers, endpoint.body);
+        return _patch(url, headers, body);
       case Method.delete:
-        return _delete(url, headers, endpoint.body);
+        return _delete(url, headers, body);
     }
   }
 
@@ -181,7 +183,7 @@ class DefaultAPIRepository implements APIRepository {
   }
 
   Future<Response> _post(
-      Uri url, Map<String, String> headers, Map<String, dynamic> body) {
+      Uri url, Map<String, String> headers, Object body) {
     _logger.d('post() with url ($url) - headers ($headers) - body ($body)');
     return http
         .post(
@@ -193,7 +195,7 @@ class DefaultAPIRepository implements APIRepository {
   }
 
   Future<Response> _put(
-      Uri url, Map<String, String> headers, Map<String, dynamic> body) {
+      Uri url, Map<String, String> headers, Object body) {
     _logger.d('put() with url ($url) - headers ($headers) - body ($body)');
     return http
         .put(url,
@@ -202,7 +204,7 @@ class DefaultAPIRepository implements APIRepository {
   }
 
   Future<Response> _patch(
-      Uri url, Map<String, String> headers, Map<String, dynamic> body) {
+      Uri url, Map<String, String> headers, Object body) {
     _logger.d('patch() with url ($url) - headers ($headers) - body ($body)');
     return http
         .patch(url,
@@ -211,7 +213,7 @@ class DefaultAPIRepository implements APIRepository {
   }
 
   Future<Response> _delete(
-      Uri url, Map<String, String> headers, Map<String, dynamic> body) {
+      Uri url, Map<String, String> headers, Object body) {
     _logger.d('delete() with url ($url) - headers ($headers) - body ($body)');
     return http
         .delete(url,

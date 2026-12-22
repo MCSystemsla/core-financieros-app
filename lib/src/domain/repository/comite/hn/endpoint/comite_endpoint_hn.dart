@@ -4,6 +4,7 @@ import 'package:core_financiero_app/src/datasource/comite/comite__approved_grupa
 import 'package:core_financiero_app/src/datasource/comite/comite_aprobacion.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_create_configuration_grupal.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_create_service_schema.dart';
+import 'package:core_financiero_app/src/datasource/comite/comite_credito_cancelar_request.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_rechazar_acta.dart';
 import 'package:core_financiero_app/src/utils/extensions/order_type/order_type.dart';
 
@@ -353,4 +354,41 @@ class RechazarActaComiteHnEndpoint extends Endpoint {
       };
   @override
   Map<String, dynamic> get body => data.toJson();
+}
+
+/// Créditos vigentes del cliente que se pueden cancelar con el nuevo crédito.
+class ObtenerCreditosPendientesHnEndpoint extends Endpoint {
+  final String cedula;
+  ObtenerCreditosPendientesHnEndpoint({required this.cedula});
+
+  @override
+  Method get method => Method.get;
+
+  @override
+  String get path => '/credito/obtener-pendientes';
+  @override
+  Map<String, String> get headers => {
+        'Authorization': 'Bearer ${LocalStorage().jwt}',
+      };
+  @override
+  Map<String, dynamic> get queryParameters => {'cedula': cedula};
+}
+
+/// Registra (`Activo: true`) o quita (`Activo: false`) créditos a cancelar.
+/// El body es un arreglo JSON con al menos un elemento.
+class UpsertCreditoCancelarHnEndpoint extends Endpoint {
+  final List<CreditoCancelarRequest> data;
+  UpsertCreditoCancelarHnEndpoint({required this.data});
+
+  @override
+  Method get method => Method.post;
+
+  @override
+  String get path => '/credito/upsert-credito-cancelar';
+  @override
+  Map<String, String> get headers => {
+        'Authorization': 'Bearer ${LocalStorage().jwt}',
+      };
+  @override
+  List<dynamic>? get bodyList => data.map((e) => e.toJson()).toList();
 }
