@@ -203,16 +203,24 @@ class _ComiteGeneralFormState extends State<ComiteGeneralForm>
       return;
     }
 
-    final cubitCalculos = context.read<ComiteCalculoDatosCubit>();
+    context.pushTransparentRoute(_buildServiciosActa());
+    setState(() {
+      isCalcularDatosClicked = false;
+    });
+  }
 
-    context.pushTransparentRoute(MultiBlocProvider(
+  /// Pantalla de servicios del acta con los cubits de este formulario. Lee el
+  /// estado de aprobación al momento de llamarla. Los servicios usan el monto
+  /// del acta, sin restar los créditos pendientes (SPEC 18).
+  Widget _buildServiciosActa() {
+    final aprobacionCubit = context.read<ComiteAprobacionCubit>();
+    final cubitCalculos = context.read<ComiteCalculoDatosCubit>();
+    final state = aprobacionCubit.state;
+
+    return MultiBlocProvider(
       providers: [
-        BlocProvider.value(
-          value: context.read<ComiteAprobacionCubit>(),
-        ),
-        BlocProvider.value(
-          value: context.read<ComiteCalculoDatosCubit>(),
-        ),
+        BlocProvider.value(value: aprobacionCubit),
+        BlocProvider.value(value: cubitCalculos),
       ],
       child: ComiteServiciosActaWidget(
         actaId: widget.actaId,
@@ -237,10 +245,7 @@ class _ComiteGeneralFormState extends State<ComiteGeneralForm>
             widget.data.tasaInteresMoratorio?.toDouble() ?? 0,
         seguoMemorialMensual: 0,
       ),
-    ));
-    setState(() {
-      isCalcularDatosClicked = false;
-    });
+    );
   }
 
   @override
