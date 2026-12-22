@@ -65,7 +65,7 @@ Unit tests live under `test/`, mirroring the `lib/src/` path of the code they co
 `lib/src/` is layered `api → datasource → domain → presentation`, plus `config` and `utils`:
 
 - **`api/`** — transport layer. `DefaultAPIRepository` (`api_repository.dart`) is the single HTTP client: builds the URL from `apiUrl`/`protocol` dart-defines + an `Endpoint`, attaches Cloudflare Access headers, dispatches by `Method`, handles `TypeBody.formData` (multipart file upload) separately, and on a `401` transparently calls `AuthRepositoryImpl().refreshToken()`, persists the new tokens to `LocalStorage`, and retries once (skipped for `RefreshTokenEndpoint` itself to avoid loops). Every request/response is also mirrored to `BitacoraService`/`ErrorReporter`.
-- **`Endpoint`** (`api/endpoint.dart`) is the abstract request descriptor (`path`, `method`, `headers`, `body`, `queryParameters`, `files`). Concrete endpoints live under `domain/repository/<feature>/[hn|ni]/endpoint/` and are one-per-call.
+- **`Endpoint`** (`api/endpoint.dart`) is the abstract request descriptor (`path`, `method`, `headers`, `body`, `queryParameters`, `files`). When the backend expects a JSON array at the root, override `bodyList` instead of `body`; when it is not null it is sent in place of `body` (raw requests only). Concrete endpoints live under `domain/repository/<feature>/[hn|ni]/endpoint/` and are one-per-call.
 - **`datasource/`** — plain Dart models (request/response DTOs) and local persistence services. Two local DB engines are in play: **Isar** (legacy, e.g. `local_db/image_model.dart`, `solicitudes_pendientes.dart` — generated `.g.dart` files) and **ObjectBox** (newer; `*BoxService` classes such as `ObjectBoxService`, `SolicitudesHnBoxService`, `AnalisisBoxServiceHn`, initialized once via `.init()` and registered as GetIt singletons in `global_locator.dart`). Regenerate bindings with build_runner after touching any `@Entity`/Isar collection.
 - **`domain/repository/`** — one repository interface + `*Impl` per feature, calling `APIRepository` under the hood. Where a feature diverges by country it is split into `hn/` and `ni/` subfolders with parallel endpoint sets and sometimes parallel repositories (e.g. `solicitudes_credito/hn` vs `solicitudes_credito/ni`, `analisis/hn` vs `analisis/ni`, `comite/hn` vs `comite/ni`, `supervisiones/hn` vs `supervisiones/ni`). Costa Rica currently reuses the `ni` implementations. When adding a feature that differs per country, follow this same `hn`/`ni` split rather than branching inside one class.
 - **`presentation/bloc/`** — `flutter_bloc` Cubits/Blocs, one directory per feature, mirroring the domain repository split (e.g. `bloc/solicitudes-pendientes`, `bloc/comite`, `bloc/analisis`). `FlavorCubit` holds the active `Flavor` and is read via `global<FlavorCubit>()` (not `BlocProvider.of`) in places that branch UI/logic by country — see `SolicitudesByFlavorInterceptor` for the standard pattern: `switch (global<FlavorCubit>().state.flavor) { Flavor.honduras => HnScreen(), _ => NiScreen() }`.
@@ -244,6 +244,20 @@ Spec: `specs/14-autocompletado-v2-hn.md`.
 - With verified members not yet approved, header back and system back ask "¿Salir del comité?" (`confirmarSalirComiteGrupal`, `widgets/comite/hn/modal/`).
 
 Spec: `specs/16-comite-grupal-hn-flujo.md`. The v2 redesign is `specs/17-comite-grupal-hn-rediseno.md`.
+
+### HN: comité individual, créditos pendientes
+
+In the individual HN comité, the approver picks the client's active credits that the new credit pays off (retanqueo). "Agregar Servicios" in `ComiteGeneralForm` validates the form, then opens `ComiteCreditosPendientesScreen` (`screens/cartera/comite/hn/form/`) before the servicios screen.
+
+- `GET /credito/obtener-pendientes?cedula=` (`ObtenerCreditosPendientesHnEndpoint`, no `/cartera` prefix, no `database`) with the cédula from the acta list (`ComiteOnSolicitudData.cedula`, passed through `ComiteFormScreen` and `ComiteGeneralForm`). Amounts arrive as strings and are parsed to `double` in `CreditoPendienteHn` (`datasource/comite/comite_creditos_pendientes_response.dart`). Credits with `SeleccionadoParaCancelar` start checked.
+- No credits: the screen replaces itself with servicios at once. A GET error shows `OnErrorWidget` + "Reintentar" and blocks servicios.
+- "Guardar y continuar" (`ComiteCreditosPendientesCubit.guardar`) sends `POST /credito/upsert-credito-cancelar` (`UpsertCreditoCancelarHnEndpoint`) with only the credits whose selection changed: checked with `Activo: true`, unchecked with `Activo: false`. Without changes it does not call the backend. Audit fields go empty and `database` is `LocalStorage().database`. Success is `200` with `ok: true`; any other answer keeps the selection and shows the backend message.
+- The button is disabled when the checked total is greater than or equal to the acta monto (`superaMonto`).
+- On finish, the screen stores `totalCreditosPendientes`/`cantidadCreditosPendientes` in `ComiteAprobacionState` and replaces itself with servicios (`pushReplacement(TransparentRoute)`), so back from servicios returns to the general form.
+- Servicios are requested and created with the acta monto, without subtracting. The approval body (`PATCH /cartera/comite/aprobar/v2`) subtracts: `MontoSinComision` = monto − pendientes (rounded to cents) and `Monto` = that plus servicios when `ComisionFinanciada`. The summary card shows the acta monto as "Monto solicitado" and a "Créditos a cancelar (N)" row in negative. `isMenorMil` still uses the acta monto.
+- The upsert body is a JSON array, sent through `Endpoint.bodyList` (see `Endpoint` under Architecture).
+
+Spec: `specs/18-comite-individual-hn-creditos-pendientes.md`.
 
 ### Solicitudes by estado (paginated lists)
 

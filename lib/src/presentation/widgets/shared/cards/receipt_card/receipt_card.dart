@@ -16,6 +16,11 @@ class TransactionReviewCard extends StatelessWidget {
   final bool comisionFinanciada;
   final double totalServicios;
 
+  /// Créditos vigentes que se cancelan con este crédito (retanqueo, SPEC 18).
+  /// Con total 0 no se muestra la línea.
+  final double totalCreditosPendientes;
+  final int cantidadCreditosPendientes;
+
   const TransactionReviewCard({
     super.key,
     required this.monto,
@@ -29,6 +34,8 @@ class TransactionReviewCard extends StatelessWidget {
     required this.montoSinComision,
     this.comisionFinanciada = false,
     this.totalServicios = 0,
+    this.totalCreditosPendientes = 0,
+    this.cantidadCreditosPendientes = 0,
   });
 
   @override
@@ -85,6 +92,12 @@ class TransactionReviewCard extends StatelessWidget {
               'Monto solicitado',
               'L. ${montoSinComision.toCurrencyString()}',
             ),
+            if (totalCreditosPendientes > 0)
+              _row(
+                Icons.remove_circle_outline,
+                'Créditos a cancelar ($cantidadCreditosPendientes)',
+                '-L. ${totalCreditosPendientes.toCurrencyString()}',
+              ),
             _row(
               Icons.add_circle_outline,
               comisionFinanciada

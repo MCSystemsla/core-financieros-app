@@ -128,34 +128,34 @@ Endpoints nuevos en `comite_endpoint_hn.dart`: `ObtenerCreditosPendientesHnEndpo
 6. **Pantalla.** Crear `screens/cartera/comite/hn/form/comite_creditos_pendientes_screen.dart`, que provee su `ComiteCreditosPendientesCubit` y llama a `cargar`. Recibe el monto del acta (`ComiteAprobacionState.monto`). Estados: cargando (`SkeletonCard`), error (`OnErrorWidget` + "Reintentar"), lista con checkbox y total al pie, botón "Guardar y continuar" ("Guardando..." deshabilitado durante el upsert). Con `superaMonto`, el botón queda deshabilitado y se muestra "El total a cancelar no puede ser mayor o igual que el monto aprobado." Error del upsert: diálogo con el mensaje, la selección se conserva y el botón vuelve a habilitarse.
 7. **Abrir servicios desde un solo lugar.** Extraer de `_onAgregarServiciosPressed` la apertura de `ComiteServiciosActaWidget` a una función reutilizable, sin cambiar sus valores: `montoCredito` y `montoSinComision` siguen siendo `state.monto`.
 8. **Conectar el paso.** "Agregar Servicios" valida y abre `ComiteCreditosPendientesScreen`. Con `creditos` vacío, la pantalla guarda 0 en `ComiteAprobacionState` y se reemplaza por servicios. Tras guardar, guarda total y cantidad en `ComiteAprobacionState` y se reemplaza por servicios, así el back desde servicios vuelve al formulario general.
-9. **Resumen y envío.** En `ComiteResumeReceiptAprobacionWidget`, `_montoFinal` = monto − pendientes (+ servicios si `comisionFinanciada`), y `montoSinComision` = monto − pendientes, en la tarjeta y en `ComiteSendingAprobacionWidget`. `TransactionReviewCard` recibe `totalCreditosPendientes` y `cantidadCreditosPendientes` opcionales (default 0) y muestra "Créditos a cancelar (N)" con el total en negativo solo si es mayor que 0.
+9. **Resumen y envío.** En `ComiteResumeReceiptAprobacionWidget`, `_montoFinal` = monto − pendientes (+ servicios si `comisionFinanciada`), y `montoSinComision` = monto − pendientes en `ComiteSendingAprobacionWidget`. La tarjeta muestra el monto del acta como "Monto solicitado" (ver Decisions). `TransactionReviewCard` recibe `totalCreditosPendientes` y `cantidadCreditosPendientes` opcionales (default 0) y muestra "Créditos a cancelar (N)" con el total en negativo solo si es mayor que 0.
 10. **Docs.** Agregar a `CLAUDE.md` un apartado "HN: comité individual, créditos pendientes" con el paso nuevo, la resta en el body de aprobación, los servicios sobre el monto del acta, el tope, la regla del upsert por cambios y que `isMenorMil` no cambia.
 
 ## Acceptance criteria
 
-- [ ] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
-- [ ] `flutter test` pasa, incluidos los tests nuevos de modelos y del cubit.
-- [ ] "Agregar Servicios" llama a `GET /credito/obtener-pendientes` con la cédula del acta (visible en `BitacoraService`).
-- [ ] Con `data: []`, se abre directo la pantalla de servicios, sin mostrar la de créditos pendientes, y el monto de servicios es el del acta.
-- [ ] Con créditos, la lista muestra sucursal, número, capital, intereses, mora, seguro y total a cancelar, y los que vienen con `SeleccionadoParaCancelar: true` aparecen marcados.
-- [ ] El total al pie es la suma de `TotalCancelar` de los marcados y cambia al marcar o desmarcar.
-- [ ] Marcar un crédito no registrado y guardar manda un elemento con `Activo: true`, `database` = `LocalStorage().database` y auditoría vacía.
-- [ ] Desmarcar un crédito que venía registrado y guardar manda ese crédito con `Activo: false`.
-- [ ] Guardar sin cambios no llama al upsert y avanza a servicios.
-- [ ] Un error del GET muestra el mensaje y "Reintentar"; no se puede avanzar a servicios.
-- [ ] Un error del upsert (status distinto de 200 u `ok` distinto de `true`) muestra el mensaje, conserva la selección y no avanza.
-- [ ] Con 15727.80 seleccionados y monto 20000, servicios se piden y se crean con `montoCredito` 20000.
-- [ ] Con esos valores, `PATCH /cartera/comite/aprobar/v2` lleva `MontoSinComision` 4272.20, y `Monto` 4272.20 + servicios si `ComisionFinanciada` es `true`, o 4272.20 si no.
-- [ ] Con un total seleccionado mayor o igual que el monto del acta, "Guardar y continuar" está deshabilitado y se muestra el aviso.
-- [ ] El resumen muestra "Créditos a cancelar (N)" con el total en negativo solo cuando hay créditos seleccionados.
-- [ ] Back desde servicios vuelve al formulario general del comité, no a la pantalla de créditos pendientes.
-- [ ] `isMenorMil` se calcula con el monto original del acta.
-- [ ] El comité grupal HN y las pantallas de NI y CR no cambian.
-- [ ] Verificación manual en QA HN: un acta de cliente con créditos vigentes, marcar uno, aprobar y ver el crédito registrado en el sistema de escritorio.
+- [X] `flutter analyze` no reporta issues nuevos en los archivos creados o modificados.
+- [X] `flutter test` pasa, incluidos los tests nuevos de modelos y del cubit.
+- [X] "Agregar Servicios" llama a `GET /credito/obtener-pendientes` con la cédula del acta (visible en `BitacoraService`).
+- [X] Con `data: []`, se abre directo la pantalla de servicios, sin mostrar la de créditos pendientes, y el monto de servicios es el del acta.
+- [X] Con créditos, la lista muestra sucursal, número, capital, intereses, mora, seguro y total a cancelar, y los que vienen con `SeleccionadoParaCancelar: true` aparecen marcados.
+- [X] El total al pie es la suma de `TotalCancelar` de los marcados y cambia al marcar o desmarcar.
+- [X] Marcar un crédito no registrado y guardar manda un elemento con `Activo: true`, `database` = `LocalStorage().database` y auditoría vacía.
+- [X] Desmarcar un crédito que venía registrado y guardar manda ese crédito con `Activo: false`.
+- [X] Guardar sin cambios no llama al upsert y avanza a servicios.
+- [X] Un error del GET muestra el mensaje y "Reintentar"; no se puede avanzar a servicios.
+- [X] Un error del upsert (status distinto de 200 u `ok` distinto de `true`) muestra el mensaje, conserva la selección y no avanza.
+- [X] Con 15727.80 seleccionados y monto 20000, servicios se piden y se crean con `montoCredito` 20000.
+- [X] Con esos valores, `PATCH /cartera/comite/aprobar/v2` lleva `MontoSinComision` 4272.20, y `Monto` 4272.20 + servicios si `ComisionFinanciada` es `true`, o 4272.20 si no.
+- [X] Con un total seleccionado mayor o igual que el monto del acta, "Guardar y continuar" está deshabilitado y se muestra el aviso.
+- [X] El resumen muestra "Créditos a cancelar (N)" con el total en negativo solo cuando hay créditos seleccionados.
+- [X] Back desde servicios vuelve al formulario general del comité, no a la pantalla de créditos pendientes.
+- [X] `isMenorMil` se calcula con el monto original del acta.
+- [X] El comité grupal HN y las pantallas de NI y CR no cambian.
+- [X] Verificación manual en QA HN: un acta de cliente con créditos vigentes, marcar uno, aprobar y ver el crédito registrado en el sistema de escritorio.
 
 ## Decisions
 
-- **Sí:** paso nuevo antes de servicios. Lo eligió el usuario. Los servicios dependen del monto, que ahora incluye los pendientes.
+- **Sí:** paso nuevo antes de servicios. Lo eligió el usuario. Así el aprobador decide el retanqueo antes de crear servicios y ver el resumen.
 - **No:** sección dentro de servicios ni en el resumen. Descartadas por el usuario.
 - **Sí:** el upsert se llama al guardar la selección, antes de servicios, como el botón guardar del modal del escritorio. Lo eligió el usuario.
 - **Sí:** desmarcar un crédito registrado lo manda con `Activo: false`. Lo eligió el usuario.
@@ -175,6 +175,11 @@ Endpoints nuevos en `comite_endpoint_hn.dart`: `ObtenerCreditosPendientesHnEndpo
 - **Sí:** el resumen muestra una línea con el total y la cantidad, no la lista. Lo eligió el usuario.
 - **Sí:** `isMenorMil` con el monto original. Lo eligió el usuario. El tipo de solicitud se definió en análisis.
 - **Sí:** la cédula sale de `ComiteOnSolicitudData.cedula`. `ComiteSolicitudData` no la trae.
+- **Sí:** `Endpoint.bodyList` (`List<dynamic>?`) para mandar el arreglo JSON del upsert. Lo eligió el usuario durante la implementación. `Endpoint.body` solo acepta `Map`; con `bodyList` en null nada cambia para los demás endpoints.
+- **No:** envolver la lista en un objeto como `upsert-servicios` (`{ Servicios: [...] }`). El contrato del backend es un arreglo en la raíz.
+- **Sí:** en la tarjeta del resumen, "Monto solicitado" muestra el monto del acta y debajo "Créditos a cancelar (N)" en negativo. Lo eligió el usuario durante la implementación, para que el desglose se lea de arriba abajo. El body sí manda `MontoSinComision` = monto − pendientes.
+- **Sí:** el neto (monto − pendientes) se redondea a centavos. En `double`, 20000 − 15727.80 da 4272.200000000001.
+- **Sí:** `superaMonto` es `false` sin créditos marcados. Un acta con monto 0 no bloquea cuando no se resta nada.
 
 ## Risks
 

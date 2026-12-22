@@ -59,12 +59,20 @@ class _ComiteResumeReceiptAprobacionWidgetState
   /// Evita abrir dos pantallas de envío (y mandar dos POST) con toques rápidos.
   bool _navegando = false;
 
-  /// Monto aprobado por el comité; suma los servicios solo si
+  /// Monto del acta menos los créditos pendientes a cancelar (SPEC 18). Va
+  /// como `MontoSinComision` en la aprobación.
+  /// Redondeado a centavos: 20000 - 15727.80 da 4272.200000000001 en double.
+  double _montoNeto(ComiteAprobacionState aprobacion) =>
+      ((aprobacion.monto - aprobacion.totalCreditosPendientes) * 100)
+          .round() /
+      100;
+
+  /// Monto aprobado por el comité: el neto más los servicios solo si
   /// `ComisionFinanciada` es true.
   double _montoFinal(ComiteAprobacionState aprobacion) =>
       aprobacion.comisionFinanciada
-          ? aprobacion.monto + widget.totalServicios
-          : aprobacion.monto;
+          ? _montoNeto(aprobacion) + widget.totalServicios
+          : _montoNeto(aprobacion);
 
   @override
   Widget build(BuildContext context) {
@@ -100,9 +108,13 @@ class _ComiteResumeReceiptAprobacionWidgetState
       montoConServicios: _montoFinal(aprobacion),
       observaciones: aprobacion.observacion,
       tipoCredito: aprobacion.tipoCreditoNombre,
+      // La tarjeta muestra el monto del acta y, debajo, los créditos a
+      // cancelar en negativo; el body manda el neto.
       montoSinComision: aprobacion.monto,
       comisionFinanciada: aprobacion.comisionFinanciada,
       totalServicios: widget.totalServicios,
+      totalCreditosPendientes: aprobacion.totalCreditosPendientes,
+      cantidadCreditosPendientes: aprobacion.cantidadCreditosPendientes,
     );
   }
 
@@ -154,7 +166,7 @@ class _ComiteResumeReceiptAprobacionWidgetState
           value: context.read<ComiteAprobacionCubit>(),
           child: ComiteSendingAprobacionWidget(
             monto: _montoFinal(stateAprobacion).toString(),
-            montoSinComision: stateAprobacion.monto,
+            montoSinComision: _montoNeto(stateAprobacion),
             montoTelemedicinaAprobada:
                 stateAprobacion.montoTelemedicinaAprobada.toDouble(),
             seguroMapfre: widget.seguroMapfre,
