@@ -82,7 +82,7 @@ class CreditoCancelarRequest {
 }
 ```
 
-El body del upsert es `List<CreditoCancelarRequest>.map(toJson)`, con al menos un elemento. La respuesta es exitosa con status 200 y `ok: true`. Cualquier otro caso es error con el `message` del backend.
+El body del upsert es `List<CreditoCancelarRequest>.map(toJson)`, con al menos un elemento. La respuesta es exitosa con status 200 o 201 (el backend responde 201) y `ok: true`. Cualquier otro caso es error con el `message` del backend.
 
 ```dart
 // lib/src/presentation/bloc/comite/comite_creditos_pendientes/
@@ -121,7 +121,7 @@ Endpoints nuevos en `comite_endpoint_hn.dart`: `ObtenerCreditosPendientesHnEndpo
 ## Implementation plan
 
 1. **Modelos.** Crear `comite_creditos_pendientes_response.dart` y `comite_credito_cancelar_request.dart`. Tests en `test/datasource/comite/`: montos string y numéricos, `data` null, `toJson` con `Activo`, auditoría vacía y `database`.
-2. **Endpoints y repositorio.** Agregar los dos endpoints a `comite_endpoint_hn.dart` y los dos métodos a `ComiteRepositoryHn` (interfaz e `Impl`). El upsert lanza `AppException` si el status no es 200 o `ok` no es `true`.
+2. **Endpoints y repositorio.** Agregar los dos endpoints a `comite_endpoint_hn.dart` y los dos métodos a `ComiteRepositoryHn` (interfaz e `Impl`). El upsert lanza `AppException` si el status no es 200 ni 201 o `ok` no es `true`.
 3. **Cubit.** Crear `ComiteCreditosPendientesCubit` y su state. Tests en `test/presentation/bloc/comite/comite_creditos_pendientes/`: selección inicial desde `SeleccionadoParaCancelar`, `alternar`, `totalSeleccionado`, `cambios` (marcar, desmarcar uno ya registrado, sin cambios) y `superaMonto` (menor, igual y mayor).
 4. **Estado de aprobación.** Agregar `totalCreditosPendientes` y `cantidadCreditosPendientes` a `ComiteAprobacionState` (`copyWith` incluido). Sin cambio de comportamiento todavía.
 5. **Pasar la cédula.** `ComiteScreenHn` pasa `data[index].cedula` a `ComiteFormScreen`, que la pasa a `ComiteGeneralForm`.
@@ -143,7 +143,7 @@ Endpoints nuevos en `comite_endpoint_hn.dart`: `ObtenerCreditosPendientesHnEndpo
 - [X] Desmarcar un crédito que venía registrado y guardar manda ese crédito con `Activo: false`.
 - [X] Guardar sin cambios no llama al upsert y avanza a servicios.
 - [X] Un error del GET muestra el mensaje y "Reintentar"; no se puede avanzar a servicios.
-- [X] Un error del upsert (status distinto de 200 u `ok` distinto de `true`) muestra el mensaje, conserva la selección y no avanza.
+- [X] Un error del upsert (status distinto de 200 y 201, u `ok` distinto de `true`) muestra el mensaje, conserva la selección y no avanza.
 - [X] Con 15727.80 seleccionados y monto 20000, servicios se piden y se crean con `montoCredito` 20000.
 - [X] Con esos valores, `PATCH /cartera/comite/aprobar/v2` lleva `MontoSinComision` 4272.20, y `Monto` 4272.20 + servicios si `ComisionFinanciada` es `true`, o 4272.20 si no.
 - [X] Con un total seleccionado mayor o igual que el monto del acta, "Guardar y continuar" está deshabilitado y se muestra el aviso.

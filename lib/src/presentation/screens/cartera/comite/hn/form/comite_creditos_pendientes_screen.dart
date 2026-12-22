@@ -1,3 +1,4 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_creditos_pendientes_response.dart';
 import 'package:core_financiero_app/src/domain/repository/comite/hn/comite_repository_hn.dart';
@@ -144,27 +145,95 @@ class _Lista extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloqueado = state.statusGuardar == Status.inProgress;
+    // Sin animaciones del sistema, las entradas aparecen sin transición.
+    final sinAnimaciones = MediaQuery.of(context).disableAnimations;
+    Duration duracion(int ms) =>
+        sinAnimaciones ? Duration.zero : Duration(milliseconds: ms);
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 10),
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Text(
-            'Marca los créditos vigentes del cliente que se cancelan con '
-            'este crédito. Su total se resta del monto aprobado.',
+        FadeInDown(
+          duration: duracion(400),
+          from: 20,
+          child: const _AvisoOpcional(),
+        ),
+        FadeIn(
+          duration: duracion(400),
+          delay: duracion(100),
+          child: const Padding(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Text(
+              'Marca los créditos vigentes del cliente que se cancelan con '
+              'este crédito. Su total se resta del monto aprobado.',
+            ),
           ),
         ),
-        for (final credito in state.creditos)
-          _CreditoItem(
-            credito: credito,
-            seleccionado: state.estaSeleccionado(credito.numeroCredito),
-            onChanged: bloqueado
-                ? null
-                : () => context
-                    .read<ComiteCreditosPendientesCubit>()
-                    .alternar(credito.numeroCredito),
+        for (final (i, credito) in state.creditos.indexed)
+          FadeInUp(
+            key: ValueKey(credito.numeroCredito),
+            duration: duracion(400),
+            // Escalonado, con tope para listas largas.
+            delay: duracion(150 + 70 * (i < 6 ? i : 6)),
+            from: 30,
+            child: _CreditoItem(
+              credito: credito,
+              seleccionado: state.estaSeleccionado(credito.numeroCredito),
+              onChanged: bloqueado
+                  ? null
+                  : () => context
+                      .read<ComiteCreditosPendientesCubit>()
+                      .alternar(credito.numeroCredito),
+            ),
           ),
       ],
+    );
+  }
+}
+
+/// Aviso de que este paso es opcional: el aprobador puede seguir sin marcar
+/// ningún crédito.
+class _AvisoOpcional extends StatelessWidget {
+  const _AvisoOpcional();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.blue.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.blue.shade100),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, color: Colors.blue.shade700),
+          const Gap(10),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Este paso es opcional. ',
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue.shade900,
+                    ),
+                  ),
+                  TextSpan(
+                    text: 'Si el cliente no cancela ningún crédito, déjalos '
+                        'sin marcar y continúa.',
+                    style: textTheme.bodyMedium
+                        ?.copyWith(color: Colors.blue.shade900),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -183,16 +252,28 @@ class _CreditoItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Container(
+    final duracion = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 250);
+    // Al marcarlo, la tarjeta se tiñe de verde y el borde se resalta.
+    return AnimatedContainer(
+      duration: duracion,
+      curve: Curves.easeOut,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: seleccionado ? Colors.green.shade50 : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
+        border: Border.all(
+          color: seleccionado ? Colors.green.shade400 : Colors.transparent,
+          width: 1.5,
+        ),
+        boxShadow: [
           BoxShadow(
-            color: Colors.black12,
+            color: seleccionado
+                ? Colors.green.withValues(alpha: 0.18)
+                : Colors.black12,
             blurRadius: 25,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -284,59 +365,95 @@ class _Pie extends StatelessWidget {
     final guardando = state.statusGuardar == Status.inProgress;
     final superaMonto = state.superaMonto(montoActa);
     final textTheme = Theme.of(context).textTheme;
+    final sinAnimaciones = MediaQuery.of(context).disableAnimations;
+    Duration duracion(int ms) =>
+        sinAnimaciones ? Duration.zero : Duration(milliseconds: ms);
+    final textoBoton = guardando
+        ? 'Guardando...'
+        : state.cantidadSeleccionados == 0
+            ? 'Continuar sin cancelar créditos'
+            : 'Guardar y continuar';
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Total de los créditos pendientes '
-                    '(${state.cantidadSeleccionados})',
-                    style: textTheme.bodyMedium,
+      child: FadeInUp(
+        duration: duracion(400),
+        delay: duracion(200),
+        from: 30,
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Total de los créditos pendientes '
+                      '(${state.cantidadSeleccionados})',
+                      style: textTheme.bodyMedium,
+                    ),
                   ),
-                ),
-                Text(
-                  state.totalSeleccionado.toCurrencyString(),
-                  style: textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            if (superaMonto) ...[
-              const Gap(8),
-              Text(
-                'El total a cancelar no puede ser mayor o igual que el '
-                'monto aprobado.',
-                style: textTheme.bodySmall?.copyWith(color: Colors.red),
+                  // El total cuenta hasta el nuevo valor al marcar/desmarcar.
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(end: state.totalSeleccionado),
+                    duration: duracion(450),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, valor, _) => Text(
+                      valor.toCurrencyString(),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: superaMonto ? Colors.red : null,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-            const Gap(12),
-            SizedBox(
-              width: double.infinity,
-              child: CustomElevatedButton(
-                color: Colors.green,
-                enabled: !guardando && !superaMonto,
-                icon: guardando
-                    ? Container(
-                        width: 15,
-                        height: 15,
-                        margin: const EdgeInsets.all(5),
-                        child: const CircularProgressIndicator(
-                          color: Colors.white,
+              AnimatedSize(
+                duration: duracion(250),
+                curve: Curves.easeOut,
+                alignment: Alignment.topCenter,
+                child: superaMonto
+                    ? FadeIn(
+                        duration: duracion(250),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            'El total a cancelar no puede ser mayor o igual '
+                            'que el monto aprobado.',
+                            style: textTheme.bodySmall
+                                ?.copyWith(color: Colors.red),
+                          ),
                         ),
                       )
-                    : const Icon(Icons.arrow_forward, color: Colors.white),
-                text: guardando ? 'Guardando...' : 'Guardar y continuar',
-                onPressed: () => context
-                    .read<ComiteCreditosPendientesCubit>()
-                    .guardar(numeroSolicitud: numeroSolicitud),
+                    : const SizedBox(width: double.infinity),
               ),
-            ),
-          ],
+              const Gap(12),
+              AnimatedSwitcher(
+                duration: duracion(250),
+                child: SizedBox(
+                  key: ValueKey(textoBoton),
+                  width: double.infinity,
+                  child: CustomElevatedButton(
+                    color: Colors.green,
+                    enabled: !guardando && !superaMonto,
+                    icon: guardando
+                        ? Container(
+                            width: 15,
+                            height: 15,
+                            margin: const EdgeInsets.all(5),
+                            child: const CircularProgressIndicator(
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.arrow_forward, color: Colors.white),
+                    text: textoBoton,
+                    onPressed: () => context
+                        .read<ComiteCreditosPendientesCubit>()
+                        .guardar(numeroSolicitud: numeroSolicitud),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -463,7 +463,9 @@ class ComiteRepositoryHNImpl implements ComiteRepositoryHN {
     final endpoint = UpsertCreditoCancelarHnEndpoint(data: data);
     try {
       final resp = await _api.request(endpoint: endpoint);
-      if (resp['statusCode'] != 200 || resp['ok'] != true) {
+      // El backend responde 201 al crear/actualizar; se acepta también 200.
+      final statusOk = resp['statusCode'] == 200 || resp['statusCode'] == 201;
+      if (!statusOk || resp['ok'] != true) {
         _logger.i(endpoint.bodyList);
         final (errorMsg, _) = getErrorMessage(resp);
         throw AppException(optionalMsg: errorMsg.toString());
