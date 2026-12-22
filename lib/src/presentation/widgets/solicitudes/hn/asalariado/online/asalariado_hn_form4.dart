@@ -1,9 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/ocupacion_familia_prellenada.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/asalariado/local_db/solicitudes_hn_box_service.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/user_by_document/ahorro_cliente_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_aslariado_hn_cubit.dart';
@@ -11,6 +13,7 @@ import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textf
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/catalogo_items.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/inputs/country_input.dart';
@@ -43,6 +46,38 @@ class _AsalariadoHnForm4State extends State<AsalariadoHnForm4>
   final formKey = GlobalKey<FormState>();
   bool trabajaConyuge = false;
   Item? estadoCivil;
+  late final OcupacionFamiliaPrellenada ocupacionFamilia;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<SolicitudAslariadoHnCubit>();
+    // Aquí solo se usan estado civil, personas a cargo y cónyuge;
+    // profesión y ocupación van en form3.
+    ocupacionFamilia = resolverOcupacionFamiliaPrellenada(
+      persona: widget.ahorro?.personaNatural,
+      profesiones: const [],
+      ocupaciones: const [],
+      estadosCiviles: itemsDeCatalogo('ESTADOCIVIL'),
+      tiposDocumento: itemsDeCatalogo('TIPODOCUMENTOPERSONA'),
+      paises: global<SolicitudesHnBoxService>()
+          .getNacionalidadPaises(codigo: 'PAIS', whereClause: ''),
+    );
+    estadoCivil = ocupacionFamilia.estadoCivil;
+    final conyuge = ocupacionFamilia.conyuge;
+    cubit.onFieldChanged(
+      () => cubit.state.copyWith(
+        estadoCivilCodigo: ocupacionFamilia.estadoCivil?.value,
+        personasACargo: ocupacionFamilia.personasACargo,
+        nombreConyugue: conyuge?.nombreCompleto,
+        tipoDocumentoConyugeCodigo: conyuge?.tipoDocumento?.value,
+        cedulaConyuge: conyuge?.documento,
+        nacionalidadConyugue: conyuge?.nacionalidad?.valor,
+        telefonoConyuge: conyuge?.telefono,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -59,6 +94,7 @@ class _AsalariadoHnForm4State extends State<AsalariadoHnForm4>
                   children: [
                     SearchDropdownWidget(
                       codigo: 'ESTADOCIVIL',
+                      selectedItem: ocupacionFamilia.estadoCivil,
                       title: 'Estado Civil',
                       flavor: global<FlavorCubit>().state.flavor,
                       isRequired: true,
@@ -130,6 +166,7 @@ class _AsalariadoHnForm4State extends State<AsalariadoHnForm4>
                         validator: (value) =>
                             ClassValidator.validateRequired(value),
                         hintText: 'Nombre del Cónyuge',
+                        initialValue: ocupacionFamilia.conyuge?.nombreCompleto,
                         icon: Icon(Icons.person,
                             color: AppColors.getPrimaryColor()),
                         textInputType: TextInputType.name,
@@ -171,6 +208,7 @@ class _AsalariadoHnForm4State extends State<AsalariadoHnForm4>
                         codigo: 'TIPODOCUMENTOPERSONA',
                         flavor: global<FlavorCubit>().state.flavor,
                         hintText: 'Tipo documento conyuge',
+                        selectedItem: ocupacionFamilia.conyuge?.tipoDocumento,
                         title: 'Tipo documento conyuge',
                         onChanged: (value) {
                           if (value == null || !mounted) return;
@@ -186,6 +224,7 @@ class _AsalariadoHnForm4State extends State<AsalariadoHnForm4>
                         validator: (value) =>
                             ClassValidator.validateRequired(value),
                         hintText: 'Documento Cónyuge',
+                        initialValue: ocupacionFamilia.conyuge?.documento,
                         icon: Icon(
                           Icons.credit_card,
                           color: AppColors.getPrimaryColor(),
@@ -403,6 +442,7 @@ class _AsalariadoHnForm4State extends State<AsalariadoHnForm4>
                         validator: (value) =>
                             ClassValidator.validateRequired(value?.valor),
                         hintText: 'Nacionalidad del Cónyuge',
+                        selectedItem: ocupacionFamilia.conyuge?.nacionalidad,
                         title: 'Nacionalidad del Cónyuge',
                         codigo: 'PAIS',
                         onChanged: (item) {
@@ -422,6 +462,7 @@ class _AsalariadoHnForm4State extends State<AsalariadoHnForm4>
                         validator: (value) =>
                             ClassValidator.validateRequired(value),
                         hintText: 'Numero de telefono del Cónyuge',
+                        initialValue: ocupacionFamilia.conyuge?.telefono,
                         icon: Icon(Icons.phone,
                             color: AppColors.getPrimaryColor()),
                         textInputType: TextInputType.phone,
@@ -442,6 +483,8 @@ class _AsalariadoHnForm4State extends State<AsalariadoHnForm4>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       hintText: 'Personas a Cargo',
+                      initialValue:
+                          ocupacionFamilia.personasACargo?.toString(),
                       icon:
                           Icon(Icons.group, color: AppColors.getPrimaryColor()),
                       textInputType: TextInputType.number,
