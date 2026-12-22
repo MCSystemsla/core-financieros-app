@@ -1,8 +1,11 @@
 // ignore_for_file: deprecated_member_use
 import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/ocupacion_familia_prellenada.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/trabajo_prellenado.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/asalariado/local_db/solicitudes_hn_box_service.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/user_by_document/ahorro_cliente_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_aslariado_hn_cubit.dart';
@@ -10,12 +13,13 @@ import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textf
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/catalogo_items.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/inputs/country_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_multi_formatter/formatters/currency_input_formatter.dart';
+import 'package:flutter_multi_formatter/flutter_multi_formatter.dart';
 import 'package:gap/gap.dart';
 
 class AsalariadoHnForm3 extends StatefulWidget {
@@ -37,6 +41,54 @@ class AsalariadoHnForm3 extends StatefulWidget {
 class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
     with AutomaticKeepAliveClientMixin {
   final formKey = GlobalKey<FormState>();
+  late final OcupacionFamiliaPrellenada ocupacionFamilia;
+  late final TrabajoPrellenado trabajo;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<SolicitudAslariadoHnCubit>();
+    final persona = widget.ahorro?.personaNatural;
+    // Aquí solo se usan profesión y ocupación; estado civil y cónyuge van
+    // en form4.
+    ocupacionFamilia = resolverOcupacionFamiliaPrellenada(
+      persona: persona,
+      profesiones: itemsDeCatalogo('PROFESION'),
+      ocupaciones: itemsDeCatalogo('OCUPACION'),
+      estadosCiviles: const [],
+      tiposDocumento: const [],
+      paises: const [],
+    );
+    trabajo = resolverTrabajoPrellenado(
+      trabajo: persona?.personaNaturalTrabajo,
+      catalogo: (codigo, where) => global<SolicitudesHnBoxService>()
+          .getNacionalidadPaises(codigo: codigo, whereClause: where),
+    );
+    final ubicacion = trabajo.ubicacion;
+    final salario = trabajo.salarioNeto;
+    cubit.onFieldChanged(
+      () => cubit.state.copyWith(
+        profesionCodigo: ocupacionFamilia.profesion?.value,
+        ocupacionCodigo: ocupacionFamilia.ocupacion?.value,
+        cargo: trabajo.puesto,
+        nombreTrabajo: trabajo.empresa,
+        paisTrabajoCodigo: ubicacion?.pais.valor,
+        departamentoTrabajoCodigo: ubicacion?.departamento?.valor,
+        municipioTrabajoCodigo: ubicacion?.municipio?.valor,
+        aldeaTrabajoCodigo: ubicacion?.aldea?.valor,
+        caserioTrabajo: trabajo.caserio,
+        direccionTrabajo: trabajo.direccion,
+        barrioTrabajo: trabajo.barrio,
+        telefonoTrabajo: trabajo.telefono,
+        tiempoLaborar: trabajo.tiempoLaborar?.toString(),
+        salarioNetoCordoba: salario,
+        salarioNetoMensual: salario?.toDouble(),
+        totalIngresoMes: salario == null
+            ? null
+            : salario + cubit.state.otrosIngresosCordoba,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +108,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.value),
                       hintText: 'Profesión',
+                      selectedItem: ocupacionFamilia.profesion,
                       title: 'Profesión',
                       codigo: 'PROFESION',
                       flavor: global<FlavorCubit>().state.flavor,
@@ -73,6 +126,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.value),
                       hintText: 'Ocupación',
+                      selectedItem: ocupacionFamilia.ocupacion,
                       title: 'Ocupación',
                       codigo: 'OCUPACION',
                       flavor: global<FlavorCubit>().state.flavor,
@@ -88,6 +142,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       hintText: 'Cargo',
+                      initialValue: trabajo.puesto,
                       icon:
                           Icon(Icons.badge, color: AppColors.getPrimaryColor()),
                       textInputType: TextInputType.text,
@@ -109,6 +164,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
                       hintText: 'Nombre del Trabajo',
+                      initialValue: trabajo.empresa,
                       icon: Icon(Icons.business,
                           color: AppColors.getPrimaryColor()),
                       textInputType: TextInputType.text,
@@ -131,6 +187,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.valor),
                       hintText: 'Pais del Trabajo',
+                      selectedItem: trabajo.ubicacion?.pais,
                       title: 'Pais del Trabajo',
                       codigo: 'PAIS',
                       onChanged: (item) {
@@ -147,6 +204,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.valor),
                       hintText: 'Departamento del trabajo',
+                      selectedItem: trabajo.ubicacion?.departamento,
                       title: 'Departamento del trabajo',
                       codigo: 'DEP',
                       where: state.paisTrabajoCodigo,
@@ -166,6 +224,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                           ClassValidator.validateRequired(value?.valor),
                       codigo: 'MUN',
                       hintText: 'Municipio del trabajo',
+                      selectedItem: trabajo.ubicacion?.municipio,
                       title: 'Municipio del trabajo',
                       where: state.departamentoTrabajoCodigo,
                       onChanged: (value) {
@@ -183,6 +242,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.valor),
                       hintText: 'Aldea del trabajo',
+                      selectedItem: trabajo.ubicacion?.aldea,
                       title: 'Aldea del trabajo',
                       codigo: 'ALD',
                       where: state.municipioTrabajoCodigo,
@@ -200,6 +260,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
                       hintText: 'Caserio del Trabajo',
+                      initialValue: trabajo.caserio,
                       icon: Icon(Icons.location_on,
                           color: AppColors.getPrimaryColor()),
                       textInputType: TextInputType.text,
@@ -221,6 +282,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
                       hintText: 'Dirección del Trabajo',
+                      initialValue: trabajo.direccion,
                       icon: Icon(Icons.location_on,
                           color: AppColors.getPrimaryColor()),
                       textInputType: TextInputType.text,
@@ -242,6 +304,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
                       hintText: 'Barrio del Trabajo',
+                      initialValue: trabajo.barrio,
                       icon: Icon(Icons.location_city,
                           color: AppColors.getPrimaryColor()),
                       textInputType: TextInputType.text,
@@ -265,6 +328,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       maxLength: 15,
                       countryCodeInput: CountryCodeInput.hn,
                       hintText: 'Teléfono del Trabajo',
+                      initialValue: trabajo.telefono,
                       icon:
                           Icon(Icons.phone, color: AppColors.getPrimaryColor()),
                       textInputType: TextInputType.phone,
@@ -284,6 +348,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       hintText: 'Tiempo de Laborar',
+                      initialValue: trabajo.tiempoLaborar?.toString(),
                       icon: Icon(Icons.access_time,
                           color: AppColors.getPrimaryColor()),
                       textInputType: TextInputType.number,
@@ -326,6 +391,7 @@ class _AsalariadoHnForm3State extends State<AsalariadoHnForm3>
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
                       hintText: 'Salario Neto',
+                      initialValue: trabajo.salarioNeto?.toCurrencyString(mantissaLength: 0),
                       icon: Icon(Icons.wallet,
                           color: AppColors.getPrimaryColor()),
                       textInputType: TextInputType.number,
