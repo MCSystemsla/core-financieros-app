@@ -1,9 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/negocio_prellenado.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/asalariado/local_db/solicitudes_hn_box_service.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/user_by_document/ahorro_cliente_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_nueva_menor_hn_cubit.dart';
@@ -11,6 +13,7 @@ import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textf
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/catalogo_items.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/inputs/country_input.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/time_picker/time_picker_bottom_sheet.dart';
@@ -42,6 +45,55 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
   String? depWhereClause;
   String? munWhereClause;
   String? aldeaWhereClause;
+  late final NegocioPrellenado negocio;
+
+  /// Departamento, municipio y aldea del negocio ya validados contra el
+  /// catálogo. Solo se usan si el país del negocio es el de la casa, porque
+  /// el dropdown de departamento filtra por `paisCasaCodigo`.
+  ItemNacionalidad? departamento;
+  ItemNacionalidad? municipio;
+  ItemNacionalidad? aldea;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<SolicitudNuevaMenorHnCubit>();
+    negocio = resolverNegocioPrellenado(
+      negocio: widget.ahorro?.personaNatural?.personaNaturalNegocio,
+      tiposVivienda: itemsDeCatalogo('TIPOVIVIENDA'),
+      catalogo: (codigo, where) => global<SolicitudesHnBoxService>()
+          .getNacionalidadPaises(codigo: codigo, whereClause: where),
+    );
+    final ubicacion = negocio.ubicacion;
+    if (ubicacion != null &&
+        ubicacion.pais.valor == cubit.state.paisCasaCodigo) {
+      departamento = ubicacion.departamento;
+      municipio = ubicacion.municipio;
+      aldea = ubicacion.aldea;
+    }
+    depWhereClause = departamento?.valor;
+    munWhereClause = municipio?.valor;
+    cubit.onFieldChanged(
+      () => cubit.state.copyWith(
+        nombreNegocio: negocio.nombre,
+        departamentoNegocioCodigo: departamento?.valor,
+        departamentoNegocioCodigoNombre: departamento?.nombre,
+        municipioNegocioCodigo: municipio?.valor,
+        municipioNegocioCodigoNombre: municipio?.nombre,
+        aldeaNegocioCodigo: aldea?.valor,
+        aldeaNegocioCodigoNombre: aldea?.nombre,
+        caserioNegocio: negocio.caserio,
+        direccionNegocio: negocio.direccion,
+        barrioNegocio: negocio.barrio,
+        tiempoFuncionamientoNegocio: negocio.aniosOperacion?.toString(),
+        condicionNegocioCodigo: negocio.condicion?.value,
+        condicionNegocioCodigoNombre: negocio.condicion?.name,
+        telefonoNegocio: negocio.telefono,
+        puestoNegocio: negocio.puesto,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -58,6 +110,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                   children: [
                     OutlineTextfieldWidget(
                       key: const ValueKey('nombreNegocio'),
+                      initialValue: negocio.nombre,
                       isRequired: true,
                       inputFormatters: [
                         UpperCaseTextFormatter(),
@@ -83,6 +136,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                       const Gap(30),
                       CatalogoValorNacionalidad(
                         key: const ValueKey('departamentoNegocioCodigo'),
+                        selectedItem: departamento,
                         where: state.paisCasaCodigo,
                         validator: (value) =>
                             ClassValidator.validateRequired(value?.valor),
@@ -105,6 +159,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                       const Gap(30),
                       CatalogoValorNacionalidad(
                         key: const ValueKey('municipioNegocioCodigo'),
+                        selectedItem: municipio,
                         where: depWhereClause,
                         validator: (value) =>
                             ClassValidator.validateRequired(value?.valor),
@@ -127,6 +182,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                       const Gap(30),
                       CatalogoValorNacionalidad(
                         key: const ValueKey('aldeaNegocioCodigo'),
+                        selectedItem: aldea,
                         where: munWhereClause,
                         codigo: 'ALD',
                         validator: (value) =>
@@ -146,6 +202,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('caserioNegocio'),
+                      initialValue: negocio.caserio,
                       inputFormatters: [
                         UpperCaseTextFormatter(),
                       ],
@@ -162,6 +219,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('direccionNegocio'),
+                      initialValue: negocio.direccion,
                       isRequired: true,
                       inputFormatters: [
                         UpperCaseTextFormatter(),
@@ -185,6 +243,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('barrioNegocio'),
+                      initialValue: negocio.barrio,
                       isRequired: true,
                       inputFormatters: [
                         UpperCaseTextFormatter(),
@@ -209,6 +268,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('tiempoFuncionamientoNegocio'),
+                      initialValue: negocio.aniosOperacion?.toString(),
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
@@ -253,6 +313,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                     const Gap(30),
                     SearchDropdownWidget(
                       key: const ValueKey('condicionNegocioCodigo'),
+                      selectedItem: negocio.condicion,
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.value),
@@ -273,6 +334,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                     const Gap(30),
                     CountryInput(
                       key: const ValueKey('telefonoNegocio'),
+                      initialValue: negocio.telefono,
                       maxLength: 15,
                       countryCodeInput: CountryCodeInput.hn,
                       isRequired: true,
@@ -321,6 +383,7 @@ class _NuevaMenorForm3State extends State<NuevaMenorForm3>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('puestoNegocio'),
+                      initialValue: negocio.puesto,
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
