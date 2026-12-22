@@ -1,9 +1,12 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/negocio_prellenado.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/ocupacion_familia_prellenada.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/asalariado/local_db/solicitudes_hn_box_service.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/user_by_document/ahorro_cliente_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_nueva_menor_hn_cubit.dart';
@@ -11,6 +14,7 @@ import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textf
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/catalogo_items.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/inputs/country_input.dart';
@@ -43,6 +47,51 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
   final formKey = GlobalKey<FormState>();
   bool trabajaConyuge = false;
   Item? estadoCivil;
+  late final OcupacionFamiliaPrellenada ocupacionFamilia;
+  late final NegocioPrellenado negocio;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<SolicitudNuevaMenorHnCubit>();
+    ocupacionFamilia = resolverOcupacionFamiliaPrellenada(
+      persona: widget.ahorro?.personaNatural,
+      profesiones: itemsDeCatalogo('PROFESION'),
+      ocupaciones: itemsDeCatalogo('OCUPACION'),
+      estadosCiviles: itemsDeCatalogo('ESTADOCIVIL'),
+      tiposDocumento: itemsDeCatalogo('TIPODOCUMENTOPERSONA'),
+      paises: global<SolicitudesHnBoxService>()
+          .getNacionalidadPaises(codigo: 'PAIS', whereClause: ''),
+    );
+    // Ingresos y experiencia salen del negocio; la ubicación no se usa aquí.
+    negocio = resolverNegocioPrellenado(
+      negocio: widget.ahorro?.personaNatural?.personaNaturalNegocio,
+      tiposVivienda: const [],
+      catalogo: (_, __) => const [],
+    );
+    estadoCivil = ocupacionFamilia.estadoCivil;
+    final conyuge = ocupacionFamilia.conyuge;
+    cubit.onFieldChanged(
+      () => cubit.state.copyWith(
+        profesionCodigo: ocupacionFamilia.profesion?.value,
+        profesion: ocupacionFamilia.profesion?.name,
+        profesionCodigoNombre: ocupacionFamilia.profesion?.name,
+        ocupacionCodigo: ocupacionFamilia.ocupacion?.value,
+        ocupacion: ocupacionFamilia.ocupacion?.name,
+        ocupacionCodigoNombre: ocupacionFamilia.ocupacion?.name,
+        estadoCivilCodigo: ocupacionFamilia.estadoCivil?.value,
+        estadoCivilCodigoNombre: ocupacionFamilia.estadoCivil?.name,
+        nombreConyugue: conyuge?.nombres,
+        apellidosConyugue: conyuge?.apellidos,
+        nacionalidadConyugue: conyuge?.nacionalidad?.valor,
+        tipoDocumentoConyugue: conyuge?.tipoDocumento?.value,
+        documentoConyuge: conyuge?.documento,
+        actividadDescripcionConyugue: conyuge?.actividadDescripcion,
+        ingresosNetos: negocio.ingresosNetos,
+        exeperiencia: negocio.aniosExperiencia,
+      ),
+    );
+  }
 
   TextInputType determineInputType({
     String? tipoDocumento,
@@ -73,6 +122,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                   children: [
                     SearchDropdownWidget(
                       key: const ValueKey('profesionCodigo'),
+                      selectedItem: ocupacionFamilia.profesion,
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.value),
@@ -94,6 +144,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                     const Gap(30),
                     SearchDropdownWidget(
                       key: const ValueKey('ocupacionCodigo'),
+                      selectedItem: ocupacionFamilia.ocupacion,
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.value),
@@ -115,6 +166,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                     const Gap(30),
                     SearchDropdownWidget(
                       key: const ValueKey('estadoCivilCodigo'),
+                      selectedItem: ocupacionFamilia.estadoCivil,
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value?.value),
@@ -175,6 +227,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                       const Gap(30),
                       OutlineTextfieldWidget(
                         key: const ValueKey('nombreConyugue'),
+                        initialValue: ocupacionFamilia.conyuge?.nombres,
                         isRequired: true,
                         inputFormatters: [
                           UpperCaseTextFormatter(),
@@ -199,6 +252,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                       const Gap(30),
                       OutlineTextfieldWidget(
                         key: const ValueKey('apellidosConyugue'),
+                        initialValue: ocupacionFamilia.conyuge?.apellidos,
                         isRequired: true,
                         inputFormatters: [
                           UpperCaseTextFormatter(),
@@ -225,6 +279,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                       const Gap(30),
                       CatalogoValorNacionalidad(
                         key: const ValueKey('nacionalidadConyugue'),
+                        selectedItem: ocupacionFamilia.conyuge?.nacionalidad,
                         validator: (value) =>
                             ClassValidator.validateRequired(value?.valor),
                         hintText: 'Ingresa Nacionalidad Cónyuge',
@@ -391,6 +446,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                       const Gap(30),
                       SearchDropdownWidget(
                         key: const ValueKey('tipoDocumentoConyugue'),
+                        selectedItem: ocupacionFamilia.conyuge?.tipoDocumento,
                         codigo: 'TIPODOCUMENTOPERSONA',
                         isRequired: true,
                         validator: (value) =>
@@ -408,6 +464,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                       const Gap(30),
                       OutlineTextfieldWidget(
                         key: const ValueKey('documentoConyuge'),
+                        initialValue: ocupacionFamilia.conyuge?.documento,
                         isRequired: true,
                         validator: (value) {
                           final error =
@@ -447,6 +504,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                       const Gap(30),
                       OutlineTextfieldWidget(
                         key: const ValueKey('actividadDescripcionConyugue'),
+                        initialValue: ocupacionFamilia.conyuge?.actividadDescripcion,
                         isRequired: true,
                         inputFormatters: [
                           UpperCaseTextFormatter(),
@@ -471,6 +529,8 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('ingresosNetos'),
+                      initialValue:
+                          negocio.ingresosNetos?.toCurrencyString(mantissaLength: 0),
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateNotZero(value),
@@ -497,6 +557,7 @@ class _NuevaMenorForm4State extends State<NuevaMenorForm4>
                     const Gap(30),
                     OutlineTextfieldWidget(
                       key: const ValueKey('exeperiencia'),
+                      initialValue: negocio.aniosExperiencia?.toString(),
                       isRequired: true,
                       validator: (value) =>
                           ClassValidator.validateRequired(value),
