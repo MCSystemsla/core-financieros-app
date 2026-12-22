@@ -3,6 +3,7 @@ import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/hn/user_by_document/ahorro_cliente_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_aslariado_hn_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
@@ -19,9 +20,14 @@ import 'package:gap/gap.dart';
 
 class AsalariadoHnForm3 extends StatefulWidget {
   final PageController controller;
+
+  /// Datos de ahorros del autocompletado V2; `null` si la cédula no vino
+  /// de ahorros.
+  final AhorroClienteHn? ahorro;
   const AsalariadoHnForm3({
     super.key,
     required this.controller,
+    this.ahorro,
   });
 
   @override

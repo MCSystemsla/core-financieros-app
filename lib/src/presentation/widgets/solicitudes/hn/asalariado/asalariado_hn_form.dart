@@ -182,9 +182,11 @@ class _AsalariadoHnFormState extends State<AsalariadoHnForm> {
                   ),
                   AsalariadoHnForm3(
                     controller: pageController,
+                    ahorro: userByDocumentProvider.ahorro,
                   ),
                   AsalariadoHnForm4(
                     controller: pageController,
+                    ahorro: userByDocumentProvider.ahorro,
                   ),
                   AsalariadoHnForm5(
                     controller: pageController,
@@ -197,6 +199,7 @@ class _AsalariadoHnFormState extends State<AsalariadoHnForm> {
                   ),
                   AsalariadoHnForm8(
                     controller: pageController,
+                    ahorro: userByDocumentProvider.ahorro,
                   ),
                   AsalariadoHistorialCreditoHn(
                     controller: pageController,

@@ -135,9 +135,11 @@ class _NuevaMenorHnFormState extends State<NuevaMenorHnForm> {
                   ),
                   NuevaMenorForm3(
                     controller: pageController,
+                    ahorro: userByDocumentProvider.ahorro,
                   ),
                   NuevaMenorForm4(
                     controller: pageController,
+                    ahorro: userByDocumentProvider.ahorro,
                   ),
                   NuevaMenorForm5(
                     controller: pageController,
@@ -153,6 +155,7 @@ class _NuevaMenorHnFormState extends State<NuevaMenorHnForm> {
                   ),
                   NuevaMenorForm8(
                     controller: pageController,
+                    ahorro: userByDocumentProvider.ahorro,
                   ),
                 ],
               ),

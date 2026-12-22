@@ -3,6 +3,7 @@ import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/hn/user_by_document/ahorro_cliente_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/internet_connection/internet_connection_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_nueva_menor_hn_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
@@ -20,9 +21,14 @@ import 'package:go_router/go_router.dart';
 
 class NuevaMenorForm8 extends StatefulWidget {
   final PageController controller;
+
+  /// Datos de ahorros del autocompletado V2; `null` si la cédula no vino
+  /// de ahorros.
+  final AhorroClienteHn? ahorro;
   const NuevaMenorForm8({
     super.key,
     required this.controller,
+    this.ahorro,
   });
 
   @override
