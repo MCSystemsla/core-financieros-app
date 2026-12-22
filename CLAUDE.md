@@ -226,9 +226,17 @@ The cédula lookup before creating an HN nueva menor or asalariado request (`Add
   - form2: país/departamento/municipio/aldea and dirección from the top-level fields (so it also works without `ahorro`), plus barrio, caserío (asalariado only), condición vivienda, años de residir and personas a cargo (nueva menor only) from `direccionCasa`.
 - The pure resolvers live in `config/helpers/catalogo/`: `nombreDeCodigo`/`nombreDeCodigoNacionalidad` (`nombre_catalogo.dart`), `resolverUbicacionPrellenada` (`ubicacion_prellenada.dart`, the País → Departamento → Municipio → Aldea cascade), and `resolverDatosGeneralesPrellenados`/`resolverDomicilioPrellenado` (`datos_generales_prellenados.dart`).
 - A catalog code is prefilled only if it exists in the local catalog. Dropdowns then show the catalog name. An unknown code leaves the field empty for the advisor to pick. Países fall back to `HN`. From lists (teléfonos, celulares), the first item is used.
-- Not prefilled yet (SPEC 15): negocio, trabajo, profesión, ocupación, estado civil, cónyuge, personas a cargo in asalariado, and familiar cercano. Ubicación (URB/RUR) is never prefilled.
+- Form3, form4 and form8 of both flows also prefill from it (SPEC 15). The parents pass `ahorro` to them:
+  - nueva menor: negocio in form3 (from `personaNaturalNegocio`); profesión, ocupación, estado civil, cónyuge, ingresos netos and años de experiencia in form4; actividad económica CNBS 1/2/3 in form8 (from the negocio).
+  - asalariado: profesión, ocupación and trabajo in form3 (from `personaNaturalTrabajo`, the salario also updates `totalIngresoMes`); estado civil, personas a cargo and cónyuge in form4; actividad económica CIIU 1/2/3 in form8 (from the trabajo).
+  - Nueva menor only reads the negocio and asalariado only the trabajo.
+  - The cónyuge is prefilled only when the prefilled estado civil is `UNI` or `CAS` (`estadosCivilesConPareja`).
+  - The negocio departamento/municipio/aldea are prefilled only when the negocio country matches `paisCasaCodigo`, because that dropdown filters by it.
+  - Actividades come from the local CNBS catalog (`catalogoActividadCnbsBox`). The item keeps `esAPNFD`, so the APNFD question shows as if the advisor had picked it. A description is prefilled only when its code is.
+- The pure resolvers for SPEC 15 also live in `config/helpers/catalogo/`: `resolverNegocioPrellenado`, `resolverTrabajoPrellenado`, `resolverOcupacionFamiliaPrellenada` and `resolverActividadesEconomicasPrellenadas`. Amounts are rounded to int. Years and personas a cargo above 99 are not prefilled.
+- Never prefilled: familiar cercano, whether the cónyuge works and its job fields, profesión del cónyuge, PEPS, the "¿Ejerce APNFD?" answer, and Ubicación (URB/RUR).
 
-Spec: `specs/14-autocompletado-v2-hn.md`.
+Specs: `specs/14-autocompletado-v2-hn.md`, `specs/15-autocompletado-v2-hn-negocio-trabajo-conyuge.md` (negocio, trabajo, cónyuge, actividad económica).
 
 ### HN: comité grupal
 
