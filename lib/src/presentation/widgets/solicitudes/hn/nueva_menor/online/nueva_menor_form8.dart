@@ -1,8 +1,11 @@
 // ignore_for_file: deprecated_member_use
 import 'package:awesome_dialog/awesome_dialog.dart';
+import 'package:core_financiero_app/global_locator.dart';
+import 'package:core_financiero_app/src/config/helpers/catalogo/actividad_economica_prellenada.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/asalariado/local_db/solicitudes_hn_box_service.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/user_by_document/ahorro_cliente_hn.dart';
 import 'package:core_financiero_app/src/presentation/bloc/internet_connection/internet_connection_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_nueva_menor_hn_cubit.dart';
@@ -44,6 +47,61 @@ class _NuevaMenorForm8State extends State<NuevaMenorForm8>
   bool isApnfd = false;
   bool isApnfd2 = false;
   bool isApnfd3 = false;
+
+  /// Actividades CNBS 1, 2 y 3 desde el negocio de ahorros (autocompletado V2).
+  late final List<ActividadEconomicaPrellenada> actividades;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<SolicitudNuevaMenorHnCubit>();
+    final negocio = widget.ahorro?.personaNatural?.personaNaturalNegocio;
+    actividades = resolverActividadesEconomicasPrellenadas(
+      codigos: [
+        negocio?.actividadEconomica1,
+        negocio?.actividadEconomica2,
+        negocio?.actividadEconomica3,
+      ],
+      descripciones: [
+        negocio?.actividadEconomicaDescripcion1,
+        negocio?.actividadEconomicaDescripcion2,
+        negocio?.actividadEconomicaDescripcion3,
+      ],
+      catalogo: global<SolicitudesHnBoxService>()
+          .catalogoActividadCnbsBox
+          .getAll()
+          .map((e) => ActiivdadCNBS(
+                nombre: e.nombre,
+                valor: e.valor,
+                esAPNFD: e.isApnfd ?? false,
+              ))
+          .toList(),
+    );
+    final a1 = actividades[0].actividad;
+    final a2 = actividades[1].actividad;
+    final a3 = actividades[2].actividad;
+    // Igual que el onChanged de cada dropdown: el código muestra la
+    // descripción y `esAPNFD` muestra la pregunta APNFD.
+    actividadEconomica1 = a1?.valor;
+    isApnfd = a1?.esAPNFD ?? false;
+    actividadEconomica2 = a2?.valor;
+    isApnfd2 = a2?.esAPNFD ?? false;
+    actividadEconomica3 = a3?.nombre;
+    isApnfd3 = a3?.esAPNFD ?? false;
+    cubit.onFieldChanged(
+      () => cubit.state.copyWith(
+        actividadEconomicaCnbs1Codigo: a1?.valor,
+        actividadEconomicaCnbs1CodigoNombre: a1?.nombre,
+        actividaEconomicaDescipcion1: actividades[0].descripcion,
+        actividadEconomicaCnbs2Codigo: a2?.valor,
+        actividadEconomicaCnbs2CodigoNombre: a2?.nombre,
+        actividaEconomicaDescipcion2: actividades[1].descripcion,
+        actividadEconomicaCnbs3Codigo: a3?.valor,
+        actividaEconomicaDescipcion3: actividades[2].descripcion,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final internetConnectionCubit =
@@ -59,6 +117,7 @@ class _NuevaMenorForm8State extends State<NuevaMenorForm8>
             Column(
               children: [
                 CatalogoActividadesCNBSDropdown(
+                  selectedItem: actividades[0].actividad,
                   isRequired: true,
                   enabled: true,
                   validator: (value) =>
@@ -82,6 +141,7 @@ class _NuevaMenorForm8State extends State<NuevaMenorForm8>
                 if (actividadEconomica1 != null) ...[
                   const Gap(30),
                   OutlineTextfieldWidget(
+                    initialValue: actividades[0].descripcion,
                     isRequired: true,
                     inputFormatters: [
                       UpperCaseTextFormatter(),
@@ -105,6 +165,7 @@ class _NuevaMenorForm8State extends State<NuevaMenorForm8>
                 ],
                 const Gap(30),
                 CatalogoActividadesCNBSDropdown(
+                  selectedItem: actividades[1].actividad,
                   onChanged: (item) {
                     if (item == null || !mounted) return;
                     setState(() {
@@ -126,6 +187,7 @@ class _NuevaMenorForm8State extends State<NuevaMenorForm8>
                 if (actividadEconomica2 != null) ...[
                   const Gap(30),
                   OutlineTextfieldWidget(
+                    initialValue: actividades[1].descripcion,
                     isRequired: true,
                     inputFormatters: [
                       UpperCaseTextFormatter(),
@@ -149,6 +211,7 @@ class _NuevaMenorForm8State extends State<NuevaMenorForm8>
                 ],
                 const Gap(30),
                 CatalogoActividadesCNBSDropdown(
+                  selectedItem: actividades[2].actividad,
                   hintText: 'selecciona actividad económica',
                   onChanged: (item) {
                     if (item == null || !mounted) return;
@@ -169,6 +232,7 @@ class _NuevaMenorForm8State extends State<NuevaMenorForm8>
                 if (actividadEconomica3 != null) ...[
                   const Gap(30),
                   OutlineTextfieldWidget(
+                    initialValue: actividades[2].descripcion,
                     isRequired: true,
                     inputFormatters: [
                       UpperCaseTextFormatter(),
