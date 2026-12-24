@@ -2,6 +2,7 @@ import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/comite/comite_solicitud_response.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
+import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/form/comite_creditos_pendientes_screen.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_datos_del_credito_form.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_parametros_form_2.dart';
 import 'package:core_financiero_app/src/presentation/widgets/comite/hn/comite_parametros_form_widget.dart';
@@ -24,12 +25,16 @@ class ComiteGeneralForm extends StatefulWidget {
   final PageController pageController;
   final ComiteSolicitudData data;
   final int actaId;
+
+  /// Cédula del cliente; se usa para pedir sus créditos pendientes.
+  final String cedula;
   final String tipoSolicitud;
   const ComiteGeneralForm({
     super.key,
     required this.pageController,
     required this.data,
     required this.actaId,
+    required this.cedula,
     required this.tipoSolicitud,
   });
   @override
@@ -199,16 +204,54 @@ class _ComiteGeneralFormState extends State<ComiteGeneralForm>
       return;
     }
 
-    final cubitCalculos = context.read<ComiteCalculoDatosCubit>();
+    // Primero los créditos pendientes (SPEC 18). Al terminar, esa pantalla se
+    // reemplaza por la de servicios, así el back desde servicios vuelve aquí.
+    final aprobacionCubit = context.read<ComiteAprobacionCubit>();
+    context.pushTransparentRoute(
+      ComiteCreditosPendientesScreen(
+        cedula: widget.cedula,
+        numeroSolicitud: state.numeroSolicitud,
+        montoActa: state.monto,
+        onContinuar: (creditosContext, total, cantidad) {
+          if (!mounted) return;
+          aprobacionCubit.onFieldChanged(
+            () => aprobacionCubit.state.copyWith(
+              totalCreditosPendientes: total,
+              cantidadCreditosPendientes: cantidad,
+            ),
+          );
+          final serviciosActa = _buildServiciosActa();
+          Navigator.of(creditosContext).pushReplacement(
+            TransparentRoute(
+              builder: (_) => serviciosActa,
+              backgroundColor: Colors.transparent,
+              transitionDuration: _transicion,
+              reverseTransitionDuration: _transicion,
+            ),
+          );
+        },
+      ),
+    );
+    setState(() {
+      isCalcularDatosClicked = false;
+    });
+  }
 
-    context.pushTransparentRoute(MultiBlocProvider(
+  /// La misma duración que usa `pushTransparentRoute` por defecto.
+  static const _transicion = Duration(milliseconds: 250);
+
+  /// Pantalla de servicios del acta con los cubits de este formulario. Lee el
+  /// estado de aprobación al momento de llamarla. Los servicios usan el monto
+  /// del acta, sin restar los créditos pendientes (SPEC 18).
+  Widget _buildServiciosActa() {
+    final aprobacionCubit = context.read<ComiteAprobacionCubit>();
+    final cubitCalculos = context.read<ComiteCalculoDatosCubit>();
+    final state = aprobacionCubit.state;
+
+    return MultiBlocProvider(
       providers: [
-        BlocProvider.value(
-          value: context.read<ComiteAprobacionCubit>(),
-        ),
-        BlocProvider.value(
-          value: context.read<ComiteCalculoDatosCubit>(),
-        ),
+        BlocProvider.value(value: aprobacionCubit),
+        BlocProvider.value(value: cubitCalculos),
       ],
       child: ComiteServiciosActaWidget(
         actaId: widget.actaId,
@@ -233,10 +276,7 @@ class _ComiteGeneralFormState extends State<ComiteGeneralForm>
             widget.data.tasaInteresMoratorio?.toDouble() ?? 0,
         seguoMemorialMensual: 0,
       ),
-    ));
-    setState(() {
-      isCalcularDatosClicked = false;
-    });
+    );
   }
 
   @override

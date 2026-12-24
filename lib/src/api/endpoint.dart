@@ -19,6 +19,10 @@ abstract class Endpoint {
 
   Map<String, dynamic> body = {};
 
+  /// Body cuya raíz es un arreglo JSON. Si no es null, se manda en lugar de
+  /// [body]. Solo para endpoints raw (no `formData`).
+  List<dynamic>? bodyList;
+
   List<ImagesModelEndpoint> files = [];
 
   Endpoint();

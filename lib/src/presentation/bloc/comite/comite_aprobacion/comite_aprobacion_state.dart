@@ -50,6 +50,11 @@ class ComiteAprobacionState extends Equatable {
   final bool esUltimoRegistro;
   final bool esAprobacionMasiva;
 
+  /// Total de los créditos pendientes a cancelar (retanqueo, SPEC 18). Se
+  /// resta del monto aprobado; los servicios usan el monto del acta.
+  final double totalCreditosPendientes;
+  final int cantidadCreditosPendientes;
+
   const ComiteAprobacionState({
     this.grupoID = 0,
     this.responsables = const [],
@@ -98,6 +103,8 @@ class ComiteAprobacionState extends Equatable {
     this.tipoComiteAprobacionCodigo = '',
     this.esUltimoRegistro = false,
     this.esAprobacionMasiva = false,
+    this.totalCreditosPendientes = 0,
+    this.cantidadCreditosPendientes = 0,
   });
 
   @override
@@ -149,6 +156,8 @@ class ComiteAprobacionState extends Equatable {
         grupoID,
         esUltimoRegistro,
         esAprobacionMasiva,
+        totalCreditosPendientes,
+        cantidadCreditosPendientes,
       ];
 
   ComiteAprobacionState copyWith({
@@ -199,6 +208,8 @@ class ComiteAprobacionState extends Equatable {
     int? grupoID,
     bool? esUltimoRegistro,
     bool? esAprobacionMasiva,
+    double? totalCreditosPendientes,
+    int? cantidadCreditosPendientes,
   }) {
     return ComiteAprobacionState(
       respMsg: respMsg ?? this.respMsg,
@@ -259,6 +270,10 @@ class ComiteAprobacionState extends Equatable {
       grupoID: grupoID ?? this.grupoID,
       esUltimoRegistro: esUltimoRegistro ?? this.esUltimoRegistro,
       esAprobacionMasiva: esAprobacionMasiva ?? this.esAprobacionMasiva,
+      totalCreditosPendientes:
+          totalCreditosPendientes ?? this.totalCreditosPendientes,
+      cantidadCreditosPendientes:
+          cantidadCreditosPendientes ?? this.cantidadCreditosPendientes,
     );
   }
 }
