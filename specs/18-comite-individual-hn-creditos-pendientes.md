@@ -1,6 +1,6 @@
 # SPEC 18 — Comité individual HN: créditos pendientes a cancelar
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 16
 > **Date:** 2026-12-21
 > **Objective:** Agregar al comité individual de Honduras un paso donde el aprobador elige los créditos vigentes del cliente que se cancelan con el nuevo crédito (retanqueo), los registra en el backend y resta su total del monto aprobado.
