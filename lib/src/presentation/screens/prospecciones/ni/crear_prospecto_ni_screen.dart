@@ -1,4 +1,5 @@
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
+import 'package:core_financiero_app/src/config/helpers/prospecciones/validaciones_prospecto_ni.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/datasource/flavor/flavor.dart';
@@ -28,9 +29,8 @@ class CrearProspectoNiScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          CrearProspectoNiCubit(ProspeccionesRepositoryNiImpl())
-            ..cargarCatalogos(),
+      create: (_) => CrearProspectoNiCubit(ProspeccionesRepositoryNiImpl())
+        ..cargarCatalogos(),
       child: const Scaffold(
         backgroundColor: RedesignColors.background,
         body: SafeArea(child: _CrearProspectoView()),
@@ -178,6 +178,9 @@ class _CrearProspectoFormState extends State<_CrearProspectoForm> {
                             initialValue: state.nombre,
                             icon: Icons.person_outline_rounded,
                             maxLength: 150,
+                            inputFormatters: [
+                              UpperCaseTextFormatter(),
+                            ],
                             validator: ClassValidator.validateRequired,
                             onChanged: (v) => cubit.onFieldChanged(
                               () => cubit.state.copyWith(nombre: v),
@@ -185,22 +188,20 @@ class _CrearProspectoFormState extends State<_CrearProspectoForm> {
                           ),
                           _Texto(
                             title: 'Cédula',
-                            hintText: 'Sin guiones, 14 caracteres',
+                            hintText: '13 números y una letra, sin guiones',
                             isRequired: true,
                             initialValue: state.cedula,
                             icon: Icons.badge_outlined,
-                            maxLength: 14,
+                            maxLength: ValidacionesProspectoNi.largoCedula,
+                            validarAlEscribir: true,
                             inputFormatters: [
                               FilteringTextInputFormatter.allow(
                                 RegExp('[0-9A-Za-z]'),
                               ),
                               UpperCaseTextFormatter(),
+                              CedulaNiInputFormatter(),
                             ],
-                            validator: (v) =>
-                                ClassValidator.validateCedulaByFlavor(
-                              v,
-                              Flavor.nicaragua,
-                            ),
+                            validator: ValidacionesProspectoNi.cedula,
                             onChanged: (v) => cubit.onFieldChanged(
                               () => cubit.state.copyWith(cedula: v),
                             ),
@@ -219,8 +220,10 @@ class _CrearProspectoFormState extends State<_CrearProspectoForm> {
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
                             ],
-                            maxLength: 20,
-                            validator: ClassValidator.validateRequired,
+                            hintText: '8 dígitos',
+                            maxLength: ValidacionesProspectoNi.largoTelefono,
+                            validarAlEscribir: true,
+                            validator: ValidacionesProspectoNi.celular,
                             onChanged: (v) => cubit.onFieldChanged(
                               () => cubit.state.copyWith(celular: v),
                             ),
@@ -233,7 +236,10 @@ class _CrearProspectoFormState extends State<_CrearProspectoForm> {
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
                             ],
-                            maxLength: 20,
+                            hintText: '8 dígitos',
+                            maxLength: ValidacionesProspectoNi.largoTelefono,
+                            validarAlEscribir: true,
+                            validator: ValidacionesProspectoNi.telefono,
                             onChanged: (v) => cubit.onFieldChanged(
                               () => cubit.state.copyWith(telefono: v),
                             ),
@@ -352,6 +358,7 @@ class _Texto extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final String? Function(String?)? validator;
   final ValueChanged<String> onChanged;
+  final bool validarAlEscribir;
 
   const _Texto({
     required this.title,
@@ -364,6 +371,7 @@ class _Texto extends StatelessWidget {
     this.inputFormatters,
     this.validator,
     required this.onChanged,
+    this.validarAlEscribir = false,
   });
 
   @override
@@ -377,6 +385,8 @@ class _Texto extends StatelessWidget {
       textInputType: keyboardType,
       inputFormatters: inputFormatters,
       validator: (value) => validator?.call(value?.toString()),
+      autovalidateMode:
+          validarAlEscribir ? AutovalidateMode.onUserInteraction : null,
       onChange: (value) => onChanged(value?.toString() ?? ''),
       padding: EdgeInsets.zero,
       marginTop: 0,

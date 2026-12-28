@@ -30,6 +30,7 @@ class OutlineTextfieldWidget extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Widget? suffixIcon;
   final TextAlign textAlign;
+  final AutovalidateMode? autovalidateMode;
   const OutlineTextfieldWidget({
     super.key,
     this.hintText = 'Ingresa tu texto',
@@ -53,6 +54,7 @@ class OutlineTextfieldWidget extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
     this.suffixIcon,
     this.textAlign = TextAlign.left,
+    this.autovalidateMode,
   }) : haveCounter = false;
   const OutlineTextfieldWidget.withCounter({
     super.key,
@@ -77,6 +79,7 @@ class OutlineTextfieldWidget extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
     this.suffixIcon,
     this.textAlign = TextAlign.left,
+    this.autovalidateMode,
   }) : haveCounter = true;
 
   @override
@@ -123,6 +126,7 @@ class OutlineTextfieldWidget extends StatelessWidget {
                     keyboardType: textInputType,
                     controller: textEditingController,
                     validator: validator,
+                    autovalidateMode: autovalidateMode,
                     initialValue: initialValue,
                     maxLength: maxLength,
                     maxLines: null,
