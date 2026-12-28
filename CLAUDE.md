@@ -250,7 +250,7 @@ The cédula lookup before creating an HN nueva menor or asalariado request (`Add
   - form1: correo, celular, teléfono, RTN, escolaridad, hijos, país emisor, país de nacimiento and nacionalidades.
   - form2: país/departamento/municipio/aldea and dirección from the top-level fields (so it also works without `ahorro`), plus barrio, caserío (asalariado only), condición vivienda, años de residir and personas a cargo (nueva menor only) from `direccionCasa`.
 - The pure resolvers live in `config/helpers/catalogo/`: `nombreDeCodigo`/`nombreDeCodigoNacionalidad` (`nombre_catalogo.dart`), `resolverUbicacionPrellenada` (`ubicacion_prellenada.dart`, the País → Departamento → Municipio → Aldea cascade), and `resolverDatosGeneralesPrellenados`/`resolverDomicilioPrellenado` (`datos_generales_prellenados.dart`).
-- A catalog code is prefilled only if it exists in the local catalog. Dropdowns then show the catalog name. An unknown code leaves the field empty for the advisor to pick. Países fall back to `HN`. From lists (teléfonos, celulares), the first item is used.
+- A catalog code is prefilled only if it exists in the local catalog. Dropdowns then show the catalog name. An unknown code leaves the field empty for the advisor to pick. Países fall back to `HN`. From lists (teléfonos, celulares), the first item is used, reduced to its digits (ahorros stores `9999-9999`, and the backend rejects non-digits; the field only strips dashes in `onChange`, which the initial value never triggers).
 - Not prefilled yet (SPEC 15): negocio, trabajo, profesión, ocupación, estado civil, cónyuge, personas a cargo in asalariado, and familiar cercano. Ubicación (URB/RUR) is never prefilled.
 
 Spec: `specs/14-autocompletado-v2-hn.md`.

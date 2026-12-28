@@ -64,8 +64,8 @@ DatosGeneralesPrellenados resolverDatosGeneralesPrellenados({
 
   return DatosGeneralesPrellenados(
     correo: _texto(cliente?.correoElectronico),
-    celular: _texto(persona?.primerCelular),
-    telefono: _texto(persona?.primerTelefono),
+    celular: _numeroTelefono(persona?.primerCelular),
+    telefono: _numeroTelefono(persona?.primerTelefono),
     rtn: _texto(cliente?.rtn),
     cantidadHijos: persona?.cantidadHijos,
     escolaridad: escolaridadNombre == null
@@ -128,3 +128,9 @@ String? _texto(String? value) {
   final limpio = value?.trim() ?? '';
   return limpio.isEmpty ? null : limpio;
 }
+
+/// Solo los dígitos del número. Ahorros los guarda con guiones o espacios
+/// (`9999-9999`) y el backend rechaza cualquier carácter no numérico. El
+/// campo solo limpia en `onChange`, que no corre con el valor inicial.
+String? _numeroTelefono(String? value) =>
+    _texto(value?.replaceAll(RegExp(r'\D'), ''));

@@ -80,6 +80,42 @@ void main() {
       expect(datos.nacionalidad1, isNull);
     });
 
+    test('teléfonos con guiones o espacios quedan solo con dígitos', () {
+      final datos = resolverDatosGeneralesPrellenados(
+        ahorro: _ahorro(
+          persona: {
+            'Celular': [
+              {'Numero': '9999-8888', 'ID': 11},
+            ],
+            'Telefono': [
+              {'Numero': ' 2233 - 4455 ', 'ID': 10},
+            ],
+          },
+        ),
+        paises: _paises,
+        escolaridades: _escolaridades,
+      );
+
+      expect(datos.celular, '99998888');
+      expect(datos.telefono, '22334455');
+    });
+
+    test('un teléfono sin dígitos no se prellena', () {
+      final datos = resolverDatosGeneralesPrellenados(
+        ahorro: _ahorro(
+          persona: {
+            'Celular': [
+              {'Numero': '--', 'ID': 11},
+            ],
+          },
+        ),
+        paises: _paises,
+        escolaridades: _escolaridades,
+      );
+
+      expect(datos.celular, isNull);
+    });
+
     test('textos vacíos o null no se prellenan', () {
       final datos = resolverDatosGeneralesPrellenados(
         ahorro: _ahorro(
