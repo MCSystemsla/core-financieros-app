@@ -79,15 +79,20 @@ class NoImagesKivasOnHistoryAlert extends StatelessWidget {
                       ),
                       const Gap(24),
                       CustomElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
+                        onPressed: () async {
+                          final cubit =
+                              context.read<NoImagesKivasOnHistoryCubit>();
+                          await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (ctx) => const KivaHistoryRequestScreen(
-                                needGoHome: true,
-                              ),
+                              builder: (ctx) =>
+                                  const KivaHistoryRequestScreen(),
                             ),
                           );
+                          // Al volver del historial se muestra el Home, igual
+                          // que "Lo haré después". La alerta vuelve a salir la
+                          // próxima vez que se monte el Home.
+                          if (!cubit.isClosed) cubit.dismiss();
                         },
                         text: 'Ir a KIVA Historico',
                         color: AppColors.getFourthgColor(),

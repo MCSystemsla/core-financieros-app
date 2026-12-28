@@ -14,14 +14,7 @@ import 'package:go_router/go_router.dart';
 
 /// Historial de solicitudes Kiva enviadas desde el teléfono (rediseño 2026).
 class KivaHistoryRequestScreen extends StatefulWidget {
-  /// `true` cuando se abre desde la alerta de Kiva sin imágenes del Home: al
-  /// salir se vuelve a un Home nuevo (que vuelve a consultar los pendientes)
-  /// en vez de apilar otro encima.
-  final bool needGoHome;
-  const KivaHistoryRequestScreen({
-    super.key,
-    this.needGoHome = false,
-  });
+  const KivaHistoryRequestScreen({super.key});
 
   @override
   State<KivaHistoryRequestScreen> createState() =>
@@ -66,13 +59,7 @@ class _KivaHistoryRequestScreenState extends State<KivaHistoryRequestScreen> {
     }
   }
 
-  void _salir() {
-    if (widget.needGoHome) {
-      context.go('/');
-    } else {
-      context.pop();
-    }
-  }
+  void _salir() => context.pop();
 
   @override
   Widget build(BuildContext context) {
@@ -89,29 +76,23 @@ class _KivaHistoryRequestScreenState extends State<KivaHistoryRequestScreen> {
           )..getNoImagesKivasOnHistory(),
         ),
       ],
-      child: PopScope(
-        canPop: !widget.needGoHome,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _salir();
-        },
-        child: Scaffold(
-          backgroundColor: RedesignColors.background,
-          body: SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ScreenHeaderWidget(
-                  title: 'Historial Kiva',
-                  subtitle: 'Solicitudes Kiva enviadas desde este teléfono. '
-                      'Toca una para ver su detalle o reenviar el formulario '
-                      'o las fotos que falten.',
-                  onBack: _salir,
-                ),
-                const Gap(16),
-                Expanded(child: _buildBody()),
-              ],
-            ),
+      child: Scaffold(
+        backgroundColor: RedesignColors.background,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ScreenHeaderWidget(
+                title: 'Historial Kiva',
+                subtitle: 'Solicitudes Kiva enviadas desde este teléfono. '
+                    'Toca una para ver su detalle o reenviar el formulario '
+                    'o las fotos que falten.',
+                onBack: _salir,
+              ),
+              const Gap(16),
+              Expanded(child: _buildBody()),
+            ],
           ),
         ),
       ),
