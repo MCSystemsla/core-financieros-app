@@ -1,6 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
-import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/asalariado/local_db/solicitud_asalariado_hn_db_local.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/nuevamenor/local_db/solicitud_nueva_menor_hn_local_db.dart';
 import 'package:core_financiero_app/src/presentation/screens/solicitudes/hn/offline/asalariado/crear_solicitud_asalariado_offline_screen.dart';
@@ -142,9 +139,8 @@ class SolciitudesEnviadasHNWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: AdvanceCardState(
-        backgroundColor: Colors.white,
         onPressed: () {
           Navigator.push(
             context,
@@ -302,12 +298,9 @@ class SolicitudesAsalariadoPendientesWidgetHN extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: AdvanceCardState(
-        backgroundColor:
-            solicitud.errorMsg == null || solicitud.errorMsg!.isEmpty
-                ? Colors.white
-                : AppColors.red.withOpacity(.3).withBlue(170),
+        conError: solicitud.errorMsg?.isNotEmpty ?? false,
         onPressed: () {
           Navigator.push(
             context,

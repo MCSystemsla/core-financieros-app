@@ -1,6 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:core_financiero_app/src/config/theme/app_colors.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/asalariado_responses_local_db.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/represtamo_responses_local_db.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/responses_local_db.dart';
@@ -129,12 +129,9 @@ class SolicitudesPendientesNIWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: AdvanceCardState(
-        backgroundColor:
-            solicitud.errorMsg == null || solicitud.errorMsg!.isEmpty
-                ? Colors.white
-                : AppColors.red.withOpacity(.3).withBlue(170),
+        conError: solicitud.errorMsg?.isNotEmpty ?? false,
         onPressed: () {
           Navigator.push(
             context,
@@ -280,9 +277,8 @@ class SolciitudesEnviadasNiWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: AdvanceCardState(
-        backgroundColor: Colors.white,
         onPressed: () {
           Navigator.push(
             context,
@@ -379,12 +375,9 @@ class SolicitudesReprestamoPendientesWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: AdvanceCardState(
-        backgroundColor:
-            solicitud.errorMsg == null || solicitud.errorMsg!.isEmpty
-                ? Colors.white
-                : AppColors.red.withOpacity(.3).withBlue(170),
+        conError: solicitud.errorMsg?.isNotEmpty ?? false,
         onPressed: () {
           Navigator.push(
             context,
@@ -479,12 +472,9 @@ class SolciitudesEnviadasReprestamoWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: AdvanceCardState(
-        backgroundColor:
-            solicitud.errorMsg == null || solicitud.errorMsg!.isEmpty
-                ? Colors.white
-                : AppColors.red.withOpacity(.3).withBlue(170),
+        conError: solicitud.errorMsg?.isNotEmpty ?? false,
         onPressed: () {
           Navigator.push(
             context,
@@ -640,12 +630,9 @@ class SolicitudesAsalariadoPendientesWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: AdvanceCardState(
-        backgroundColor:
-            solicitud.errorMsg == null || solicitud.errorMsg!.isEmpty
-                ? Colors.white
-                : AppColors.red.withOpacity(.3).withBlue(170),
+        conError: solicitud.errorMsg?.isNotEmpty ?? false,
         onPressed: () {
           Navigator.push(
             context,
@@ -803,9 +790,8 @@ class SolicitudesEnviadasAsalariadoWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: AdvanceCardState(
-        backgroundColor: Colors.white,
         onPressed: () {
           Navigator.push(
             context,
@@ -833,6 +819,9 @@ class SolicitudesEnviadasAsalariadoWidget extends StatelessWidget {
   }
 }
 
+/// Tarjeta de una solicitud guardada en el teléfono (listas de solicitudes
+/// pendientes, HN y NI), con el estilo del rediseño 2026. Misma información y
+/// mismo toque que antes: toda la tarjeta abre la solicitud.
 class AdvanceCardState extends StatelessWidget {
   final VoidCallback onPressed;
   final String title;
@@ -840,7 +829,10 @@ class AdvanceCardState extends StatelessWidget {
   final String? dateToStart;
   final String? dateToEnd;
   final double percentage;
-  final Color backgroundColor;
+
+  /// La solicitud quedó con un error al sincronizar: la tarjeta se pinta en
+  /// rojo suave (antes era el fondo rojo de `backgroundColor`).
+  final bool conError;
   const AdvanceCardState({
     required this.title,
     required this.cedula,
@@ -848,90 +840,138 @@ class AdvanceCardState extends StatelessWidget {
     required this.dateToEnd,
     required this.percentage,
     required this.onPressed,
-    this.backgroundColor = Colors.white,
+    this.conError = false,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    final Size size = MediaQuery.sizeOf(context);
-    return Container(
-      width: size.width * .9,
-      margin: const EdgeInsets.symmetric(vertical: 10),
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            elevation: 0,
-            backgroundColor: backgroundColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            )),
-        onPressed: onPressed,
-        child: Row(
-          children: [
-            SizedBox(
-              width: size.width * .56,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 5),
-                  SizedBox(
-                    width: size.width * .56,
-                    child: Text(
-                      title,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 3,
-                    ),
+    final titulo = title.trim();
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          color: conError ? RedesignColors.redTint : RedesignColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: conError
+                ? RedesignColors.red.withOpacity(.35)
+                : RedesignColors.border,
+          ),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (titulo.isNotEmpty) ...[
+                        Text(
+                          titulo,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: RedesignColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      _DatoTarjeta(etiqueta: 'Cédula: ', valor: cedula),
+                      const SizedBox(height: 4),
+                      _DatoTarjeta(
+                        etiqueta: 'Fecha de creación: ',
+                        valor: dateToStart ?? '--/--/----',
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: RedesignColors.amberTint,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text.rich(
+                          TextSpan(
+                            text:
+                                'Esta solicitud será eliminada automáticamente: ',
+                            children: [
+                              TextSpan(
+                                text: dateToEnd ?? '--/--/----',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            height: 1.4,
+                            color: RedesignColors.amber,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Cedula: $cedula',
-                    style: const TextStyle(color: AppColors.grey),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 76,
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Porcentaje',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: RedesignColors.green,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Char(percent: percentage),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Fecha de creacion: ${dateToStart ?? "--/--/----"}',
-                    style: const TextStyle(
-                      color: AppColors.grey,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Esta solicitud sera eliminada automaticamente: ${dateToEnd ?? "--/--/----"}',
-                    style: const TextStyle(
-                      color: AppColors.grey,
-                    ),
-                  ),
-                  const SizedBox(height: 5)
-                ],
-              ),
+                ),
+              ],
             ),
-            const Spacer(),
-            SizedBox(
-              width: 90,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    'Porcentaje (%)',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.getPrimaryColor(),
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  SizedBox(
-                    height: 80,
-                    child: Char(
-                      percent: percentage,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _DatoTarjeta extends StatelessWidget {
+  final String etiqueta;
+  final String valor;
+  const _DatoTarjeta({required this.etiqueta, required this.valor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        text: etiqueta,
+        children: [
+          TextSpan(
+            text: valor,
+            style: const TextStyle(
+              color: RedesignColors.ink,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+      style: const TextStyle(fontSize: 13, color: RedesignColors.inkMuted),
     );
   }
 }
@@ -951,20 +991,27 @@ class Char extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         SizedBox.square(
-          dimension: 60,
+          dimension: 64,
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0.0, end: percent),
             duration: const Duration(milliseconds: 1200),
             builder: (context, value, _) => CircularProgressIndicator(
               value: (value / 100),
-              backgroundColor:
-                  color ?? AppColors.getPrimaryColor().withOpacity(.3),
-              color: AppColors.getSecondaryColor(),
-              strokeWidth: 9,
+              backgroundColor: color ?? RedesignColors.greenTint,
+              color: RedesignColors.green,
+              strokeWidth: 8,
+              strokeCap: StrokeCap.round,
             ),
           ),
         ),
-        Text(percent.toStringAsFixed(0)),
+        Text(
+          '${percent.toStringAsFixed(0)}%',
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: RedesignColors.ink,
+          ),
+        ),
       ],
     );
   }

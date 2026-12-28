@@ -5,6 +5,8 @@ import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/asal
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/represtamo/solicitudes_pendientes_items.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/represtamo/solicitudes_represtamo_pendientes_items.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/solicitud_loading.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:core_financiero_app/global_locator.dart';
@@ -29,33 +31,48 @@ class SolicitudesPendientesScreen extends StatelessWidget {
         ),
       ],
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Solicitudes Pendientes'),
-        ),
-        body: BlocBuilder<SolicitudesOfflineCubit, SolicitudesOfflineState>(
-          builder: (context, state) {
-            return switch (state) {
-              OnSolicitudesOfflineSuccess() => SolicitudesCreditoView(
-                  solicitudesAsalariado: state.solicitudesAsalariado,
-                  solicitudesOffline: state.solicitudesOffline,
-                  solicitudesOfflineReprestamo:
-                      state.solicitudesOfflineReprestamo,
-                ),
-              OnSolicitudesOfflineError() => OnErrorWidget(
-                  onPressed: () {
-                    context
-                        .read<SolicitudesOfflineCubit>()
-                        .getSolicitudesOffline();
-                  },
-                  errorMsg: state.errorMsg,
-                  needToGoBack: true,
-                ),
-              OnSolicitudesOfflineLoading() => const SolicitudLoading(),
-              _ => const SizedBox(),
-            };
-          },
+        backgroundColor: RedesignColors.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              ScreenHeaderWidget(
+                title: 'Solicitudes pendientes',
+                subtitle: 'Guardadas en este teléfono',
+                onBack: () => Navigator.of(context).maybePop(),
+              ),
+              const Expanded(child: _SolicitudesPendientesBody()),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _SolicitudesPendientesBody extends StatelessWidget {
+  const _SolicitudesPendientesBody();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<SolicitudesOfflineCubit, SolicitudesOfflineState>(
+      builder: (context, state) {
+        return switch (state) {
+          OnSolicitudesOfflineSuccess() => SolicitudesCreditoView(
+              solicitudesAsalariado: state.solicitudesAsalariado,
+              solicitudesOffline: state.solicitudesOffline,
+              solicitudesOfflineReprestamo: state.solicitudesOfflineReprestamo,
+            ),
+          OnSolicitudesOfflineError() => OnErrorWidget(
+              onPressed: () {
+                context.read<SolicitudesOfflineCubit>().getSolicitudesOffline();
+              },
+              errorMsg: state.errorMsg,
+              needToGoBack: true,
+            ),
+          OnSolicitudesOfflineLoading() => const SolicitudLoading(),
+          _ => const SizedBox(),
+        };
+      },
     );
   }
 }

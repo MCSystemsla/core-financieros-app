@@ -1,3 +1,5 @@
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/hn/asalariado/solicitudes_offline/solicitudes_asalariado_pendientes_items.dart';
 import 'package:core_financiero_app/global_locator.dart';
@@ -31,12 +33,23 @@ class _SolicitudesPendientesScreenHNState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Solicitudes en proceso offline'),
-      ),
-      body: SolicitudesCreditoView(
-        solicitudesAsalariado: solicitudesAsalariadoOffline,
-        solicitudesOffline: solicitudesNuevasOffline,
+      backgroundColor: RedesignColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            ScreenHeaderWidget(
+              title: 'Solicitudes en proceso offline',
+              subtitle: 'Guardadas en este teléfono',
+              onBack: () => Navigator.of(context).maybePop(),
+            ),
+            Expanded(
+              child: SolicitudesCreditoView(
+                solicitudesAsalariado: solicitudesAsalariadoOffline,
+                solicitudesOffline: solicitudesNuevasOffline,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
