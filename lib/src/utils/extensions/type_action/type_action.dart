@@ -13,7 +13,10 @@ enum TypeAction {
   asignacionSolicitudGrupal('ASIGNARSOLICITUDGRUPAL'),
   moduloOtp('MODULOOTP'),
   rechazarSolicitud('SOLICITUDCREDITORECHAZAR'),
-  supervisionDeCredito('SUPERVISIONCREDITO');
+  supervisionDeCredito('SUPERVISIONCREDITO'),
+  prospecciones('PROSPECCIONES'),
+  prospeccionesCrear('PROSPECCIONESCREAR'),
+  prospeccionesEditar('PROSPECCIONESEDITAR');
 
   final String codigo;
 

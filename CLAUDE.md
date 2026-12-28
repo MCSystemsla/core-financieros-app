@@ -199,7 +199,8 @@ Spec: `specs/09-kiva-solicitud-sin-numero.md`.
 
 Nicaragua only, online only. Editing a prospecto comes in a later spec.
 
-- Entry: a "Prospecciones" `HomeItemCard` in `HomeItemsWidget`, visible with `Flavor.nicaragua` and a connection, no `TypeAction`. The guard matters, because `ni` code also reaches Costa Rica.
+- Entry: a "Prospecciones" `HomeItemCard` in `HomeItemsWidget`, visible with `Flavor.nicaragua`, a connection and `TypeAction.prospecciones` (`PROSPECCIONES`). The flavor guard matters, because `ni` code also reaches Costa Rica.
+- Permissions: `TypeAction.prospeccionesCrear` (`PROSPECCIONESCREAR`) shows the "Nuevo prospecto" FAB; `TypeAction.prospeccionesEditar` (`PROSPECCIONESEDITAR`) must gate editing once it exists.
 - `GET /prospecciones` (`GetProspeccionesNiEndpoint`, `domain/repository/prospecciones/ni/`) sends `page`, `pageSize=25` and `direccion=primera` (meaning unknown, kept fixed as backend gave it), with no `database`. `ProspeccionesResponse` computes `hasMore` from `PaginaActual < PaginasTotales`, because the backend does not send it. Do not reuse `MetaDataPagination`.
 - `ProspeccionesNiScreen` (`screens/prospecciones/ni/`) provides its own `ProspeccionesNiCubit` (`cargar` = page 1 and pull-to-refresh, `cargarMas` = next page; a failed next page keeps the list and shows "Reintentar" at the bottom). Cards are `ProspectoCard`; tapping one opens `ProspectoDetalleSheet` (read-only, row data only, no HTTP).
 - `Fecha` arrives as UTC midnight: format it with `selectorFormat()` without `toLocal()`, or it shows one day earlier in Nicaragua.

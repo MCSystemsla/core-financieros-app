@@ -92,7 +92,8 @@ class HomeItemsWidget extends StatelessWidget {
       ),
       HomeItemCard(
         visible: (connection.connectionStatus == ConnectionStatus.connected &&
-            flavor == Flavor.nicaragua),
+            flavor == Flavor.nicaragua &&
+            actions.contains(TypeAction.prospecciones.codigo)),
         title: 'Prospecciones',
         subtitle: 'Clientes potenciales',
         icon: const Icon(

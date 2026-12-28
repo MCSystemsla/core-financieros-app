@@ -12,7 +12,7 @@ Leyenda: ✅ disponible · ❌ no disponible · 🌐 solo en línea · 🔒 requ
 | Cartera | ✅ | ✅ | ✅ | 🔒 `menuCartera` |
 | OTP (validación del cliente) | ✅ 🌐 | ❌ | ❌ | 🔒 `moduloOtp` |
 | Tutoriales | ❌ | ✅ 🌐 | ✅ 🌐 | — |
-| Prospecciones (listado y crear) | ❌ | ✅ 🌐 | ❌ | — (SPEC 12, SPEC 13) |
+| Prospecciones (listado y crear) | ❌ | ✅ 🌐 | ❌ | `PROSPECCIONES` (entrar), `PROSPECCIONESCREAR` (FAB "Nuevo prospecto"), `PROSPECCIONESEDITAR` (editar, pendiente) (SPEC 12, SPEC 13) |
 
 ## Cartera
 

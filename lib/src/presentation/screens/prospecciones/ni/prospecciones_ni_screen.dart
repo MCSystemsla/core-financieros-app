@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/config/local_storage/local_storage.dart';
 import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/domain/repository/prospecciones/ni/prospecciones_repository_ni.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
@@ -10,6 +11,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/loading/load
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
+import 'package:core_financiero_app/src/utils/extensions/type_action/type_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -21,13 +23,17 @@ class ProspeccionesNiScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final puedeCrear = LocalStorage()
+        .currentActions
+        .contains(TypeAction.prospeccionesCrear.codigo);
+
     return BlocProvider(
       create: (_) =>
           ProspeccionesNiCubit(ProspeccionesRepositoryNiImpl())..cargar(),
-      child: const Scaffold(
+      child: Scaffold(
         backgroundColor: RedesignColors.background,
-        floatingActionButton: _NuevoProspectoFab(),
-        body: SafeArea(
+        floatingActionButton: puedeCrear ? const _NuevoProspectoFab() : null,
+        body: const SafeArea(
           bottom: false,
           child: _ProspeccionesView(),
         ),
