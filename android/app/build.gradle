@@ -110,9 +110,9 @@ android {
             // versionNameSuffix ".ni"
             applicationId "com.mcsystem.core_financiero_app.ni"
             signingConfig signingConfigs.release
-            versionName "1.5.6"
+            versionName "1.6.0"
             // versionCode flutterVersionCode.toInteger() + 1
-            versionCode 6
+            versionCode 7
         }
         micreditoHonduras {
             dimension "country"
