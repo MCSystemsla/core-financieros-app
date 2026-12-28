@@ -96,7 +96,7 @@ Already migrated in HN análisis: garantías (`garantia_screen.dart`, `crear_gar
 
 ### NI solicitud forms: redesign (Nicaragua only)
 
-The NI nueva menor form, online (`widgets/solicitudes/ni/nueva_menor/`) and offline (`nueva_menor/offline/`), uses the redesign (cards with a colored icon, label above the field, `SearchDropdownV2`, arrow + green "Siguiente" footer) only with `Flavor.nicaragua`. Costa Rica shares these files and keeps the old look. Every widget in `widgets/solicitudes/ni/rediseno/` checks `usaRedisenoSolicitudNi()` and delegates to the old widget when it is `false`. Each one has the same API as the widget it replaces, so migrating a field means renaming the class:
+The NI nueva menor and asalariado forms, online and offline (`widgets/solicitudes/ni/nueva_menor/`, `widgets/solicitudes/ni/asalariado/` and their `offline/` folders), use the redesign (cards with a colored icon, label above the field, `SearchDropdownV2`, arrow + green "Siguiente" footer) only with `Flavor.nicaragua`. Costa Rica shares these files and keeps the old look. Every widget in `widgets/solicitudes/ni/rediseno/` checks `usaRedisenoSolicitudNi()` and delegates to the old widget when it is `false`. Each one has the same API as the widget it replaces, so migrating a field means renaming the class:
 
 | Old | NI wrapper |
 |---|---|
@@ -109,7 +109,7 @@ The NI nueva menor form, online (`widgets/solicitudes/ni/nueva_menor/`) and offl
 | `CatalogoProductoDropdown` | `ProductoSolicitudNi` |
 | `CatalogoFrecuenciaPagoDropdown` | `FrecuenciaPagoSolicitudNi` |
 
-`SeccionSolicitudNi` groups fields into a card; in CR it returns the children as they were plus `espacioFinalLegacy`, and the `Gap`s inside it only apply in CR. `NavegacionSolicitudNi` is the footer; in CR it draws the old two buttons. `HistorialCreditosSolicitudNi` is the NI historial step. In the Crédito solicitado step, the redesign drops the cuota popup (`CuotaDataDialog`) and the monto/plazo warning popups: `CuotaEstimadaSolicitudNi` shows the estimated first cuota live (`estimarPrimeraCuota` in `config/helpers/cuota/`, same formula as `CalculoCuotaCubit`), the monto min/max/0 and plazo ≥ frecuencia checks are field validators, and "Siguiente" saves the cuota and moves on. CR keeps the popups. The cédula photo step (`AddCedulaPhotosScreen`) is shared with HN and is not migrated. Asalariado and represtamo (online and offline) are still pending.
+`SeccionSolicitudNi` groups fields into a card; in CR it returns the children as they were plus `espacioFinalLegacy`, and the `Gap`s inside it only apply in CR. `NavegacionSolicitudNi` is the footer; in CR it draws the old two buttons. `HistorialCreditosSolicitudNi` is the NI historial step. In the Crédito solicitado step, the redesign drops the cuota popup (`CuotaDataDialog`) and the monto/plazo warning popups: `CuotaEstimadaSolicitudNi` shows the estimated first cuota live (`estimarPrimeraCuota` in `config/helpers/cuota/`, same formula as `CalculoCuotaCubit`), the monto min/max/0 and plazo ≥ frecuencia checks are field validators, and "Siguiente" saves the cuota and moves on. CR keeps the popups. In asalariado that is the last step, so the NI button reads "Enviar solicitud" and sends (or saves locally offline) without the popup. Group titles inside a step use `TituloGrupoSolicitudNi`; the old top-level titles are hidden in NI because the card shows the title. The cédula photo step (`AddCedulaPhotosScreen`) is shared with HN and is not migrated. Represtamo (online and offline) is still pending.
 
 ### Christmas season decorations
 
