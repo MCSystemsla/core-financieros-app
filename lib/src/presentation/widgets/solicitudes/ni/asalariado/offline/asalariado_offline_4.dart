@@ -1,15 +1,16 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
-import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/asalariado_responses_local_db.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/solicitud_asalariado/solicitud_asalariado_cubit.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/search/sheet_search_dropdown.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/dropdown_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/seccion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/navegacion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/lista_solicitud_ni.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -145,240 +146,236 @@ class _AsalariadoOffline4State extends State<AsalariadoOffline4>
             key: formKey,
             child: Column(
               children: [
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: actividad?.name ?? '',
-                    value: actividad?.value,
-                  ),
-                  hintText: 'input.select_option'.tr(),
-                  validator: (value) =>
-                      ClassValidator.validateRequired(value?.value),
-                  codigo: 'ACTIVIDADECONOMICA',
-                  title: 'Actividad 1',
-                  onChanged: (item) {
-                    if (item == null) return;
-                    actividad = item;
-                    actividadesPredominantesList.add(item);
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objActividadEconomicaId: actividad?.value,
-                        objActividadEconomicaIdVer: actividad?.name,
+                SizedBox(height: usaRedisenoSolicitudNi() ? 16 : 20),
+                SeccionSolicitudNi(
+                  titulo: 'Actividad económica',
+                  icono: Icons.insights_rounded,
+                  color: RedesignColors.teal,
+                  colorFondo: RedesignColors.tealTint,
+                  espacioFinalLegacy: 20,
+                  children: [
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: actividad?.name ?? '',
+                        value: actividad?.value,
                       ),
-                    );
-                    setState(() {});
-                  },
-                ),
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: actividad1?.name ?? '',
-                    value: actividad1?.value,
-                  ),
-                  hintText: 'input.select_option'.tr(),
-                  // validator: (value) =>
-                  //     ClassValidator.validateRequired(value?.value),
-                  codigo: 'ACTIVIDADECONOMICA',
-                  title: 'Actividad 2',
-                  onChanged: (item) {
-                    if (item == null) return;
+                      hintText: 'input.select_option'.tr(),
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.value),
+                      codigo: 'ACTIVIDADECONOMICA',
+                      title: 'Actividad 1',
+                      onChanged: (item) {
+                        if (item == null) return;
+                        actividad = item;
+                        actividadesPredominantesList.add(item);
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objActividadEconomicaId: actividad?.value,
+                            objActividadEconomicaIdVer: actividad?.name,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                    ),
+                    const Gap(20),
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: actividad1?.name ?? '',
+                        value: actividad1?.value,
+                      ),
+                      hintText: 'input.select_option'.tr(),
+                      // validator: (value) =>
+                      //     ClassValidator.validateRequired(value?.value),
+                      codigo: 'ACTIVIDADECONOMICA',
+                      title: 'Actividad 2',
+                      onChanged: (item) {
+                        if (item == null) return;
 
-                    actividad1 = item;
-                    actividadesPredominantesList.add(item);
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objActividadEconomicaId1: actividad1?.value,
-                        objActividadEconomicaId1Ver: actividad1?.name,
+                        actividad1 = item;
+                        actividadesPredominantesList.add(item);
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objActividadEconomicaId1: actividad1?.value,
+                            objActividadEconomicaId1Ver: actividad1?.name,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                    ),
+                    const Gap(20),
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: actividadEconomica2?.name ?? '',
+                        value: actividadEconomica2?.value,
                       ),
-                    );
-                    setState(() {});
-                  },
-                ),
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: actividadEconomica2?.name ?? '',
-                    value: actividadEconomica2?.value,
-                  ),
-                  hintText: 'input.select_option'.tr(),
-                  codigo: 'ACTIVIDADECONOMICA',
-                  title: 'Actividad 3',
-                  onChanged: (item) {
-                    if (item == null) return;
+                      hintText: 'input.select_option'.tr(),
+                      codigo: 'ACTIVIDADECONOMICA',
+                      title: 'Actividad 3',
+                      onChanged: (item) {
+                        if (item == null) return;
 
-                    actividadEconomica2 = item;
-                    actividadesPredominantesList.add(item);
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objActividadEconomicaId2: actividadEconomica2?.value,
-                        objActividadEconomicaId2Ver: actividadEconomica2?.name,
+                        actividadEconomica2 = item;
+                        actividadesPredominantesList.add(item);
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objActividadEconomicaId2:
+                                actividadEconomica2?.value,
+                            objActividadEconomicaId2Ver:
+                                actividadEconomica2?.name,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                    ),
+                    if (actividadesPredominantesList.isNotEmpty) ...[
+                      const Gap(20),
+                      ItemsSolicitudNi(
+                        selectedItem: actividadPredominante,
+                        title: 'Actividad Predominante',
+                        isRequired: true,
+                        onChanged: (item) {
+                          if (item == null) return;
+                          actividadPredominante = item;
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objActividadPredominante: item.value,
+                              objActividadPredominanteVer: item.name,
+                            ),
+                          );
+                        },
+                        hintText: 'input.select_option'.tr(),
+                        enabled: true,
+                        items: {
+                          for (var item in actividadesPredominantesList)
+                            item.value: item
+                        }.values.toList(),
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
                       ),
+                    ],
+                    if (actividad?.value == 'AGRI') ...[
+                      const Gap(20),
+                      DropdownSolicitudNi(
+                        selectedItem: Item(
+                          name: rubroActividad?.name ?? '',
+                          value: rubroActividad?.value,
+                        ),
+                        hintText: 'input.select_option'.tr(),
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
+                        codigo: 'RUBROACTIVIDAD',
+                        title: 'Rubro Actividad',
+                        onChanged: (item) {
+                          if (item == null) return;
+                          rubroActividad = item;
+                          rubrosActividadesPredominanteList.add(item);
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objRubroActividad: rubroActividad?.value,
+                              objRubroActividadVer: rubroActividad?.name,
+                            ),
+                          );
+                          setState(() {});
+                        },
+                      ),
+                    ],
+                    if (actividad1?.value == 'AGRI') ...[
+                      const Gap(20),
+                      DropdownSolicitudNi(
+                        selectedItem: Item(
+                          name: rubroActividad2?.name ?? '',
+                          value: rubroActividad2?.value,
+                        ),
+                        hintText: rubroActividad2?.name ?? '',
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
+                        codigo: 'RUBROACTIVIDAD',
+                        title: 'Rubro Actividad 2',
+                        onChanged: (item) {
+                          if (item == null) return;
+                          rubroActividad2 = item;
+                          rubrosActividadesPredominanteList.add(item);
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objRubroActividad2: rubroActividad2?.value,
+                              objRubroActividad2Ver: rubroActividad2?.name,
+                            ),
+                          );
+                          setState(() {});
+                        },
+                      ),
+                    ],
+                    if (actividadEconomica2?.value == 'AGRI') ...[
+                      const Gap(20),
+                      DropdownSolicitudNi(
+                        selectedItem: Item(
+                          name: rubroActividad3?.name ?? '',
+                          value: rubroActividad3?.value,
+                        ),
+                        hintText: rubroActividad3?.name ?? '',
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
+                        codigo: 'RUBROACTIVIDAD',
+                        title: 'Rubro Actividad 3',
+                        onChanged: (item) {
+                          if (item == null) return;
+                          rubroActividad3 = item;
+                          rubrosActividadesPredominanteList.add(item);
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objRubroActividad3: rubroActividad3?.value,
+                              objRubroActividad3Ver: rubroActividad3?.name,
+                            ),
+                          );
+                          setState(() {});
+                        },
+                      ),
+                    ],
+                    if (hasTwoOrMoreAgris) ...[
+                      const Gap(20),
+                      ItemsSolicitudNi(
+                        selectedItem: objRubroActividadPredominante,
+                        title: 'Rubro actividad Predominante',
+                        isRequired: true,
+                        onChanged: (item) {
+                          if (item == null) return;
+                          actividadPredominante = item;
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objRubroActividadPredominante: item.value,
+                              objRubroActividadPredominanteVer: item.name,
+                            ),
+                          );
+                        },
+                        hintText: 'input.select_option'.tr(),
+                        enabled: true,
+                        items: {
+                          for (var item in rubrosActividadesPredominanteList)
+                            item.value: item
+                        }.values.toList(),
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
+                      ),
+                    ],
+                  ],
+                ),
+                NavegacionSolicitudNi(
+                  onSiguiente: () {
+                    if (!formKey.currentState!.validate()) return;
+                    widget.controller.nextPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeIn,
                     );
-                    setState(() {});
                   },
+                  onAtras: () {
+                    widget.controller.previousPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeIn,
+                    );
+                  },
+                  textoSecundarioLegacy: 'Atras',
+                  espacioEntreBotonesLegacy: 10,
                 ),
-                if (actividadesPredominantesList.isNotEmpty) ...[
-                  const Gap(20),
-                  SheetSearchDropdown(
-                    selectedItem: actividadPredominante,
-                    title: 'Actividad Predominante',
-                    isRequired: true,
-                    onChanged: (item) {
-                      if (item == null) return;
-                      actividadPredominante = item;
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objActividadPredominante: item.value,
-                          objActividadPredominanteVer: item.name,
-                        ),
-                      );
-                    },
-                    hintText: 'input.select_option'.tr(),
-                    enabled: true,
-                    items: {
-                      for (var item in actividadesPredominantesList)
-                        item.value: item
-                    }.values.toList(),
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                  ),
-                ],
-                if (actividad?.value == 'AGRI') ...[
-                  const Gap(20),
-                  SearchDropdownWidget(
-                    selectedItem: Item(
-                      name: rubroActividad?.name ?? '',
-                      value: rubroActividad?.value,
-                    ),
-                    hintText: 'input.select_option'.tr(),
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                    codigo: 'RUBROACTIVIDAD',
-                    title: 'Rubro Actividad',
-                    onChanged: (item) {
-                      if (item == null) return;
-                      rubroActividad = item;
-                      rubrosActividadesPredominanteList.add(item);
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objRubroActividad: rubroActividad?.value,
-                          objRubroActividadVer: rubroActividad?.name,
-                        ),
-                      );
-                      setState(() {});
-                    },
-                  ),
-                ],
-                if (actividad1?.value == 'AGRI') ...[
-                  const Gap(20),
-                  SearchDropdownWidget(
-                    selectedItem: Item(
-                      name: rubroActividad2?.name ?? '',
-                      value: rubroActividad2?.value,
-                    ),
-                    hintText: rubroActividad2?.name ?? '',
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                    codigo: 'RUBROACTIVIDAD',
-                    title: 'Rubro Actividad 2',
-                    onChanged: (item) {
-                      if (item == null) return;
-                      rubroActividad2 = item;
-                      rubrosActividadesPredominanteList.add(item);
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objRubroActividad2: rubroActividad2?.value,
-                          objRubroActividad2Ver: rubroActividad2?.name,
-                        ),
-                      );
-                      setState(() {});
-                    },
-                  ),
-                ],
-                if (actividadEconomica2?.value == 'AGRI') ...[
-                  const Gap(20),
-                  SearchDropdownWidget(
-                    selectedItem: Item(
-                      name: rubroActividad3?.name ?? '',
-                      value: rubroActividad3?.value,
-                    ),
-                    hintText: rubroActividad3?.name ?? '',
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                    codigo: 'RUBROACTIVIDAD',
-                    title: 'Rubro Actividad 3',
-                    onChanged: (item) {
-                      if (item == null) return;
-                      rubroActividad3 = item;
-                      rubrosActividadesPredominanteList.add(item);
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objRubroActividad3: rubroActividad3?.value,
-                          objRubroActividad3Ver: rubroActividad3?.name,
-                        ),
-                      );
-                      setState(() {});
-                    },
-                  ),
-                ],
-                if (hasTwoOrMoreAgris) ...[
-                  const Gap(20),
-                  SheetSearchDropdown(
-                    selectedItem: objRubroActividadPredominante,
-                    title: 'Rubro actividad Predominante',
-                    isRequired: true,
-                    onChanged: (item) {
-                      if (item == null) return;
-                      actividadPredominante = item;
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objRubroActividadPredominante: item.value,
-                          objRubroActividadPredominanteVer: item.name,
-                        ),
-                      );
-                    },
-                    hintText: 'input.select_option'.tr(),
-                    enabled: true,
-                    items: {
-                      for (var item in rubrosActividadesPredominanteList)
-                        item.value: item
-                    }.values.toList(),
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                  ),
-                ],
-                const Gap(20),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  width: double.infinity,
-                  child: CustomElevatedButton(
-                    text: 'Siguiente',
-                    color: AppColors.greenLatern.withOpacity(0.4),
-                    onPressed: () {
-                      if (!formKey.currentState!.validate()) return;
-                      widget.controller.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeIn,
-                      );
-                    },
-                  ),
-                ),
-                const Gap(10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: CustomOutLineButton(
-                    onPressed: () {
-                      widget.controller.previousPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeIn,
-                      );
-                    },
-                    text: 'Atras',
-                    textColor: AppColors.red,
-                    color: AppColors.red,
-                  ),
-                ),
-                const Gap(20),
               ],
             ),
           ),

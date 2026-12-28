@@ -7,13 +7,15 @@ import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/represtamo_responses_local_db.dart';
 import 'package:core_financiero_app/src/presentation/bloc/internet_connection/internet_connection_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/solicitud_represtamo/solicitud_represtamo_cubit.dart';
-import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/represtamo/sending/represtamo_sending_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/campo_texto_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/dropdown_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/seccion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/navegacion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,181 +88,183 @@ class _ReprestamoOfflineForm5State extends State<ReprestamoOfflineForm5>
             key: formKey,
             child: Column(
               children: [
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: sector,
-                  hintText: 'Selecciona una opcion',
-                  codigo: 'SECTORECONOMICO',
-                  title: 'Sector',
-                  onChanged: (item) {
-                    if (item == null) return;
-                    sector = item;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objSectorId: item.value,
-                        objSectorIdVer: item.name,
-                      ),
-                    );
-                  },
-                ),
-                const Gap(20),
-                OutlineTextfieldWidget(
-                  initialValue: beneficiarioSeguro,
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
-                  ],
-                  maxLength: 40,
-                  icon: Icon(
-                    Icons.family_restroom,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Nombre Beneficiario Seguro',
-                  hintText: 'Ingresa Nombre Beneficiario Seguro',
-                  isValid: null,
-                  onChange: (value) {
-                    beneficiarioSeguro = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        beneficiarioSeguro: beneficiarioSeguro,
-                      ),
-                    );
-                  },
-                ),
-                const Gap(20),
-                OutlineTextfieldWidget(
-                  initialValue: cedulaBeneficiarioSeguro,
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
-                  ],
-                  maxLength: 16,
-                  icon: Icon(
-                    Icons.credit_card,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Cedula Beneficiario Seguro',
-                  hintText: 'Ingresa Cedula Beneficiario Seguro',
-                  isValid: null,
-                  onChange: (value) {
-                    cedulaBeneficiarioSeguro = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        cedulaBeneficiarioSeguro: cedulaBeneficiarioSeguro,
-                      ),
-                    );
-                  },
-                ),
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: parentesco,
-                  hintText: 'Selecciona una opcion',
-                  codigo: 'PARENTESCO',
-                  title: 'Parentesco Beneficiario Seguro',
-                  // hintText: 'Ingresa Parentesco Beneficiario Seguro',
-                  onChanged: (item) {
-                    if (item == null) return;
-                    parentesco = item;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objParentescoBeneficiarioSeguroId: item.value,
-                        objParentescoBeneficiarioSeguroIdVer: item.name,
-                      ),
-                    );
-                  },
-                ),
-                const Gap(20),
-                OutlineTextfieldWidget(
-                  initialValue: telefonoBeneficiario,
-                  isRequired: false,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    DashFormatter(),
-                    LengthLimitingTextInputFormatter(9),
-                  ],
-                  icon: Icon(
-                    Icons.phone,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Telefono Beneficiario',
-                  textInputType: TextInputType.phone,
-                  hintText: 'Ingresa Telefono Beneficiario',
-                  isValid: null,
-                  onChange: (value) {
-                    telefonoBeneficiario = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        telefonoBeneficiario: telefonoBeneficiario,
-                      ),
-                    );
-                  },
-                ),
-                const Gap(20),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  width: double.infinity,
-                  child: CustomElevatedButton(
-                    text: 'Enviar Solicitud',
-                    color: AppColors.greenLatern.withOpacity(0.4),
-                    onPressed: () {
-                      if (!formKey.currentState!.validate()) return;
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          isDone: true,
-                          isOffline: !state.isConnected,
-                        ),
-                      );
-                      final isOffline = state.connectionStatus ==
-                              ConnectionStatus.disconnected ||
-                          state.connectionStatus ==
-                              ConnectionStatus.handleOfflineActivation;
-                      if (isOffline) {
+                SizedBox(height: usaRedisenoSolicitudNi() ? 16 : 20),
+                SeccionSolicitudNi(
+                  titulo: 'Sector',
+                  icono: Icons.category_outlined,
+                  color: RedesignColors.indigo,
+                  colorFondo: RedesignColors.indigoTint,
+                  espacioFinalLegacy: 20,
+                  children: [
+                    DropdownSolicitudNi(
+                      selectedItem: sector,
+                      hintText: 'Selecciona una opcion',
+                      codigo: 'SECTORECONOMICO',
+                      title: 'Sector',
+                      onChanged: (item) {
+                        if (item == null) return;
+                        sector = item;
                         cubit.onFieldChanged(
                           () => cubit.state.copyWith(
-                            errorMsg: 'No tienes conexion a internet',
+                            objSectorId: item.value,
+                            objSectorIdVer: item.name,
                           ),
                         );
-                        CustomAlertDialog(
-                          context: context,
-                          title:
-                              'No tienes conexion a internet, La solicitud se a guardado de manera local',
-                          onDone: () => context.pushReplacement('/solicitudes'),
-                        ).showDialog(context,
-                            dialogType: DialogType.infoReverse);
-                        return;
-                      }
-
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (ctx) => BlocProvider.value(
-                            value: context.read<SolicitudReprestamoCubit>(),
-                            child: ReprestamoSendingWidget(
-                              solicitudId: context
-                                  .read<SolicitudReprestamoCubit>()
-                                  .state
-                                  .idLocalResponse,
-                            ),
+                      },
+                    ),
+                  ],
+                ),
+                SeccionSolicitudNi(
+                  titulo: 'Beneficiario del seguro',
+                  icono: Icons.health_and_safety_outlined,
+                  color: RedesignColors.teal,
+                  colorFondo: RedesignColors.tealTint,
+                  espacioFinalLegacy: 20,
+                  children: [
+                    CampoTextoSolicitudNi(
+                      initialValue: beneficiarioSeguro,
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      maxLength: 40,
+                      icon: Icon(
+                        Icons.family_restroom,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Nombre Beneficiario Seguro',
+                      hintText: 'Ingresa Nombre Beneficiario Seguro',
+                      isValid: null,
+                      onChange: (value) {
+                        beneficiarioSeguro = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            beneficiarioSeguro: beneficiarioSeguro,
                           ),
+                        );
+                      },
+                    ),
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      initialValue: cedulaBeneficiarioSeguro,
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      maxLength: 16,
+                      icon: Icon(
+                        Icons.credit_card,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Cedula Beneficiario Seguro',
+                      hintText: 'Ingresa Cedula Beneficiario Seguro',
+                      isValid: null,
+                      onChange: (value) {
+                        cedulaBeneficiarioSeguro = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            cedulaBeneficiarioSeguro: cedulaBeneficiarioSeguro,
+                          ),
+                        );
+                      },
+                    ),
+                    const Gap(20),
+                    DropdownSolicitudNi(
+                      selectedItem: parentesco,
+                      hintText: 'Selecciona una opcion',
+                      codigo: 'PARENTESCO',
+                      title: 'Parentesco Beneficiario Seguro',
+                      // hintText: 'Ingresa Parentesco Beneficiario Seguro',
+                      onChanged: (item) {
+                        if (item == null) return;
+                        parentesco = item;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objParentescoBeneficiarioSeguroId: item.value,
+                            objParentescoBeneficiarioSeguroIdVer: item.name,
+                          ),
+                        );
+                      },
+                    ),
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      initialValue: telefonoBeneficiario,
+                      isRequired: false,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        DashFormatter(),
+                        LengthLimitingTextInputFormatter(9),
+                      ],
+                      icon: Icon(
+                        Icons.phone,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Telefono Beneficiario',
+                      textInputType: TextInputType.phone,
+                      hintText: 'Ingresa Telefono Beneficiario',
+                      isValid: null,
+                      onChange: (value) {
+                        telefonoBeneficiario = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            telefonoBeneficiario: telefonoBeneficiario,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                NavegacionSolicitudNi(
+                  onSiguiente: () {
+                    if (!formKey.currentState!.validate()) return;
+                    cubit.onFieldChanged(
+                      () => cubit.state.copyWith(
+                        isDone: true,
+                        isOffline: !state.isConnected,
+                      ),
+                    );
+                    final isOffline = state.connectionStatus ==
+                            ConnectionStatus.disconnected ||
+                        state.connectionStatus ==
+                            ConnectionStatus.handleOfflineActivation;
+                    if (isOffline) {
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          errorMsg: 'No tienes conexion a internet',
                         ),
                       );
-                    },
-                  ),
+                      CustomAlertDialog(
+                        context: context,
+                        title:
+                            'No tienes conexion a internet, La solicitud se a guardado de manera local',
+                        onDone: () => context.pushReplacement('/solicitudes'),
+                      ).showDialog(context, dialogType: DialogType.infoReverse);
+                      return;
+                    }
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (ctx) => BlocProvider.value(
+                          value: context.read<SolicitudReprestamoCubit>(),
+                          child: ReprestamoSendingWidget(
+                            solicitudId: context
+                                .read<SolicitudReprestamoCubit>()
+                                .state
+                                .idLocalResponse,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  textoSiguiente: 'Enviar Solicitud',
+                  onAtras: () {
+                    widget.controller.previousPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeIn,
+                    );
+                  },
+                  textoSecundarioLegacy: 'Atras',
+                  espacioEntreBotonesLegacy: 10,
                 ),
-                const Gap(10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: CustomOutLineButton(
-                    onPressed: () {
-                      widget.controller.previousPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeIn,
-                      );
-                    },
-                    text: 'Atras',
-                    textColor: AppColors.red,
-                    color: AppColors.red,
-                  ),
-                ),
-                const Gap(20),
               ],
             ),
           ),

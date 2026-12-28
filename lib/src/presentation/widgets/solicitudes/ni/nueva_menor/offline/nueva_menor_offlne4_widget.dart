@@ -5,14 +5,17 @@ import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/responses_local_db.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/solicitud_nueva_menor/solicitud_nueva_menor_cubit.dart';
-import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/search/sheet_search_dropdown.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/campo_texto_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/dropdown_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/catalogo_pais_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/seccion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/navegacion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/lista_solicitud_ni.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -306,555 +309,587 @@ class _NuevaMenorOfflne4WidgetState extends State<NuevaMenorOfflne4Widget>
             key: formKey,
             child: Column(
               children: [
-                const Gap(20),
-                OutlineTextfieldWidget.withCounter(
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
-                  ],
-                  initialValue: profesion,
-                  maxLength: 40,
-                  icon: Icon(
-                    Icons.work,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Profesion',
-                  hintText: 'Ingresa Profesion',
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  isValid: null,
-                  onChange: (value) {
-                    profesion = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        profesion: profesion,
+                SizedBox(height: usaRedisenoSolicitudNi() ? 16 : 20),
+                SeccionSolicitudNi(
+                  titulo: 'Profesión y ocupación',
+                  icono: Icons.work_outline_rounded,
+                  color: RedesignColors.indigo,
+                  colorFondo: RedesignColors.indigoTint,
+                  espacioFinalLegacy: 20,
+                  children: [
+                    CampoTextoSolicitudNi.withCounter(
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      initialValue: profesion,
+                      maxLength: 40,
+                      icon: Icon(
+                        Icons.work,
+                        color: AppColors.getPrimaryColor(),
                       ),
-                    );
-                  },
-                ),
-                const Gap(20),
-                OutlineTextfieldWidget(
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
-                  ],
-                  initialValue: ocupacion,
-                  maxLength: 40,
-                  icon: Icon(
-                    Icons.work_outline,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Ocupacion',
-                  hintText: 'Ingresa Ocupacion',
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  isValid: null,
-                  onChange: (value) {
-                    ocupacion = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        ocupacion: ocupacion,
-                      ),
-                    );
-                  },
-                ),
-                const Gap(20),
-                OutlineTextfieldWidget(
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
-                  ],
-                  initialValue: nombreNegocio,
-                  maxLength: 40,
-                  icon: Icon(
-                    Icons.business,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  title: 'Nombre Negocio',
-                  hintText: 'Ingresa Nombre Negocio',
-                  isValid: null,
-                  onChange: (value) {
-                    nombreNegocio = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        nombreNegocio: nombreNegocio,
-                      ),
-                    );
-                  },
-                ),
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: condicionNegocioVer ?? '',
-                    value: condicionNegocio,
-                  ),
-                  codigo: 'TIPOVIVIENDA',
-                  onChanged: (item) {
-                    if (item == null) return;
-                    condicionNegocio = item.value;
-                    condicionNegocioVer = item.name;
-
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objCondicionNegocioId: condicionNegocio,
-                        objCondicionNegocioIdVer: condicionNegocioVer,
-                      ),
-                    );
-                  },
-                  hintText: 'input.select_option'.tr(),
-                  title: 'Condicion Negocio',
-                  validator: (value) =>
-                      ClassValidator.validateRequired(condicionNegocio),
-                ),
-                const Gap(20),
-                OutlineTextfieldWidget(
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(3),
-                  ],
-                  initialValue: funcionamientoNegocio,
-                  validator: (value) => ClassValidator.validateIntValue(value),
-                  icon: Icon(
-                    Icons.access_time,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Tiempo Funcionamiento de Negocio (Años)',
-                  hintText: 'Ingresa Tiempo Funcionamiento de Negocio',
-                  textInputType: TextInputType.number,
-                  isValid: null,
-                  onChange: (value) {
-                    funcionamientoNegocio = value;
-
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        tiempoFuncionamientoNegocio: funcionamientoNegocio,
-                      ),
-                    );
-                  },
-                ),
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: sectorEconomicoVer ?? '',
-                    value: sectorEconomico,
-                  ),
-                  hintText: 'input.select_option'.tr(),
-                  validator: (value) =>
-                      ClassValidator.validateRequired(value?.value),
-                  codigo: 'SECTORECONOMICO',
-                  onChanged: (item) {
-                    if (item == null) return;
-                    sectorEconomico = item.value;
-                    sectorEconomicoVer = item.name;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objSectorId: sectorEconomico,
-                        objSectorIdVer: sectorEconomicoVer,
-                      ),
-                    );
-                  },
-                  title: 'Sector Economico',
-                ),
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: actividadVer ?? '',
-                    value: actividad,
-                  ),
-                  hintText: 'input.select_option'.tr(),
-                  validator: (value) =>
-                      ClassValidator.validateRequired(value?.value),
-                  codigo: 'ACTIVIDADECONOMICA',
-                  title: 'Actividad 1',
-                  onChanged: (item) {
-                    if (item == null) return;
-
-                    actividad = item.value;
-                    actividadVer = item.name;
-
-                    actividadesPredominantesList.add(item);
-
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objActividadId: actividad,
-                        objActividadIdVer: actividadVer,
-                      ),
-                    );
-                    _asignarActividadPredominanteUnica();
-                    setState(() {});
-                  },
-                ),
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: actividad1Ver ?? '',
-                    value: actividad1,
-                  ),
-                  hintText: 'input.select_option'.tr(),
-                  codigo: 'ACTIVIDADECONOMICA',
-                  title: 'Actividad 2',
-                  onChanged: (item) {
-                    if (item == null) return;
-
-                    actividad1 = item.value;
-                    actividad1Ver = item.name;
-
-                    actividadesPredominantesList.add(item);
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objActividadId1: actividad1,
-                        objActividadId1Ver: actividad1Ver,
-                      ),
-                    );
-                    _asignarActividadPredominanteUnica();
-                    setState(() {});
-                  },
-                ),
-                const Gap(20),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: actividadEconomica2Ver ?? '',
-                    value: actividadEconomica2,
-                  ),
-                  hintText: 'input.select_option'.tr(),
-                  codigo: 'ACTIVIDADECONOMICA',
-                  title: 'Actividad 3',
-                  onChanged: (item) {
-                    if (item == null) return;
-
-                    actividadEconomica2 = item.value;
-                    actividadEconomica2Ver = item.name;
-
-                    actividadesPredominantesList.add(item);
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objActividadId2: actividadEconomica2,
-                        objActividadId2Ver: actividadEconomica2Ver,
-                      ),
-                    );
-                    _asignarActividadPredominanteUnica();
-                    setState(() {});
-                  },
-                ),
-                const Gap(20),
-                if (_actividadesRegistradas.length > 1) ...[
-                  const Gap(20),
-                  SheetSearchDropdown(
-                    selectedItem: Item(
-                      name: actividadPredominanteVer ?? '',
-                      value: actividadPredominante,
+                      title: 'Profesion',
+                      hintText: 'Ingresa Profesion',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      isValid: null,
+                      onChange: (value) {
+                        profesion = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            profesion: profesion,
+                          ),
+                        );
+                      },
                     ),
-                    title: 'Actividad Predominante',
-                    isRequired: true,
-                    onChanged: (item) {
-                      if (item == null) return;
-                      actividadPredominante = item.value;
-                      actividadesPredominantesList.add(item);
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objActividadPredominante: item.value,
-                          objActividadPredominanteVer: item.name,
-                        ),
-                      );
-                    },
-                    hintText: 'input.select_option'.tr(),
-                    enabled: true,
-                    items: {
-                      for (var item in actividadesPredominantesList)
-                        item.value: item
-                    }.values.toList(),
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                  ),
-                ],
-                if (actividad == 'AGRI') ...[
-                  const Gap(20),
-                  SearchDropdownWidget(
-                    selectedItem: Item(
-                      name: rubroActividadVer ?? '',
-                      value: rubroActividad,
-                    ),
-                    hintText: 'input.select_option'.tr(),
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                    codigo: 'RUBROACTIVIDAD',
-                    title: 'Rubro Actividad',
-                    onChanged: (item) {
-                      if (item == null) return;
-
-                      rubroActividad = item.value;
-                      rubroActividadVer = item.name;
-
-                      rubrosActividadesPredominanteList.add(item);
-
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objRubroActividad: rubroActividad,
-                          objRubroActividadVer: rubroActividadVer,
-                        ),
-                      );
-                      setState(() {});
-                    },
-                  ),
-                ],
-                if (actividad1 == 'AGRI') ...[
-                  const Gap(20),
-                  SearchDropdownWidget(
-                    selectedItem: Item(
-                      name: rubroActividad2Ver ?? '',
-                      value: rubroActividad2,
-                    ),
-                    hintText: 'input.select_option'.tr(),
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                    codigo: 'RUBROACTIVIDAD',
-                    title: 'Rubro Actividad 2',
-                    onChanged: (item) {
-                      if (item == null) return;
-                      rubroActividad2 = item.value;
-                      rubroActividad2Ver = item.name;
-
-                      rubrosActividadesPredominanteList.add(item);
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objRubroActividad2: rubroActividad2,
-                          objRubroActividad2Ver: rubroActividad2Ver,
-                        ),
-                      );
-                      setState(() {});
-                    },
-                  ),
-                ],
-                if (actividadEconomica2 == 'AGRI') ...[
-                  const Gap(20),
-                  SearchDropdownWidget(
-                    selectedItem: Item(
-                      name: rubroActividad3Ver ?? '',
-                      value: rubroActividad3,
-                    ),
-                    hintText: 'input.select_option'.tr(),
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                    codigo: 'RUBROACTIVIDAD',
-                    title: 'Rubro Actividad 3',
-                    onChanged: (item) {
-                      if (item == null) return;
-                      rubroActividad3 = item.value;
-                      rubroActividad3Ver = item.name;
-
-                      rubrosActividadesPredominanteList.add(item);
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objRubroActividad3: rubroActividad3,
-                          objRubroActividad3Ver: rubroActividad3Ver,
-                        ),
-                      );
-                      setState(() {});
-                    },
-                  ),
-                ],
-                if (hasTwoOrMoreAgris) ...[
-                  const Gap(20),
-                  SheetSearchDropdown(
-                    selectedItem: Item(
-                      name: objRubroActividadPredominanteVer ?? '',
-                      value: objRubroActividadPredominante,
-                    ),
-                    title: 'Rubro actividad Predominante',
-                    isRequired: true,
-                    onChanged: (item) {
-                      if (item == null) return;
-                      objRubroActividadPredominante = item.value;
-
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          objRubroActividadPredominante: item.value,
-                          objRubroActividadPredominanteVer: item.name,
-                        ),
-                      );
-                    },
-                    hintText: 'input.select_option'.tr(),
-                    enabled: true,
-                    items: {
-                      for (var item in rubrosActividadesPredominanteList)
-                        item.value: item
-                    }.values.toList(),
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                  ),
-                ],
-                const Gap(20),
-                OutlineTextfieldWidget(
-                  initialValue: horarioTrabajoString,
-                  icon: Icon(
-                    Icons.watch_later_sharp,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Horario de Trabajo',
-                  readOnly: true,
-                  onTap: () => _pickTimeRange(),
-                  hintText: horarioTrabajoString!.isEmpty
-                      ? 'Ingresa un horario'
-                      : horarioTrabajoString,
-                  isValid: null,
-                  onChange: (value) {
-                    horarioTrabajo = value;
-                    // horarioTrabajoString = value;
-                    setState(() {});
-                  },
-                ),
-                OutlineTextfieldWidget(
-                  initialValue: horarioVisitaString,
-                  readOnly: true,
-                  onTap: () => _pickHorarioVisita(),
-                  hintText: horarioVisitaString!.isEmpty
-                      ? 'Ingresa un horario'
-                      : horarioVisitaString,
-                  icon: Icon(
-                    Icons.watch_later_sharp,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Horario de Visita',
-                  isValid: null,
-                  onChange: (value) {
-                    horarioVisita = value;
-                    setState(() {});
-                  },
-                ),
-                const Gap(20),
-                CatalogoValorNacionalidad(
-                  selectedItem: ItemNacionalidad(
-                    id: 0,
-                    valor: departamentoNegocio?.value ?? '',
-                    nombre: departamentoNegocio?.name ?? '',
-                    relacion: '',
-                  ),
-                  where: context
-                      .read<SolicitudNuevaMenorCubit>()
-                      .state
-                      .objPaisCasaId,
-                  hintText: 'input.select_option'.tr(),
-                  validator: (value) => ClassValidator.validateRequired(
-                      departamentoNegocio?.value),
-                  title: 'Departamento de Negocio',
-                  onChanged: (item) {
-                    if (item == null) return;
-                    departamentoNegocio =
-                        Item(name: item.nombre, value: item.valor);
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        departamentoNegocio: departamentoNegocio?.value,
-                        departamentoNegocioVer: departamentoNegocio?.name,
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      initialValue: ocupacion,
+                      maxLength: 40,
+                      icon: Icon(
+                        Icons.work_outline,
+                        color: AppColors.getPrimaryColor(),
                       ),
-                    );
-                    setState(() {});
-                  },
-                  codigo: 'DEP',
-                ),
-                const Gap(20),
-                CatalogoValorNacionalidad(
-                  selectedItem: ItemNacionalidad(
-                    id: 0,
-                    valor: municipioNegocio ?? '',
-                    nombre: municipioNegocioVer ?? '',
-                    relacion: '',
-                  ),
-                  hintText: municipioNegocioVer!.isEmpty
-                      ? 'input.select_option'.tr()
-                      : municipioNegocioVer ?? 'input.select_option'.tr(),
-                  validator: (value) =>
-                      ClassValidator.validateRequired(value?.valor),
-                  title: 'Municipio de Negocio',
-                  onChanged: (item) {
-                    if (item == null) return;
-                    municipioNegocio = item.valor;
-                    municipioNegocioVer = item.nombre;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objMunicipioNegocioId: municipioNegocio,
-                        objMunicipioNegocioIdVer: municipioNegocioVer,
-                      ),
-                    );
-                  },
-                  codigo: 'MUN',
-                  where: departamentoNegocio?.value,
-                ),
-                const Gap(20),
-                OutlineTextfieldWidget(
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
+                      title: 'Ocupacion',
+                      hintText: 'Ingresa Ocupacion',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      isValid: null,
+                      onChange: (value) {
+                        ocupacion = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            ocupacion: ocupacion,
+                          ),
+                        );
+                      },
+                    ),
                   ],
-                  initialValue: barrioNegocio,
-                  maxLength: 40,
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  icon: Icon(
-                    Icons.location_city,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Barrio de Negocio',
-                  hintText: 'Ingresa Barrio de Negocio',
-                  isValid: null,
-                  onChange: (value) {
-                    barrioNegocio = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        barrioNegocio: barrioNegocio,
-                      ),
-                    );
-                  },
                 ),
-                const Gap(20),
-                OutlineTextfieldWidget.withCounter(
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
+                SeccionSolicitudNi(
+                  titulo: 'Negocio',
+                  icono: Icons.storefront_outlined,
+                  color: RedesignColors.green,
+                  colorFondo: RedesignColors.greenTint,
+                  espacioFinalLegacy: 20,
+                  children: [
+                    CampoTextoSolicitudNi(
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      initialValue: nombreNegocio,
+                      maxLength: 40,
+                      icon: Icon(
+                        Icons.business,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      title: 'Nombre Negocio',
+                      hintText: 'Ingresa Nombre Negocio',
+                      isValid: null,
+                      onChange: (value) {
+                        nombreNegocio = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            nombreNegocio: nombreNegocio,
+                          ),
+                        );
+                      },
+                    ),
+                    const Gap(20),
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: condicionNegocioVer ?? '',
+                        value: condicionNegocio,
+                      ),
+                      codigo: 'TIPOVIVIENDA',
+                      onChanged: (item) {
+                        if (item == null) return;
+                        condicionNegocio = item.value;
+                        condicionNegocioVer = item.name;
+
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objCondicionNegocioId: condicionNegocio,
+                            objCondicionNegocioIdVer: condicionNegocioVer,
+                          ),
+                        );
+                      },
+                      hintText: 'input.select_option'.tr(),
+                      title: 'Condicion Negocio',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(condicionNegocio),
+                    ),
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(3),
+                      ],
+                      initialValue: funcionamientoNegocio,
+                      validator: (value) =>
+                          ClassValidator.validateIntValue(value),
+                      icon: Icon(
+                        Icons.access_time,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Tiempo Funcionamiento de Negocio (Años)',
+                      hintText: 'Ingresa Tiempo Funcionamiento de Negocio',
+                      textInputType: TextInputType.number,
+                      isValid: null,
+                      onChange: (value) {
+                        funcionamientoNegocio = value;
+
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            tiempoFuncionamientoNegocio: funcionamientoNegocio,
+                          ),
+                        );
+                      },
+                    ),
                   ],
-                  initialValue: direccionNegocio,
-                  maxLength: 40,
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  icon: Icon(
-                    Icons.location_on_rounded,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Direccion de Negocio',
-                  hintText: 'Ingresa Direccion de Negocio',
-                  isValid: null,
-                  onChange: (value) {
-                    direccionNegocio = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        direccionNegocio: direccionNegocio,
+                ),
+                SeccionSolicitudNi(
+                  titulo: 'Actividad económica',
+                  icono: Icons.insights_rounded,
+                  color: RedesignColors.teal,
+                  colorFondo: RedesignColors.tealTint,
+                  espacioFinalLegacy: 20,
+                  children: [
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: sectorEconomicoVer ?? '',
+                        value: sectorEconomico,
                       ),
+                      hintText: 'input.select_option'.tr(),
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.value),
+                      codigo: 'SECTORECONOMICO',
+                      onChanged: (item) {
+                        if (item == null) return;
+                        sectorEconomico = item.value;
+                        sectorEconomicoVer = item.name;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objSectorId: sectorEconomico,
+                            objSectorIdVer: sectorEconomicoVer,
+                          ),
+                        );
+                      },
+                      title: 'Sector Economico',
+                    ),
+                    const Gap(20),
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: actividadVer ?? '',
+                        value: actividad,
+                      ),
+                      hintText: 'input.select_option'.tr(),
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.value),
+                      codigo: 'ACTIVIDADECONOMICA',
+                      title: 'Actividad 1',
+                      onChanged: (item) {
+                        if (item == null) return;
+
+                        actividad = item.value;
+                        actividadVer = item.name;
+
+                        actividadesPredominantesList.add(item);
+
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objActividadId: actividad,
+                            objActividadIdVer: actividadVer,
+                          ),
+                        );
+                        _asignarActividadPredominanteUnica();
+                        setState(() {});
+                      },
+                    ),
+                    const Gap(20),
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: actividad1Ver ?? '',
+                        value: actividad1,
+                      ),
+                      hintText: 'input.select_option'.tr(),
+                      codigo: 'ACTIVIDADECONOMICA',
+                      title: 'Actividad 2',
+                      onChanged: (item) {
+                        if (item == null) return;
+
+                        actividad1 = item.value;
+                        actividad1Ver = item.name;
+
+                        actividadesPredominantesList.add(item);
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objActividadId1: actividad1,
+                            objActividadId1Ver: actividad1Ver,
+                          ),
+                        );
+                        _asignarActividadPredominanteUnica();
+                        setState(() {});
+                      },
+                    ),
+                    const Gap(20),
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: actividadEconomica2Ver ?? '',
+                        value: actividadEconomica2,
+                      ),
+                      hintText: 'input.select_option'.tr(),
+                      codigo: 'ACTIVIDADECONOMICA',
+                      title: 'Actividad 3',
+                      onChanged: (item) {
+                        if (item == null) return;
+
+                        actividadEconomica2 = item.value;
+                        actividadEconomica2Ver = item.name;
+
+                        actividadesPredominantesList.add(item);
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objActividadId2: actividadEconomica2,
+                            objActividadId2Ver: actividadEconomica2Ver,
+                          ),
+                        );
+                        _asignarActividadPredominanteUnica();
+                        setState(() {});
+                      },
+                    ),
+                    const Gap(20),
+                    if (_actividadesRegistradas.length > 1) ...[
+                      const Gap(20),
+                      ItemsSolicitudNi(
+                        selectedItem: Item(
+                          name: actividadPredominanteVer ?? '',
+                          value: actividadPredominante,
+                        ),
+                        title: 'Actividad Predominante',
+                        isRequired: true,
+                        onChanged: (item) {
+                          if (item == null) return;
+                          actividadPredominante = item.value;
+                          actividadesPredominantesList.add(item);
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objActividadPredominante: item.value,
+                              objActividadPredominanteVer: item.name,
+                            ),
+                          );
+                        },
+                        hintText: 'input.select_option'.tr(),
+                        enabled: true,
+                        items: {
+                          for (var item in actividadesPredominantesList)
+                            item.value: item
+                        }.values.toList(),
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
+                      ),
+                    ],
+                    if (actividad == 'AGRI') ...[
+                      const Gap(20),
+                      DropdownSolicitudNi(
+                        selectedItem: Item(
+                          name: rubroActividadVer ?? '',
+                          value: rubroActividad,
+                        ),
+                        hintText: 'input.select_option'.tr(),
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
+                        codigo: 'RUBROACTIVIDAD',
+                        title: 'Rubro Actividad',
+                        onChanged: (item) {
+                          if (item == null) return;
+
+                          rubroActividad = item.value;
+                          rubroActividadVer = item.name;
+
+                          rubrosActividadesPredominanteList.add(item);
+
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objRubroActividad: rubroActividad,
+                              objRubroActividadVer: rubroActividadVer,
+                            ),
+                          );
+                          setState(() {});
+                        },
+                      ),
+                    ],
+                    if (actividad1 == 'AGRI') ...[
+                      const Gap(20),
+                      DropdownSolicitudNi(
+                        selectedItem: Item(
+                          name: rubroActividad2Ver ?? '',
+                          value: rubroActividad2,
+                        ),
+                        hintText: 'input.select_option'.tr(),
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
+                        codigo: 'RUBROACTIVIDAD',
+                        title: 'Rubro Actividad 2',
+                        onChanged: (item) {
+                          if (item == null) return;
+                          rubroActividad2 = item.value;
+                          rubroActividad2Ver = item.name;
+
+                          rubrosActividadesPredominanteList.add(item);
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objRubroActividad2: rubroActividad2,
+                              objRubroActividad2Ver: rubroActividad2Ver,
+                            ),
+                          );
+                          setState(() {});
+                        },
+                      ),
+                    ],
+                    if (actividadEconomica2 == 'AGRI') ...[
+                      const Gap(20),
+                      DropdownSolicitudNi(
+                        selectedItem: Item(
+                          name: rubroActividad3Ver ?? '',
+                          value: rubroActividad3,
+                        ),
+                        hintText: 'input.select_option'.tr(),
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
+                        codigo: 'RUBROACTIVIDAD',
+                        title: 'Rubro Actividad 3',
+                        onChanged: (item) {
+                          if (item == null) return;
+                          rubroActividad3 = item.value;
+                          rubroActividad3Ver = item.name;
+
+                          rubrosActividadesPredominanteList.add(item);
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objRubroActividad3: rubroActividad3,
+                              objRubroActividad3Ver: rubroActividad3Ver,
+                            ),
+                          );
+                          setState(() {});
+                        },
+                      ),
+                    ],
+                    if (hasTwoOrMoreAgris) ...[
+                      const Gap(20),
+                      ItemsSolicitudNi(
+                        selectedItem: Item(
+                          name: objRubroActividadPredominanteVer ?? '',
+                          value: objRubroActividadPredominante,
+                        ),
+                        title: 'Rubro actividad Predominante',
+                        isRequired: true,
+                        onChanged: (item) {
+                          if (item == null) return;
+                          objRubroActividadPredominante = item.value;
+
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              objRubroActividadPredominante: item.value,
+                              objRubroActividadPredominanteVer: item.name,
+                            ),
+                          );
+                        },
+                        hintText: 'input.select_option'.tr(),
+                        enabled: true,
+                        items: {
+                          for (var item in rubrosActividadesPredominanteList)
+                            item.value: item
+                        }.values.toList(),
+                        validator: (value) =>
+                            ClassValidator.validateRequired(value?.value),
+                      ),
+                    ],
+                  ],
+                ),
+                SeccionSolicitudNi(
+                  titulo: 'Horarios',
+                  icono: Icons.schedule_rounded,
+                  color: RedesignColors.amber,
+                  colorFondo: RedesignColors.amberTint,
+                  espacioFinalLegacy: 20,
+                  children: [
+                    CampoTextoSolicitudNi(
+                      initialValue: horarioTrabajoString,
+                      icon: Icon(
+                        Icons.watch_later_sharp,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Horario de Trabajo',
+                      readOnly: true,
+                      onTap: () => _pickTimeRange(),
+                      hintText: horarioTrabajoString!.isEmpty
+                          ? 'Ingresa un horario'
+                          : horarioTrabajoString,
+                      isValid: null,
+                      onChange: (value) {
+                        horarioTrabajo = value;
+                        // horarioTrabajoString = value;
+                        setState(() {});
+                      },
+                    ),
+                    CampoTextoSolicitudNi(
+                      initialValue: horarioVisitaString,
+                      readOnly: true,
+                      onTap: () => _pickHorarioVisita(),
+                      hintText: horarioVisitaString!.isEmpty
+                          ? 'Ingresa un horario'
+                          : horarioVisitaString,
+                      icon: Icon(
+                        Icons.watch_later_sharp,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Horario de Visita',
+                      isValid: null,
+                      onChange: (value) {
+                        horarioVisita = value;
+                        setState(() {});
+                      },
+                    ),
+                  ],
+                ),
+                SeccionSolicitudNi(
+                  titulo: 'Dirección del negocio',
+                  icono: Icons.location_on_outlined,
+                  color: RedesignColors.purple,
+                  colorFondo: RedesignColors.purpleTint,
+                  espacioFinalLegacy: 20,
+                  children: [
+                    CatalogoPaisSolicitudNi(
+                      selectedItem: ItemNacionalidad(
+                        id: 0,
+                        valor: departamentoNegocio?.value ?? '',
+                        nombre: departamentoNegocio?.name ?? '',
+                        relacion: '',
+                      ),
+                      where: context
+                          .read<SolicitudNuevaMenorCubit>()
+                          .state
+                          .objPaisCasaId,
+                      hintText: 'input.select_option'.tr(),
+                      validator: (value) => ClassValidator.validateRequired(
+                          departamentoNegocio?.value),
+                      title: 'Departamento de Negocio',
+                      onChanged: (item) {
+                        if (item == null) return;
+                        departamentoNegocio =
+                            Item(name: item.nombre, value: item.valor);
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            departamentoNegocio: departamentoNegocio?.value,
+                            departamentoNegocioVer: departamentoNegocio?.name,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                      codigo: 'DEP',
+                    ),
+                    const Gap(20),
+                    CatalogoPaisSolicitudNi(
+                      selectedItem: ItemNacionalidad(
+                        id: 0,
+                        valor: municipioNegocio ?? '',
+                        nombre: municipioNegocioVer ?? '',
+                        relacion: '',
+                      ),
+                      hintText: municipioNegocioVer!.isEmpty
+                          ? 'input.select_option'.tr()
+                          : municipioNegocioVer ?? 'input.select_option'.tr(),
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.valor),
+                      title: 'Municipio de Negocio',
+                      onChanged: (item) {
+                        if (item == null) return;
+                        municipioNegocio = item.valor;
+                        municipioNegocioVer = item.nombre;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objMunicipioNegocioId: municipioNegocio,
+                            objMunicipioNegocioIdVer: municipioNegocioVer,
+                          ),
+                        );
+                      },
+                      codigo: 'MUN',
+                      where: departamentoNegocio?.value,
+                    ),
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      initialValue: barrioNegocio,
+                      maxLength: 40,
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      icon: Icon(
+                        Icons.location_city,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Barrio de Negocio',
+                      hintText: 'Ingresa Barrio de Negocio',
+                      isValid: null,
+                      onChange: (value) {
+                        barrioNegocio = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            barrioNegocio: barrioNegocio,
+                          ),
+                        );
+                      },
+                    ),
+                    const Gap(20),
+                    CampoTextoSolicitudNi.withCounter(
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      initialValue: direccionNegocio,
+                      maxLength: 40,
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      icon: Icon(
+                        Icons.location_on_rounded,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Direccion de Negocio',
+                      hintText: 'Ingresa Direccion de Negocio',
+                      isValid: null,
+                      onChange: (value) {
+                        direccionNegocio = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            direccionNegocio: direccionNegocio,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                NavegacionSolicitudNi(
+                  onSiguiente: () {
+                    if (!formKey.currentState!.validate()) return;
+                    widget.pageController.nextPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeIn,
                     );
                   },
+                  onAtras: () {
+                    widget.pageController.previousPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeIn,
+                    );
+                  },
+                  textoSecundarioLegacy: 'Atras',
+                  espacioEntreBotonesLegacy: 10,
                 ),
-                const Gap(20),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  width: double.infinity,
-                  child: CustomElevatedButton(
-                    text: 'Siguiente',
-                    color: AppColors.greenLatern.withOpacity(0.4),
-                    onPressed: () {
-                      if (!formKey.currentState!.validate()) return;
-                      widget.pageController.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeIn,
-                      );
-                    },
-                  ),
-                ),
-                const Gap(10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: CustomOutLineButton(
-                    onPressed: () {
-                      widget.pageController.previousPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeIn,
-                      );
-                    },
-                    text: 'Atras',
-                    textColor: AppColors.red,
-                    color: AppColors.red,
-                  ),
-                ),
-                const Gap(20),
               ],
             ),
           ),

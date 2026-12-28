@@ -11,16 +11,19 @@ import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/respo
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/solicitudes_db_service.dart';
 import 'package:core_financiero_app/src/presentation/bloc/lang/lang_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/solicitud_nueva_menor/solicitud_nueva_menor_cubit.dart';
-import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/expandable/expansion_tile.dart';
 import 'package:core_financiero_app/src/utils/extensions/date/date_extension.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/campo_texto_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/dropdown_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/catalogo_pais_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/seccion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/navegacion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -285,506 +288,541 @@ class _NuevaMenorOffline1State extends State<NuevaMenorOffline1>
                     ),
                   ),
                 ],
-                const Gap(10),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: tipoPersonaCreditoVer ?? '',
-                    value: tipoPersonaCredito,
-                  ),
-                  hintText: tipoPersonaCreditoVer ?? 'input.select_option'.tr(),
-                  codigo: 'TIPOSPERSONACREDITO',
-                  onChanged: (item) {
-                    if (item == null || !mounted) return;
-                    tipoPersonaCredito = item.value;
-                    tipoPersonaCreditoVer = item.name;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        tipoPersona: tipoPersonaCredito,
-                        objTipoPersonaId: tipoPersonaCredito,
-                        objTipoPersonaIdVer: tipoPersonaCreditoVer,
+                SizedBox(height: usaRedisenoSolicitudNi() ? 16 : 10),
+                SeccionSolicitudNi(
+                  titulo: 'Identidad',
+                  icono: Icons.badge_outlined,
+                  color: RedesignColors.purple,
+                  colorFondo: RedesignColors.purpleTint,
+                  espacioFinalLegacy: 30,
+                  children: [
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: tipoPersonaCreditoVer ?? '',
+                        value: tipoPersonaCredito,
                       ),
-                    );
-                  },
-                  title: 'Tipo de Persona',
-                  validator: (value) =>
-                      ClassValidator.validateRequired(value?.value),
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget.withCounter(
-                  maxLength: 40,
-                  initialValue: nombre1,
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
-                  ],
-                  icon: Icon(
-                    Icons.person,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Nombre1',
-                  textCapitalization: TextCapitalization.words,
-                  onChange: (value) {
-                    nombre1 = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        nombre1: nombre1,
+                      hintText:
+                          tipoPersonaCreditoVer ?? 'input.select_option'.tr(),
+                      codigo: 'TIPOSPERSONACREDITO',
+                      onChanged: (item) {
+                        if (item == null || !mounted) return;
+                        tipoPersonaCredito = item.value;
+                        tipoPersonaCreditoVer = item.name;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            tipoPersona: tipoPersonaCredito,
+                            objTipoPersonaId: tipoPersonaCredito,
+                            objTipoPersonaIdVer: tipoPersonaCreditoVer,
+                          ),
+                        );
+                      },
+                      title: 'Tipo de Persona',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.value),
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi.withCounter(
+                      maxLength: 40,
+                      initialValue: nombre1,
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      icon: Icon(
+                        Icons.person,
+                        color: AppColors.getPrimaryColor(),
                       ),
-                    );
+                      title: 'Nombre1',
+                      textCapitalization: TextCapitalization.words,
+                      onChange: (value) {
+                        nombre1 = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            nombre1: nombre1,
+                          ),
+                        );
 
-                    setState(() {});
-                  },
-                  hintText: 'Ingresa Nombre1',
-                  isValid: null,
-                  validator: (value) => ClassValidator.validateRequired(value),
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget.withCounter(
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
+                        setState(() {});
+                      },
+                      hintText: 'Ingresa Nombre1',
+                      isValid: null,
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi.withCounter(
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      maxLength: 40,
+                      icon: Icon(
+                        Icons.person,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Nombre2',
+                      initialValue: nombre2,
+                      hintText: 'Ingresa Nombre2',
+                      textCapitalization: TextCapitalization.words,
+                      isValid: null,
+                      onChange: (value) {
+                        nombre2 = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            nombre2: nombre2,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi.withCounter(
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      initialValue: apellido1,
+                      maxLength: 40,
+                      icon: Icon(
+                        Icons.badge,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Apellido1',
+                      hintText: 'Ingresa Apellido1',
+                      textCapitalization: TextCapitalization.words,
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      isValid: null,
+                      onChange: (value) {
+                        apellido1 = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            apellido1: apellido1,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi.withCounter(
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      initialValue: apellido2,
+                      maxLength: 40,
+                      icon: Icon(
+                        Icons.badge,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Apellido2',
+                      hintText: 'Ingresa Apellido2',
+                      textCapitalization: TextCapitalization.words,
+                      isValid: null,
+                      onChange: (value) {
+                        apellido2 = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            apellido2: apellido2,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi(
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      icon: Icon(
+                        Icons.person_2_rounded,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Nombre Publico',
+                      textCapitalization: TextCapitalization.words,
+                      // initialValue: nombrePublicoController.text,
+                      hintText: 'Ingresa tu nombre publico',
+                      isValid: null,
+                      initialValue: nombrePublicoController,
+                      onChange: (value) {
+                        nombrePublicoController = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            nombrePublico: nombrePublicoController,
+                          ),
+                        );
+                      },
+                    ),
                   ],
-                  maxLength: 40,
-                  icon: Icon(
-                    Icons.person,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Nombre2',
-                  initialValue: nombre2,
-                  hintText: 'Ingresa Nombre2',
-                  textCapitalization: TextCapitalization.words,
-                  isValid: null,
-                  onChange: (value) {
-                    nombre2 = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        nombre2: nombre2,
-                      ),
-                    );
-                    setState(() {});
-                  },
                 ),
-                const Gap(30),
-                OutlineTextfieldWidget.withCounter(
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
-                  ],
-                  initialValue: apellido1,
-                  maxLength: 40,
-                  icon: Icon(
-                    Icons.badge,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Apellido1',
-                  hintText: 'Ingresa Apellido1',
-                  textCapitalization: TextCapitalization.words,
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  isValid: null,
-                  onChange: (value) {
-                    apellido1 = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        apellido1: apellido1,
+                SeccionSolicitudNi(
+                  titulo: 'Documento de identidad',
+                  icono: Icons.credit_card_rounded,
+                  color: RedesignColors.indigo,
+                  colorFondo: RedesignColors.indigoTint,
+                  espacioFinalLegacy: 30,
+                  children: [
+                    DropdownSolicitudNi(
+                      enabled: true,
+                      selectedItem: Item(
+                        name: tipoDocumentoVer ?? '',
+                        value: tipoDocumento,
                       ),
-                    );
-                    setState(() {});
-                  },
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget.withCounter(
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
-                  ],
-                  initialValue: apellido2,
-                  maxLength: 40,
-                  icon: Icon(
-                    Icons.badge,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Apellido2',
-                  hintText: 'Ingresa Apellido2',
-                  textCapitalization: TextCapitalization.words,
-                  isValid: null,
-                  onChange: (value) {
-                    apellido2 = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        apellido2: apellido2,
+                      // initialValue: '',
+                      hintText: tipoDocumentoVer ?? 'input.select_option'.tr(),
+                      codigo: 'TIPODOCUMENTOPERSONA',
+                      onChanged: (item) {
+                        if (item == null || !mounted) return;
+                        tipoDocumento = item.value;
+                        tipoDocumentoVer = item.name;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objTipoDocumentoId: tipoDocumento,
+                            objTipoDocumentoIdVer: tipoDocumentoVer,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                      title: 'Tipo Documento',
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi.withCounter(
+                      maxLength: 16,
+                      readOnly: true,
+                      initialValue: cedula,
+                      onChange: (value) {
+                        cedula = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            cedula: value,
+                          ),
+                        );
+                      },
+                      icon: Icon(
+                        Icons.credit_card,
+                        color: AppColors.getPrimaryColor(),
                       ),
-                    );
-                    setState(() {});
-                  },
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget(
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
-                  ],
-                  icon: Icon(
-                    Icons.person_2_rounded,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Nombre Publico',
-                  textCapitalization: TextCapitalization.words,
-                  // initialValue: nombrePublicoController.text,
-                  hintText: 'Ingresa tu nombre publico',
-                  isValid: null,
-                  initialValue: nombrePublicoController,
-                  onChange: (value) {
-                    nombrePublicoController = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        nombrePublico: nombrePublicoController,
+                      title: 'Cedula',
+                      hintText: 'Ingresa Cedula',
+                      textInputType: TextInputType.text,
+                      isValid: null,
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                    ),
+                    const Gap(30),
+                    CatalogoPaisSolicitudNi(
+                      enabled: true,
+                      selectedItem: ItemNacionalidad(
+                        id: 0,
+                        valor: paisEmisor ?? '',
+                        nombre: paisEmisorVer ?? '',
+                        relacion: '',
                       ),
-                    );
-                  },
-                ),
-                const Gap(30),
-                SearchDropdownWidget(
-                  enabled: true,
-                  selectedItem: Item(
-                    name: tipoDocumentoVer ?? '',
-                    value: tipoDocumento,
-                  ),
-                  // initialValue: '',
-                  hintText: tipoDocumentoVer ?? 'input.select_option'.tr(),
-                  codigo: 'TIPODOCUMENTOPERSONA',
-                  onChanged: (item) {
-                    if (item == null || !mounted) return;
-                    tipoDocumento = item.value;
-                    tipoDocumentoVer = item.name;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objTipoDocumentoId: tipoDocumento,
-                        objTipoDocumentoIdVer: tipoDocumentoVer,
-                      ),
-                    );
-                    setState(() {});
-                  },
-                  title: 'Tipo Documento',
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget.withCounter(
-                  maxLength: 16,
-                  readOnly: true,
-                  initialValue: cedula,
-                  onChange: (value) {
-                    cedula = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        cedula: value,
-                      ),
-                    );
-                  },
-                  icon: Icon(
-                    Icons.credit_card,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Cedula',
-                  hintText: 'Ingresa Cedula',
-                  textInputType: TextInputType.text,
-                  isValid: null,
-                  validator: (value) => ClassValidator.validateRequired(value),
-                ),
-                const Gap(30),
-                CatalogoValorNacionalidad(
-                  enabled: true,
-                  selectedItem: ItemNacionalidad(
-                    id: 0,
-                    valor: paisEmisor ?? '',
-                    nombre: paisEmisorVer ?? '',
-                    relacion: '',
-                  ),
 
-                  hintText: 'Selecciona un Pais',
-                  // hintText: state.userCedulaResponse.pais,
-                  title: 'Pais Emisor',
-                  onChanged: (item) {
-                    if (item == null || !mounted) return;
-                    paisEmisor = item.valor;
-                    paisEmisorVer = item.nombre;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objPaisEmisorCedula: paisEmisor,
-                        objPaisEmisorCedulaVer: paisNacimientoVer,
+                      hintText: 'Selecciona un Pais',
+                      // hintText: state.userCedulaResponse.pais,
+                      title: 'Pais Emisor',
+                      onChanged: (item) {
+                        if (item == null || !mounted) return;
+                        paisEmisor = item.valor;
+                        paisEmisorVer = item.nombre;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objPaisEmisorCedula: paisEmisor,
+                            objPaisEmisorCedulaVer: paisNacimientoVer,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                      codigo: 'PAIS',
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi(
+                      validator: (value) =>
+                          ClassValidator.validateRequired(fechaEmisionCedula),
+                      onTap: () => selectFechaEmisionDate(context),
+                      readOnly: true,
+                      icon: Icon(
+                        Icons.calendar_today,
+                        color: AppColors.getPrimaryColor(),
                       ),
-                    );
-                    setState(() {});
-                  },
-                  codigo: 'PAIS',
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget(
-                  validator: (value) =>
-                      ClassValidator.validateRequired(fechaEmisionCedula),
-                  onTap: () => selectFechaEmisionDate(context),
-                  readOnly: true,
-                  icon: Icon(
-                    Icons.calendar_today,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Fecha Emision Cedula',
-                  hintText: DateTime.tryParse(fechaEmisionCedula ?? '0')
-                          ?.selectorFormat() ??
-                      'Ingrese fecha de Emision',
-                  isValid: null,
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget(
-                  validator: (value) => ClassValidator.validateRequired(
-                    fechaVencimientoCedula,
-                  ),
-                  hintText: DateTime.tryParse(fechaVencimientoCedula ?? '0')
-                          ?.selectorFormat() ??
-                      'Ingrese Fecha Vencimiento',
-                  // initialValue: _selectedDate?.selectorFormat() ?? '',
-                  icon: Icon(
-                    Icons.calendar_today,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Fecha Vencimiento Cedula',
-                  isValid: null,
-                  readOnly: true,
-                  onTap: () => selectDateFechaVencimiento(context),
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget(
-                  validator: (value) =>
-                      ClassValidator.validateRequired(fechaNacimiento),
-                  onTap: () => selectDate(context),
-                  readOnly: true,
-                  icon: Icon(
-                    Icons.calendar_month,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-
-                  title: 'Fecha Nacimiento',
-                  hintText: DateTime.tryParse(fechaNacimiento ?? '0')
-                      ?.selectorFormat(),
-                  isValid: null,
-
-                  // textEditingController: fechaNacimientoController,
-                ),
-                const Gap(30),
-                CatalogoValorNacionalidad(
-                  hintText: 'input.select_option'.tr(),
-                  selectedItem: ItemNacionalidad(
-                    id: 0,
-                    valor: nacionalidad ?? '',
-                    nombre: nacionalidad ?? '',
-                    relacion: '',
-                  ),
-
-                  title: 'Nacionalidad',
-                  onChanged: (item) {
-                    if (item == null || !mounted) return;
-                    nacionalidad = item.valor;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        nacionalidad: nacionalidad,
+                      title: 'Fecha Emision Cedula',
+                      hintText: DateTime.tryParse(fechaEmisionCedula ?? '0')
+                              ?.selectorFormat() ??
+                          'Ingrese fecha de Emision',
+                      isValid: null,
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi(
+                      validator: (value) => ClassValidator.validateRequired(
+                        fechaVencimientoCedula,
                       ),
-                    );
-                  },
-                  codigo: 'PAIS',
-                  validator: (value) =>
-                      ClassValidator.validateRequired(value?.valor),
-                  // initialValue: paisEmisor ?? '',
-                ),
-                const Gap(30),
-                CatalogoValorNacionalidad(
-                  hintText: 'input.select_option'.tr(),
-                  selectedItem: ItemNacionalidad(
-                    id: 0,
-                    valor: paisNacimiento ?? '',
-                    nombre: paisNacimientoVer ?? '',
-                    relacion: '',
-                  ),
-
-                  title: 'Pais de Nacimiento',
-                  onChanged: (item) {
-                    if (item == null || !mounted) return;
-                    paisNacimiento = item.valor;
-                    paisNacimientoVer = item.nombre;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objPaisNacimientoId: paisNacimiento,
-                        objPaisNacimientoIdVer: paisNacimientoVer,
+                      hintText: DateTime.tryParse(fechaVencimientoCedula ?? '0')
+                              ?.selectorFormat() ??
+                          'Ingrese Fecha Vencimiento',
+                      // initialValue: _selectedDate?.selectorFormat() ?? '',
+                      icon: Icon(
+                        Icons.calendar_today,
+                        color: AppColors.getPrimaryColor(),
                       ),
-                    );
-                  },
-                  codigo: 'PAIS',
-                  validator: (value) =>
-                      ClassValidator.validateRequired(value?.valor),
-                  // initialValue: paisEmisor ?? '',
-                ),
-                const Gap(30),
-                SearchDropdownWidget(
-                  validator: (value) => ClassValidator.validateRequired(sexo),
-                  hintText: sexoVer ?? 'input.select_option'.tr(),
-                  codigo: 'SEXO',
-                  onChanged: (item) {
-                    if (item == null || !mounted) return;
-                    sexo = item.value;
-                    sexoVer = item.name;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objSexoId: sexo,
-                        objSexoIdVer: sexoVer,
-                      ),
-                    );
-                  },
-                  title: 'Sexo',
-                  selectedItem: Item(name: sexoVer ?? '', value: sexo ?? ''),
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget(
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(9),
+                      title: 'Fecha Vencimiento Cedula',
+                      isValid: null,
+                      readOnly: true,
+                      onTap: () => selectDateFechaVencimiento(context),
+                    ),
                   ],
-                  initialValue: telefonoController,
-                  maxLength: 9,
-                  icon: Icon(
-                    Icons.phone,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Telefono',
-                  hintText: 'Ingresa Telefono',
-                  textInputType: TextInputType.phone,
-                  isValid: null,
-                  onChange: (value) {
-                    telefonoController = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        telefono: telefonoController,
-                      ),
-                    );
-                  },
                 ),
-                const Gap(30),
-                OutlineTextfieldWidget.withCounter(
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(9),
+                SeccionSolicitudNi(
+                  titulo: 'Nacimiento y nacionalidad',
+                  icono: Icons.cake_outlined,
+                  color: RedesignColors.amber,
+                  colorFondo: RedesignColors.amberTint,
+                  espacioFinalLegacy: 30,
+                  children: [
+                    CampoTextoSolicitudNi(
+                      validator: (value) =>
+                          ClassValidator.validateRequired(fechaNacimiento),
+                      onTap: () => selectDate(context),
+                      readOnly: true,
+                      icon: Icon(
+                        Icons.calendar_month,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+
+                      title: 'Fecha Nacimiento',
+                      hintText: DateTime.tryParse(fechaNacimiento ?? '0')
+                          ?.selectorFormat(),
+                      isValid: null,
+
+                      // textEditingController: fechaNacimientoController,
+                    ),
+                    const Gap(30),
+                    CatalogoPaisSolicitudNi(
+                      hintText: 'input.select_option'.tr(),
+                      selectedItem: ItemNacionalidad(
+                        id: 0,
+                        valor: nacionalidad ?? '',
+                        nombre: nacionalidad ?? '',
+                        relacion: '',
+                      ),
+
+                      title: 'Nacionalidad',
+                      onChanged: (item) {
+                        if (item == null || !mounted) return;
+                        nacionalidad = item.valor;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            nacionalidad: nacionalidad,
+                          ),
+                        );
+                      },
+                      codigo: 'PAIS',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.valor),
+                      // initialValue: paisEmisor ?? '',
+                    ),
+                    const Gap(30),
+                    CatalogoPaisSolicitudNi(
+                      hintText: 'input.select_option'.tr(),
+                      selectedItem: ItemNacionalidad(
+                        id: 0,
+                        valor: paisNacimiento ?? '',
+                        nombre: paisNacimientoVer ?? '',
+                        relacion: '',
+                      ),
+
+                      title: 'Pais de Nacimiento',
+                      onChanged: (item) {
+                        if (item == null || !mounted) return;
+                        paisNacimiento = item.valor;
+                        paisNacimientoVer = item.nombre;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objPaisNacimientoId: paisNacimiento,
+                            objPaisNacimientoIdVer: paisNacimientoVer,
+                          ),
+                        );
+                      },
+                      codigo: 'PAIS',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.valor),
+                      // initialValue: paisEmisor ?? '',
+                    ),
+                    const Gap(30),
+                    DropdownSolicitudNi(
+                      validator: (value) =>
+                          ClassValidator.validateRequired(sexo),
+                      hintText: sexoVer ?? 'input.select_option'.tr(),
+                      codigo: 'SEXO',
+                      onChanged: (item) {
+                        if (item == null || !mounted) return;
+                        sexo = item.value;
+                        sexoVer = item.name;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objSexoId: sexo,
+                            objSexoIdVer: sexoVer,
+                          ),
+                        );
+                      },
+                      title: 'Sexo',
+                      selectedItem:
+                          Item(name: sexoVer ?? '', value: sexo ?? ''),
+                    ),
                   ],
-                  initialValue: celularController,
-                  // initialValue: widget.responseLocalDb.celular,
-                  maxLength: 9,
-                  icon: Icon(
-                    Icons.phone_android,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Celular',
-                  hintText: 'Ingresa Celular',
-                  textInputType: TextInputType.phone,
-                  isValid: null,
-                  onChange: (value) {
-                    celularController = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        celular: celularController,
-                      ),
-                    );
-                  },
-                  validator: (value) => ClassValidator.validateRequired(value),
                 ),
-                const Gap(30),
-                OutlineTextfieldWidget(
-                  initialValue: emailController,
-                  textCapitalization: TextCapitalization.none,
-                  // initialValue: widget.responseLocalDb.email,
-                  maxLength: 50,
-                  icon: Icon(
-                    Icons.email,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Email',
-                  hintText: 'Ingresa Email',
-                  onChange: (value) {
-                    emailController = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        email: emailController,
+                SeccionSolicitudNi(
+                  titulo: 'Contacto',
+                  icono: Icons.phone_outlined,
+                  color: RedesignColors.teal,
+                  colorFondo: RedesignColors.tealTint,
+                  espacioFinalLegacy: 20,
+                  children: [
+                    CampoTextoSolicitudNi(
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(9),
+                      ],
+                      initialValue: telefonoController,
+                      maxLength: 9,
+                      icon: Icon(
+                        Icons.phone,
+                        color: AppColors.getPrimaryColor(),
                       ),
-                    );
-                  },
-                  textInputType: TextInputType.emailAddress,
-                  isValid: null,
-                  validator: (value) => ClassValidator.validateEmail(value),
-                ),
-                const Gap(20),
-                OutlineTextfieldWidget(
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(2),
+                      title: 'Telefono',
+                      hintText: 'Ingresa Telefono',
+                      textInputType: TextInputType.phone,
+                      isValid: null,
+                      onChange: (value) {
+                        telefonoController = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            telefono: telefonoController,
+                          ),
+                        );
+                      },
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi.withCounter(
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(9),
+                      ],
+                      initialValue: celularController,
+                      // initialValue: widget.responseLocalDb.celular,
+                      maxLength: 9,
+                      icon: Icon(
+                        Icons.phone_android,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Celular',
+                      hintText: 'Ingresa Celular',
+                      textInputType: TextInputType.phone,
+                      isValid: null,
+                      onChange: (value) {
+                        celularController = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            celular: celularController,
+                          ),
+                        );
+                      },
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi(
+                      initialValue: emailController,
+                      textCapitalization: TextCapitalization.none,
+                      // initialValue: widget.responseLocalDb.email,
+                      maxLength: 50,
+                      icon: Icon(
+                        Icons.email,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Email',
+                      hintText: 'Ingresa Email',
+                      onChange: (value) {
+                        emailController = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            email: emailController,
+                          ),
+                        );
+                      },
+                      textInputType: TextInputType.emailAddress,
+                      isValid: null,
+                      validator: (value) => ClassValidator.validateEmail(value),
+                    ),
                   ],
-                  initialValue: cantidadHijos,
-                  icon: Icon(
-                    Icons.child_care,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Cantidad Hijos',
-                  hintText: 'Ingresa Cantida de Hijos',
-                  textInputType: TextInputType.number,
-                  isValid: null,
-                  onChange: (value) {
-                    cantidadHijos = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        cantidadHijos: int.tryParse(value) ?? 0,
+                ),
+                SeccionSolicitudNi(
+                  titulo: 'Perfil',
+                  icono: Icons.person_outline_rounded,
+                  color: RedesignColors.green,
+                  colorFondo: RedesignColors.greenTint,
+                  espacioFinalLegacy: 30,
+                  children: [
+                    CampoTextoSolicitudNi(
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(2),
+                      ],
+                      initialValue: cantidadHijos,
+                      icon: Icon(
+                        Icons.child_care,
+                        color: AppColors.getPrimaryColor(),
                       ),
+                      title: 'Cantidad Hijos',
+                      hintText: 'Ingresa Cantida de Hijos',
+                      textInputType: TextInputType.number,
+                      isValid: null,
+                      onChange: (value) {
+                        cantidadHijos = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            cantidadHijos: int.tryParse(value) ?? 0,
+                          ),
+                        );
+                      },
+                    ),
+                    const Gap(30),
+                    DropdownSolicitudNi(
+                      selectedItem:
+                          Item(name: escolaridadVer!, value: escolaridad),
+                      hintText: 'input.select_option'.tr(),
+                      codigo: 'ESCOLARIDAD',
+                      onChanged: (item) {
+                        if (item == null || !mounted) return;
+                        escolaridad = item.value;
+                        escolaridadVer = item.name;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objEscolaridadId: escolaridad,
+                            objEscolaridadIdVer: escolaridadVer,
+                          ),
+                        );
+                      },
+                      title: 'Escolaridad',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(escolaridad),
+                    ),
+                  ],
+                ),
+                NavegacionSolicitudNi(
+                  onSiguiente: () {
+                    if (!formKey.currentState!.validate()) return;
+                    widget.pageController.nextPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeIn,
                     );
                   },
-                ),
-                const Gap(30),
-                SearchDropdownWidget(
-                  selectedItem: Item(name: escolaridadVer!, value: escolaridad),
-                  hintText: 'input.select_option'.tr(),
-                  codigo: 'ESCOLARIDAD',
-                  onChanged: (item) {
-                    if (item == null || !mounted) return;
-                    escolaridad = item.value;
-                    escolaridadVer = item.name;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objEscolaridadId: escolaridad,
-                        objEscolaridadIdVer: escolaridadVer,
-                      ),
-                    );
+                  onSalir: () {
+                    context
+                        .pushReplacement('/solicitudes/solicitudes-pendientes');
                   },
-                  title: 'Escolaridad',
-                  validator: (value) =>
-                      ClassValidator.validateRequired(escolaridad),
+                  textoSecundarioLegacy: 'Cancelar',
                 ),
-                const Gap(30),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  width: double.infinity,
-                  child: CustomElevatedButton(
-                    text: 'Siguiente',
-                    color: AppColors.greenLatern.withOpacity(0.4),
-                    onPressed: () {
-                      if (!formKey.currentState!.validate()) return;
-                      widget.pageController.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeIn,
-                      );
-                    },
-                  ),
-                ),
-                const Gap(20),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: CustomOutLineButton(
-                    onPressed: () {
-                      context.pushReplacement(
-                          '/solicitudes/solicitudes-pendientes');
-                    },
-                    text: 'Cancelar',
-                    textColor: AppColors.red,
-                    color: AppColors.red,
-                  ),
-                ),
-                const Gap(20),
               ],
             ),
           ),

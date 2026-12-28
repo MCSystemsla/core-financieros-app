@@ -12,14 +12,17 @@ import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/respo
 import 'package:core_financiero_app/src/presentation/bloc/geolocation/geolocation_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/lang/lang_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/solicitud_represtamo/solicitud_represtamo_cubit.dart';
-import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/expandable/expansion_tile.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/campo_texto_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/dropdown_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/seccion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/navegacion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/lista_solicitud_ni.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -181,187 +184,193 @@ class _ReprestamoOfflineForm1State extends State<ReprestamoOfflineForm1>
                     ),
                   ),
                 ],
-                const Gap(30),
-                OutlineTextfieldWidget(
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
+                SizedBox(height: usaRedisenoSolicitudNi() ? 16 : 30),
+                SeccionSolicitudNi(
+                  titulo: 'Datos del cliente',
+                  icono: Icons.badge_outlined,
+                  color: RedesignColors.purple,
+                  colorFondo: RedesignColors.purpleTint,
+                  espacioFinalLegacy: 30,
+                  children: [
+                    CampoTextoSolicitudNi(
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      initialValue: nombreCliente,
+                      onChange: (value) {
+                        nombreCliente = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            nombreCompletoCliente: nombreCliente,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                      icon: Icon(
+                        Icons.person,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Nombre del cliente',
+                      isRequired: false,
+                      isValid: null,
+                    ),
+                    const Gap(30),
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: tipoPersonaCredito ?? '',
+                        value: tipoPersonaCredito,
+                      ),
+                      hintText: 'Tipo de Persona',
+                      codigo: 'TIPOSPERSONACREDITO',
+                      onChanged: (item) {
+                        if (item == null || !mounted) return;
+                        tipoPersonaCredito = item.value;
+                        tipoPersonaCreditoVer = item.name;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objTipoPersonaId: tipoPersonaCredito,
+                            objTipoPersonaIdVer: tipoPersonaCreditoVer,
+                          ),
+                        );
+                      },
+                      title: 'Tipo de Persona',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.value),
+                    ),
+                    const Gap(30),
+                    DropdownSolicitudNi(
+                      selectedItem: Item(
+                        name: tipoDocumento?.value ?? '',
+                        value: tipoDocumento?.value,
+                      ),
+                      hintText: 'Tipo de Documento',
+                      codigo: 'TIPODOCUMENTOPERSONA',
+                      onChanged: (item) {
+                        if (item == null || !mounted) return;
+                        tipoDocumento = item;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            objTipoDocumentoId: tipoDocumento?.value,
+                            objTipoDocumentoIdVer: tipoDocumento?.name,
+                          ),
+                        );
+                      },
+                      title: 'Tipo de Documento',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.value),
+                    ),
+                    const Gap(30),
+                    CampoTextoSolicitudNi(
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      initialValue: cedula,
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      icon: Icon(
+                        Icons.credit_card,
+                        color: AppColors.getPrimaryColor(),
+                      ),
+                      title: 'Cedula',
+                      isRequired: true,
+                      hintText: 'Ingresa Cedula',
+                      isValid: null,
+                      onChange: (value) {
+                        cedula = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            cedula: cedula,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                    ),
                   ],
-                  initialValue: nombreCliente,
-                  onChange: (value) {
-                    nombreCliente = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        nombreCompletoCliente: nombreCliente,
-                      ),
-                    );
-                    setState(() {});
-                  },
-                  icon: Icon(
-                    Icons.person,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Nombre del cliente',
-                  isRequired: false,
-                  isValid: null,
                 ),
-                const Gap(30),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: tipoPersonaCredito ?? '',
-                    value: tipoPersonaCredito,
-                  ),
-                  hintText: 'Tipo de Persona',
-                  codigo: 'TIPOSPERSONACREDITO',
-                  onChanged: (item) {
-                    if (item == null || !mounted) return;
-                    tipoPersonaCredito = item.value;
-                    tipoPersonaCreditoVer = item.name;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objTipoPersonaId: tipoPersonaCredito,
-                        objTipoPersonaIdVer: tipoPersonaCreditoVer,
+                SeccionSolicitudNi(
+                  titulo: 'Contacto y ubicación',
+                  icono: Icons.phone_outlined,
+                  color: RedesignColors.teal,
+                  colorFondo: RedesignColors.tealTint,
+                  espacioFinalLegacy: 30,
+                  children: [
+                    CampoTextoSolicitudNi(
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      initialValue: celularReprestamo!,
+                      icon: Icon(
+                        Icons.smartphone,
+                        color: AppColors.getPrimaryColor(),
                       ),
-                    );
-                  },
-                  title: 'Tipo de Persona',
-                  validator: (value) =>
-                      ClassValidator.validateRequired(value?.value),
-                ),
-                const Gap(30),
-                SearchDropdownWidget(
-                  selectedItem: Item(
-                    name: tipoDocumento?.value ?? '',
-                    value: tipoDocumento?.value,
-                  ),
-                  hintText: 'Tipo de Documento',
-                  codigo: 'TIPODOCUMENTOPERSONA',
-                  onChanged: (item) {
-                    if (item == null || !mounted) return;
-                    tipoDocumento = item;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        objTipoDocumentoId: tipoDocumento?.value,
-                        objTipoDocumentoIdVer: tipoDocumento?.name,
+                      title: 'Celular',
+                      textInputType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        DashFormatter(),
+                        LengthLimitingTextInputFormatter(9),
+                      ],
+                      onChange: (value) {
+                        celularReprestamo = value;
+                        cubit.onFieldChanged(
+                          () => cubit.state.copyWith(
+                            celularReprestamo: celularReprestamo,
+                          ),
+                        );
+                        setState(() {});
+                      },
+                      hintText: 'Ingresa Celular Represtamo',
+                      isValid: null,
+                      isRequired: true,
+                    ),
+                    const Gap(30),
+                    Container(
+                      padding: usaRedisenoSolicitudNi()
+                          ? EdgeInsets.zero
+                          : const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 5,
+                            ),
+                      child: ListaSolicitudNi(
+                        dropdownColor: Colors.white,
+                        isContainIcon: true,
+                        title: 'Ubicación',
+                        items: Origin.comunidades,
+                        onChanged: (item) {
+                          if (item == null) return;
+                          ubicacion = item.nombre;
+                          cubit.onFieldChanged(
+                            () => cubit.state.copyWith(
+                              ubicacion: item.nombre,
+                            ),
+                          );
+                          setState(() {});
+                        },
+                        toStringItem: (item) {
+                          return item.nombre;
+                        },
+                        hintText: ubicacion ?? 'input.select_option'.tr(),
+                        validator: (value) =>
+                            ClassValidator.validateRequired(ubicacion),
                       ),
-                    );
-                  },
-                  title: 'Tipo de Documento',
-                  validator: (value) =>
-                      ClassValidator.validateRequired(value?.value),
-                ),
-                const Gap(30),
-                OutlineTextfieldWidget(
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  initialValue: cedula,
-                  inputFormatters: [
-                    UpperCaseTextFormatter(),
+                    ),
                   ],
-                  icon: Icon(
-                    Icons.credit_card,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Cedula',
-                  isRequired: true,
-                  hintText: 'Ingresa Cedula',
-                  isValid: null,
-                  onChange: (value) {
-                    cedula = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        cedula: cedula,
-                      ),
-                    );
-                    setState(() {});
-                  },
                 ),
-                const Gap(30),
-                OutlineTextfieldWidget(
-                  validator: (value) => ClassValidator.validateRequired(value),
-                  initialValue: celularReprestamo!,
-                  icon: Icon(
-                    Icons.smartphone,
-                    color: AppColors.getPrimaryColor(),
-                  ),
-                  title: 'Celular',
-                  textInputType: TextInputType.phone,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    DashFormatter(),
-                    LengthLimitingTextInputFormatter(9),
-                  ],
-                  onChange: (value) {
-                    celularReprestamo = value;
-                    cubit.onFieldChanged(
-                      () => cubit.state.copyWith(
-                        celularReprestamo: celularReprestamo,
-                      ),
-                    );
-                    setState(() {});
-                  },
-                  hintText: 'Ingresa Celular Represtamo',
-                  isValid: null,
-                  isRequired: true,
-                ),
-                const Gap(30),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 5,
-                  ),
-                  child: JLuxDropdown(
-                    dropdownColor: Colors.white,
-                    isContainIcon: true,
-                    title: 'Ubicación',
-                    items: Origin.comunidades,
-                    onChanged: (item) {
-                      if (item == null) return;
-                      ubicacion = item.nombre;
-                      cubit.onFieldChanged(
-                        () => cubit.state.copyWith(
-                          ubicacion: item.nombre,
-                        ),
-                      );
-                      setState(() {});
-                    },
-                    toStringItem: (item) {
-                      return item.nombre;
-                    },
-                    hintText: ubicacion ?? 'input.select_option'.tr(),
-                    validator: (value) =>
-                        ClassValidator.validateRequired(ubicacion),
-                  ),
-                ),
-                const Gap(30),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  width: double.infinity,
-                  child: CustomElevatedButton(
-                    text: 'Siguiente',
-                    color: AppColors.greenLatern.withOpacity(0.4),
-                    onPressed: () async {
-                      if (!formKey.currentState!.validate()) return;
+                NavegacionSolicitudNi(
+                  onSiguiente: () async {
+                    if (!formKey.currentState!.validate()) return;
 
-                      widget.controller.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeIn,
-                      );
-                    },
-                  ),
+                    widget.controller.nextPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeIn,
+                    );
+                  },
+                  onSalir: () {
+                    context.pushReplacement('/solicitudes');
+                  },
+                  textoSecundarioLegacy: 'Cancelar',
                 ),
-                const Gap(20),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: CustomOutLineButton(
-                    onPressed: () {
-                      context.pushReplacement('/solicitudes');
-                    },
-                    text: 'Cancelar',
-                    textColor: AppColors.red,
-                    color: AppColors.red,
-                  ),
-                ),
-                const Gap(20),
               ],
             ),
           ),

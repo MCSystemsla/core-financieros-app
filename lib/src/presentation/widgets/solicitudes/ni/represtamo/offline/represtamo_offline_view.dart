@@ -20,6 +20,10 @@ import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/repr
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/represtamo/offline/represtamo_offline_form4.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/represtamo/offline/represtamo_offline_form5.dart';
 import 'package:dismissible_page/dismissible_page.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/form_step_header_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/represtamo/represtamo_form.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -58,12 +62,26 @@ class ReprestamoOfflineView extends StatelessWidget {
       child: PopScope(
         canPop: false,
         child: Scaffold(
+          backgroundColor:
+              usaRedisenoSolicitudNi() ? RedesignColors.background : null,
           body: Column(
             children: [
-              const Navbar(
-                title: 'Crear nueva Solicitud Represtamo',
-                imageUrl: ImageAsset.represtamoBg,
-              ),
+              if (usaRedisenoSolicitudNi())
+                SafeArea(
+                  bottom: false,
+                  child: FormStepHeaderWidget(
+                    title: 'Solicitud Represtamo',
+                    subtitle:
+                        'Revise y complete la solicitud guardada sin conexión',
+                    controller: controller,
+                    steps: represtamoNiSteps,
+                  ),
+                )
+              else
+                const Navbar(
+                  title: 'Crear nueva Solicitud Represtamo',
+                  imageUrl: ImageAsset.represtamoBg,
+                ),
               Expanded(
                 child: PageView(
                   physics: const NeverScrollableScrollPhysics(),
