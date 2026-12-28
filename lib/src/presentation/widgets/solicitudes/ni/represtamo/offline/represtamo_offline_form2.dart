@@ -5,13 +5,17 @@ import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/represtamo_responses_local_db.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/solicitud_represtamo/solicitud_represtamo_cubit.dart';
-import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/campo_texto_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/dropdown_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/catalogo_pais_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/seccion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/navegacion_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/lista_solicitud_ni.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -112,418 +116,442 @@ class _ReprestamoOfflineForm2State extends State<ReprestamoOfflineForm2>
         key: formKey,
         child: Column(
           children: [
-            const Gap(20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-              child: JLuxDropdown(
-                initialValue: familiarEmpleado,
-                dropdownColor: Colors.white,
-                isContainIcon: true,
-                title: 'Es familiar de un empleado?'.tr(),
-                items: ['input.yes'.tr(), 'input.no'.tr()],
-                onChanged: (item) {
-                  if (item == null) return;
-                  familiarEmpleado = item;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      esFamiliarEmpleado: familiarEmpleado == 'input.yes'.tr(),
-                    ),
-                  );
+            SizedBox(height: usaRedisenoSolicitudNi() ? 16 : 20),
+            SeccionSolicitudNi(
+              titulo: 'Familiar empleado',
+              icono: Icons.groups_outlined,
+              color: RedesignColors.amber,
+              colorFondo: RedesignColors.amberTint,
+              espacioFinalLegacy: 20,
+              children: [
+                Padding(
+                  padding: usaRedisenoSolicitudNi()
+                      ? EdgeInsets.zero
+                      : const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                  child: ListaSolicitudNi(
+                    initialValue: familiarEmpleado,
+                    dropdownColor: Colors.white,
+                    isContainIcon: true,
+                    title: 'Es familiar de un empleado?'.tr(),
+                    items: ['input.yes'.tr(), 'input.no'.tr()],
+                    onChanged: (item) {
+                      if (item == null) return;
+                      familiarEmpleado = item;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          esFamiliarEmpleado:
+                              familiarEmpleado == 'input.yes'.tr(),
+                        ),
+                      );
 
-                  setState(() {});
-                },
-                validator: (value) {
-                  if (value == null) {
-                    return 'input.input_validator'.tr();
-                  }
-                  return null;
-                },
-                toStringItem: (item) => item,
-                hintText: 'input.select_option'.tr(),
-              ),
+                      setState(() {});
+                    },
+                    validator: (value) {
+                      if (value == null) {
+                        return 'input.input_validator'.tr();
+                      }
+                      return null;
+                    },
+                    toStringItem: (item) => item,
+                    hintText: 'input.select_option'.tr(),
+                  ),
+                ),
+                if (familiarEmpleado == 'input.yes'.tr()) ...[
+                  const Gap(20),
+                  CampoTextoSolicitudNi(
+                    initialValue: nombreEmpleado,
+                    inputFormatters: [
+                      UpperCaseTextFormatter(),
+                    ],
+                    icon: Icon(
+                      Icons.person,
+                      color: AppColors.getPrimaryColor(),
+                    ),
+                    title: 'Nombre del empleado',
+                    hintText: 'Ingresa Nombre del empleado',
+                    isValid: null,
+                    onChange: (value) {
+                      nombreEmpleado = value;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          nombreFamiliar: nombreEmpleado,
+                        ),
+                      );
+                    },
+                  ),
+                  const Gap(20),
+                  CampoTextoSolicitudNi(
+                    initialValue: cedulaEmpleado,
+                    inputFormatters: [
+                      UpperCaseTextFormatter(),
+                    ],
+                    icon: Icon(
+                      Icons.credit_card,
+                      color: AppColors.getPrimaryColor(),
+                    ),
+                    title: 'Cedula del empleado',
+                    hintText: 'Ingresa Cedula del empleado',
+                    isValid: null,
+                    onChange: (value) {
+                      cedulaEmpleado = value;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          cedulaFamiliar: cedulaEmpleado,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ],
             ),
-            if (familiarEmpleado == 'input.yes'.tr()) ...[
-              const Gap(20),
-              OutlineTextfieldWidget(
-                initialValue: nombreEmpleado,
-                inputFormatters: [
-                  UpperCaseTextFormatter(),
-                ],
-                icon: Icon(
-                  Icons.person,
-                  color: AppColors.getPrimaryColor(),
+            SeccionSolicitudNi(
+              titulo: 'Persona expuesta políticamente',
+              icono: Icons.shield_outlined,
+              color: RedesignColors.indigo,
+              colorFondo: RedesignColors.indigoTint,
+              espacioFinalLegacy: 20,
+              children: [
+                Padding(
+                  padding: usaRedisenoSolicitudNi()
+                      ? EdgeInsets.zero
+                      : const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                  child: ListaSolicitudNi(
+                    initialValue: espeps,
+                    dropdownColor: Colors.white,
+                    isContainIcon: true,
+                    title:
+                        'Has desempeñado un cargo publico y/o figura publica de alto nivel en los ultimos 10 años?'
+                            .tr(),
+                    items: ['input.yes'.tr(), 'input.no'.tr()],
+                    onChanged: (item) {
+                      if (item == null) return;
+                      espeps = item;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          esPeps: espeps == 'input.yes'.tr(),
+                        ),
+                      );
+                      setState(() {});
+                    },
+                    validator: (value) {
+                      if (value == null) {
+                        return 'input.input_validator'.tr();
+                      }
+                      return null;
+                    },
+                    toStringItem: (item) => item,
+                    hintText: 'input.select_option'.tr(),
+                  ),
                 ),
-                title: 'Nombre del empleado',
-                hintText: 'Ingresa Nombre del empleado',
-                isValid: null,
-                onChange: (value) {
-                  nombreEmpleado = value;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      nombreFamiliar: nombreEmpleado,
+                if (espeps == 'input.yes'.tr()) ...[
+                  const Gap(20),
+                  CampoTextoSolicitudNi(
+                    initialValue: nombreDeEntidadPeps,
+                    inputFormatters: [
+                      UpperCaseTextFormatter(),
+                    ],
+                    icon: Icon(
+                      Icons.account_balance,
+                      color: AppColors.getPrimaryColor(),
                     ),
-                  );
-                },
-              ),
-              const Gap(20),
-              OutlineTextfieldWidget(
-                initialValue: cedulaEmpleado,
-                inputFormatters: [
-                  UpperCaseTextFormatter(),
-                ],
-                icon: Icon(
-                  Icons.credit_card,
-                  color: AppColors.getPrimaryColor(),
-                ),
-                title: 'Cedula del empleado',
-                hintText: 'Ingresa Cedula del empleado',
-                isValid: null,
-                onChange: (value) {
-                  cedulaEmpleado = value;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      cedulaFamiliar: cedulaEmpleado,
+                    title: 'Nombre de la entidad',
+                    hintText: 'Ingresa Nombre de la entidad',
+                    isValid: null,
+                    onChange: (value) {
+                      nombreDeEntidadPeps = value;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          nombreDeEntidadPeps: nombreDeEntidadPeps,
+                        ),
+                      );
+                    },
+                  ),
+                  const Gap(20),
+                  CatalogoPaisSolicitudNi(
+                    selectedItem: ItemNacionalidad(
+                      id: 0,
+                      valor: paisPeps?.value,
+                      nombre: paisPeps?.name ?? '',
+                      relacion: '',
                     ),
-                  );
-                },
-              ),
-            ],
-            const Gap(20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-              child: JLuxDropdown(
-                initialValue: espeps,
-                dropdownColor: Colors.white,
-                isContainIcon: true,
-                title:
-                    'Has desempeñado un cargo publico y/o figura publica de alto nivel en los ultimos 10 años?'
-                        .tr(),
-                items: ['input.yes'.tr(), 'input.no'.tr()],
-                onChanged: (item) {
-                  if (item == null) return;
-                  espeps = item;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      esPeps: espeps == 'input.yes'.tr(),
-                    ),
-                  );
-                  setState(() {});
-                },
-                validator: (value) {
-                  if (value == null) {
-                    return 'input.input_validator'.tr();
-                  }
-                  return null;
-                },
-                toStringItem: (item) => item,
-                hintText: 'input.select_option'.tr(),
-              ),
-            ),
-            if (espeps == 'input.yes'.tr()) ...[
-              const Gap(20),
-              OutlineTextfieldWidget(
-                initialValue: nombreDeEntidadPeps,
-                inputFormatters: [
-                  UpperCaseTextFormatter(),
-                ],
-                icon: Icon(
-                  Icons.account_balance,
-                  color: AppColors.getPrimaryColor(),
-                ),
-                title: 'Nombre de la entidad',
-                hintText: 'Ingresa Nombre de la entidad',
-                isValid: null,
-                onChange: (value) {
-                  nombreDeEntidadPeps = value;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      nombreDeEntidadPeps: nombreDeEntidadPeps,
-                    ),
-                  );
-                },
-              ),
-              const Gap(20),
-              CatalogoValorNacionalidad(
-                selectedItem: ItemNacionalidad(
-                  id: 0,
-                  valor: paisPeps?.value,
-                  nombre: paisPeps?.name ?? '',
-                  relacion: '',
-                ),
-                hintText: 'input.select_option'.tr(),
-                title: 'Pais',
-                onChanged: (item) {
-                  if (item == null) return;
-                  paisPeps = Item(name: item.nombre, value: item.valor);
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      paisPeps: paisPeps?.value,
-                      paisPeps2Ver: paisPeps?.name,
-                    ),
-                  );
+                    hintText: 'input.select_option'.tr(),
+                    title: 'Pais',
+                    onChanged: (item) {
+                      if (item == null) return;
+                      paisPeps = Item(name: item.nombre, value: item.valor);
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          paisPeps: paisPeps?.value,
+                          paisPeps2Ver: paisPeps?.name,
+                        ),
+                      );
 
-                  setState(() {});
-                },
-                codigo: 'PAIS',
-                validator: (value) =>
-                    ClassValidator.validateRequired(value?.valor),
-                // initialValue: paisEmisor ?? '',
-              ),
-              const Gap(20),
-              OutlineTextfieldWidget(
-                initialValue: periodoPeps,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(2),
+                      setState(() {});
+                    },
+                    codigo: 'PAIS',
+                    validator: (value) =>
+                        ClassValidator.validateRequired(value?.valor),
+                    // initialValue: paisEmisor ?? '',
+                  ),
+                  const Gap(20),
+                  CampoTextoSolicitudNi(
+                    initialValue: periodoPeps,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(2),
+                    ],
+                    icon: Icon(
+                      Icons.date_range,
+                      color: AppColors.getPrimaryColor(),
+                    ),
+                    title: 'Periodo',
+                    hintText: 'Ingrese periodo',
+                    isValid: null,
+                    onChange: (value) {
+                      periodoPeps = value;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          periodoPeps: periodoPeps,
+                        ),
+                      );
+                    },
+                  ),
+                  const Gap(20),
+                  CampoTextoSolicitudNi(
+                    initialValue: cargoOficialPeps,
+                    inputFormatters: [
+                      UpperCaseTextFormatter(),
+                    ],
+                    icon: Icon(
+                      Icons.work,
+                      color: AppColors.getPrimaryColor(),
+                    ),
+                    title: 'Cargo oficial',
+                    hintText: 'Ingrese Cargo oficial',
+                    isValid: null,
+                    onChange: (value) {
+                      cargoOficialPeps = value;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          cargoOficialPeps: cargoOficialPeps,
+                        ),
+                      );
+                    },
+                  ),
                 ],
-                icon: Icon(
-                  Icons.date_range,
-                  color: AppColors.getPrimaryColor(),
-                ),
-                title: 'Periodo',
-                hintText: 'Ingrese periodo',
-                isValid: null,
-                onChange: (value) {
-                  periodoPeps = value;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      periodoPeps: periodoPeps,
-                    ),
-                  );
-                },
-              ),
-              const Gap(20),
-              OutlineTextfieldWidget(
-                initialValue: cargoOficialPeps,
-                inputFormatters: [
-                  UpperCaseTextFormatter(),
-                ],
-                icon: Icon(
-                  Icons.work,
-                  color: AppColors.getPrimaryColor(),
-                ),
-                title: 'Cargo oficial',
-                hintText: 'Ingrese Cargo oficial',
-                isValid: null,
-                onChange: (value) {
-                  cargoOficialPeps = value;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      cargoOficialPeps: cargoOficialPeps,
-                    ),
-                  );
-                },
-              ),
-            ],
-            const Gap(20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-              child: JLuxDropdown(
-                initialValue: tieneFamiliarPeps,
-                dropdownColor: Colors.white,
-                isContainIcon: true,
-                title:
-                    'Eres familia de una persona que a desempeñado un cargo publico o figura publica de alto nivel?'
-                        .tr(),
-                items: ['input.yes'.tr(), 'input.no'.tr()],
-                onChanged: (item) {
-                  if (item == null) return;
-                  tieneFamiliarPeps = item;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      tieneFamiliarPeps: tieneFamiliarPeps == 'input.yes'.tr(),
-                    ),
-                  );
-                  setState(() {});
-                },
-                validator: (value) {
-                  if (value == null) {
-                    return 'input.input_validator'.tr();
-                  }
-                  return null;
-                },
-                toStringItem: (item) => item,
-                hintText: 'input.select_option'.tr(),
-              ),
+              ],
             ),
-            if (tieneFamiliarPeps == 'input.yes'.tr()) ...[
-              const Gap(20),
-              OutlineTextfieldWidget(
-                validator: (value) => ClassValidator.validateRequired(value),
-                initialValue: nombreFamiliarPeps2,
-                icon: Icon(
-                  Icons.person,
-                  color: AppColors.getPrimaryColor(),
+            SeccionSolicitudNi(
+              titulo: 'Familiar PEPS',
+              icono: Icons.people_outline_rounded,
+              color: RedesignColors.purple,
+              colorFondo: RedesignColors.purpleTint,
+              espacioFinalLegacy: 20,
+              children: [
+                Padding(
+                  padding: usaRedisenoSolicitudNi()
+                      ? EdgeInsets.zero
+                      : const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                  child: ListaSolicitudNi(
+                    initialValue: tieneFamiliarPeps,
+                    dropdownColor: Colors.white,
+                    isContainIcon: true,
+                    title:
+                        'Eres familia de una persona que a desempeñado un cargo publico o figura publica de alto nivel?'
+                            .tr(),
+                    items: ['input.yes'.tr(), 'input.no'.tr()],
+                    onChanged: (item) {
+                      if (item == null) return;
+                      tieneFamiliarPeps = item;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          tieneFamiliarPeps:
+                              tieneFamiliarPeps == 'input.yes'.tr(),
+                        ),
+                      );
+                      setState(() {});
+                    },
+                    validator: (value) {
+                      if (value == null) {
+                        return 'input.input_validator'.tr();
+                      }
+                      return null;
+                    },
+                    toStringItem: (item) => item,
+                    hintText: 'input.select_option'.tr(),
+                  ),
                 ),
-                inputFormatters: [
-                  UpperCaseTextFormatter(),
-                ],
-                title: 'Nombre del familiar',
-                hintText: 'Ingrese Nombre del familiar',
-                isValid: null,
-                onChange: (value) {
-                  nombreFamiliarPeps2 = value;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      nombreFamiliarPeps2: nombreFamiliarPeps2,
+                if (tieneFamiliarPeps == 'input.yes'.tr()) ...[
+                  const Gap(20),
+                  CampoTextoSolicitudNi(
+                    validator: (value) =>
+                        ClassValidator.validateRequired(value),
+                    initialValue: nombreFamiliarPeps2,
+                    icon: Icon(
+                      Icons.person,
+                      color: AppColors.getPrimaryColor(),
                     ),
-                  );
-                },
-              ),
-              const Gap(20),
-              OutlineTextfieldWidget(
-                validator: (value) => ClassValidator.validateRequired(value),
-                initialValue: cargoFamiliarPeps2,
-                inputFormatters: [
-                  UpperCaseTextFormatter(),
-                ],
-                icon: Icon(
-                  Icons.work,
-                  color: AppColors.getPrimaryColor(),
-                ),
-                title: 'Cargo Familiar',
-                hintText: 'Ingrese Cargo Familiar',
-                isValid: null,
-                onChange: (value) {
-                  cargoFamiliarPeps2 = value;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      cargoFamiliarPeps2: cargoFamiliarPeps2,
+                    inputFormatters: [
+                      UpperCaseTextFormatter(),
+                    ],
+                    title: 'Nombre del familiar',
+                    hintText: 'Ingrese Nombre del familiar',
+                    isValid: null,
+                    onChange: (value) {
+                      nombreFamiliarPeps2 = value;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          nombreFamiliarPeps2: nombreFamiliarPeps2,
+                        ),
+                      );
+                    },
+                  ),
+                  const Gap(20),
+                  CampoTextoSolicitudNi(
+                    validator: (value) =>
+                        ClassValidator.validateRequired(value),
+                    initialValue: cargoFamiliarPeps2,
+                    inputFormatters: [
+                      UpperCaseTextFormatter(),
+                    ],
+                    icon: Icon(
+                      Icons.work,
+                      color: AppColors.getPrimaryColor(),
                     ),
-                  );
-                },
-              ),
-              const Gap(20),
-              OutlineTextfieldWidget(
-                validator: (value) => ClassValidator.validateRequired(value),
-                initialValue: nombreEntidadPeps2,
-                inputFormatters: [
-                  UpperCaseTextFormatter(),
-                ],
-                icon: Icon(
-                  Icons.account_balance,
-                  color: AppColors.getPrimaryColor(),
-                ),
-                title: 'Nombre de la entidad',
-                hintText: 'Ingrese Nombre de la entidad',
-                isValid: null,
-                onChange: (value) {
-                  nombreEntidadPeps2 = value;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      nombreEntidadPeps2: nombreEntidadPeps2,
+                    title: 'Cargo Familiar',
+                    hintText: 'Ingrese Cargo Familiar',
+                    isValid: null,
+                    onChange: (value) {
+                      cargoFamiliarPeps2 = value;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          cargoFamiliarPeps2: cargoFamiliarPeps2,
+                        ),
+                      );
+                    },
+                  ),
+                  const Gap(20),
+                  CampoTextoSolicitudNi(
+                    validator: (value) =>
+                        ClassValidator.validateRequired(value),
+                    initialValue: nombreEntidadPeps2,
+                    inputFormatters: [
+                      UpperCaseTextFormatter(),
+                    ],
+                    icon: Icon(
+                      Icons.account_balance,
+                      color: AppColors.getPrimaryColor(),
                     ),
-                  );
-                },
-              ),
-              const Gap(20),
-              SearchDropdownWidget(
-                selectedItem: Item(
-                  name: parentescoFamiliarPeps2?.name ?? '',
-                  value: parentescoFamiliarPeps2?.value ?? '',
-                ),
-                validator: (value) => ClassValidator.validateRequired(
-                    parentescoFamiliarPeps2?.value),
-                onChanged: (item) {
-                  if (item == null) return;
-                  parentescoFamiliarPeps2 =
-                      Item(name: item.name, value: item.value);
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      parentescoFamiliarPeps2: parentescoFamiliarPeps2?.value,
-                      parentescoFamiliarPeps2Ver: parentescoFamiliarPeps2?.name,
+                    title: 'Nombre de la entidad',
+                    hintText: 'Ingrese Nombre de la entidad',
+                    isValid: null,
+                    onChange: (value) {
+                      nombreEntidadPeps2 = value;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          nombreEntidadPeps2: nombreEntidadPeps2,
+                        ),
+                      );
+                    },
+                  ),
+                  const Gap(20),
+                  DropdownSolicitudNi(
+                    selectedItem: Item(
+                      name: parentescoFamiliarPeps2?.name ?? '',
+                      value: parentescoFamiliarPeps2?.value ?? '',
                     ),
-                  );
-                  setState(() {});
-                },
-                codigo: 'PARENTESCO',
-                title: 'Parentesco',
-                hintText: 'input.select_option'.tr(),
-              ),
-              const Gap(20),
-              OutlineTextfieldWidget(
-                initialValue: periodoPeps2,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(2),
-                ],
-                icon: Icon(
-                  Icons.date_range,
-                  color: AppColors.getPrimaryColor(),
-                ),
-                title: 'Periodo',
-                hintText: 'Ingrese Periodo',
-                isValid: null,
-                validator: (value) => ClassValidator.validateRequired(value),
-                onChange: (value) {
-                  periodoPeps2 = value;
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      periodoPeps2: periodoPeps2,
+                    validator: (value) => ClassValidator.validateRequired(
+                        parentescoFamiliarPeps2?.value),
+                    onChanged: (item) {
+                      if (item == null) return;
+                      parentescoFamiliarPeps2 =
+                          Item(name: item.name, value: item.value);
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          parentescoFamiliarPeps2:
+                              parentescoFamiliarPeps2?.value,
+                          parentescoFamiliarPeps2Ver:
+                              parentescoFamiliarPeps2?.name,
+                        ),
+                      );
+                      setState(() {});
+                    },
+                    codigo: 'PARENTESCO',
+                    title: 'Parentesco',
+                    hintText: 'input.select_option'.tr(),
+                  ),
+                  const Gap(20),
+                  CampoTextoSolicitudNi(
+                    initialValue: periodoPeps2,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(2),
+                    ],
+                    icon: Icon(
+                      Icons.date_range,
+                      color: AppColors.getPrimaryColor(),
                     ),
-                  );
-                },
-              ),
-              const Gap(20),
-              CatalogoValorNacionalidad(
-                selectedItem: ItemNacionalidad(
-                  id: 0,
-                  valor: paisPeps2?.value,
-                  nombre: paisPeps2?.name ?? '',
-                  relacion: '',
-                ),
-                hintText: 'input.select_option'.tr(),
-                title: 'Pais',
-                onChanged: (item) {
-                  if (item == null) return;
-                  paisPeps2 = Item(name: item.nombre, value: item.valor);
-                  cubit.onFieldChanged(
-                    () => cubit.state.copyWith(
-                      paisPeps2: paisPeps2?.value,
-                      paisPeps2Ver: paisPeps2?.name,
+                    title: 'Periodo',
+                    hintText: 'Ingrese Periodo',
+                    isValid: null,
+                    validator: (value) =>
+                        ClassValidator.validateRequired(value),
+                    onChange: (value) {
+                      periodoPeps2 = value;
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          periodoPeps2: periodoPeps2,
+                        ),
+                      );
+                    },
+                  ),
+                  const Gap(20),
+                  CatalogoPaisSolicitudNi(
+                    selectedItem: ItemNacionalidad(
+                      id: 0,
+                      valor: paisPeps2?.value,
+                      nombre: paisPeps2?.name ?? '',
+                      relacion: '',
                     ),
-                  );
+                    hintText: 'input.select_option'.tr(),
+                    title: 'Pais',
+                    onChanged: (item) {
+                      if (item == null) return;
+                      paisPeps2 = Item(name: item.nombre, value: item.valor);
+                      cubit.onFieldChanged(
+                        () => cubit.state.copyWith(
+                          paisPeps2: paisPeps2?.value,
+                          paisPeps2Ver: paisPeps2?.name,
+                        ),
+                      );
 
-                  setState(() {});
-                },
-                codigo: 'PAIS',
-                validator: (value) =>
-                    ClassValidator.validateRequired(value?.valor),
-              ),
-            ],
-            const Gap(20),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              width: double.infinity,
-              child: CustomElevatedButton(
-                text: 'Siguiente',
-                color: AppColors.greenLatern.withOpacity(0.4),
-                onPressed: () {
-                  if (!formKey.currentState!.validate()) return;
+                      setState(() {});
+                    },
+                    codigo: 'PAIS',
+                    validator: (value) =>
+                        ClassValidator.validateRequired(value?.valor),
+                  ),
+                ],
+              ],
+            ),
+            NavegacionSolicitudNi(
+              onSiguiente: () {
+                if (!formKey.currentState!.validate()) return;
 
-                  widget.controller.nextPage(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeIn,
-                  );
-                },
-              ),
+                widget.controller.nextPage(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeIn,
+                );
+              },
+              onAtras: () {
+                widget.controller.previousPage(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeIn,
+                );
+              },
+              textoSecundarioLegacy: 'Atras',
+              espacioEntreBotonesLegacy: 10,
             ),
-            const Gap(10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: CustomOutLineButton(
-                onPressed: () {
-                  widget.controller.previousPage(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeIn,
-                  );
-                },
-                text: 'Atras',
-                textColor: AppColors.red,
-                color: AppColors.red,
-              ),
-            ),
-            const Gap(20),
           ],
         ),
       ),

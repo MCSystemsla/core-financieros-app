@@ -12,16 +12,18 @@ import 'package:core_financiero_app/src/datasource/solicitudes/ni/historial_cred
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/solicitudes_db_service.dart';
 import 'package:core_financiero_app/src/presentation/bloc/lang/lang_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/solicitud_represtamo/solicitud_represtamo_cubit.dart';
-import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/cards/analisis_credit/ni/analisis_card_ventas_day.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/catalogo_frecuencia_pago_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/progress/micredito_progress.dart';
 import 'package:core_financiero_app/src/utils/extensions/date/date_extension.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/campo_texto_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/dropdown_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/catalogos_credito_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/historial_creditos_solicitud_ni.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/progress/micredito_progress.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_multi_formatter/formatters/currency_input_formatter.dart';
@@ -48,6 +50,55 @@ class _ReprestamoHistorialCreditoState
     final cubit = context.watch<SolicitudReprestamoCubit>().state;
     final localDbProvider = global<ObjectBoxService>();
 
+    if (usaRedisenoSolicitudNi()) {
+      return HistorialCreditosSolicitudNi(
+        creditos: [
+          for (final e in cubit.historialCredito)
+            CreditoHistorialNi(
+              monto: e.monto.toCurrencyString(),
+              entidad: e.entidad,
+              saldo: e.saldo.toCurrencyString(),
+              onTap: () => showHistorialCreditoOptionsBottomSheet(
+                context: context,
+                onEdit: () {
+                  _createCreditoModalBottomSheet(
+                    context,
+                    cubit: context.read<SolicitudReprestamoCubit>(),
+                    isUpdate: true,
+                    cuota: e.cuota,
+                    saldo: e.saldo,
+                    estadoCodigo: e.estadoCodigo,
+                    fechaDesembolso: e.fechaDesembolso,
+                    entidad: e.entidad,
+                    tipoFrecuenciaCodigo: e.tipoFrecuenciaCodigo,
+                    monto: e.monto,
+                    tipoMonedaCodigo: e.tipoMonedaCodigo,
+                    uuid: e.uuid,
+                  );
+                },
+                onDelete: () {
+                  context
+                      .read<SolicitudReprestamoCubit>()
+                      .deleteHistorialCredito(uuid: e.uuid);
+                  localDbProvider.deleteHistorialCreditoById(e.uuid);
+                },
+              ),
+            ),
+        ],
+        onAgregar: () => _createCreditoModalBottomSheet(
+          context,
+          cubit: context.read<SolicitudReprestamoCubit>(),
+        ),
+        onSiguiente: () => widget.controller.nextPage(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeIn,
+        ),
+        onAtras: () => widget.controller.previousPage(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeIn,
+        ),
+      );
+    }
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
@@ -219,9 +270,8 @@ _createCreditoModalBottomSheet(
 }
 
 class CreateCreditoContainerForm extends StatefulWidget {
-  final SolicitudReprestamoCubit cubit;
   final bool isUpdate;
-  final String uuid;
+  final SolicitudReprestamoCubit cubit;
   final String entidad;
   final int monto;
   final String tipoMonedaCodigo;
@@ -230,12 +280,11 @@ class CreateCreditoContainerForm extends StatefulWidget {
   final int saldo;
   final String estadoCodigo;
   final DateTime? fechaDesembolso;
-
+  final String uuid;
   const CreateCreditoContainerForm({
     super.key,
     required this.cubit,
     this.isUpdate = false,
-    required this.uuid,
     this.entidad = '',
     this.monto = 0,
     this.tipoMonedaCodigo = '',
@@ -244,6 +293,7 @@ class CreateCreditoContainerForm extends StatefulWidget {
     this.saldo = 0,
     this.estadoCodigo = '',
     this.fechaDesembolso,
+    required this.uuid,
   });
 
   @override
@@ -253,15 +303,6 @@ class CreateCreditoContainerForm extends StatefulWidget {
 
 class _CreateCreditoContainerFormState
     extends State<CreateCreditoContainerForm> {
-  String entidad = '';
-  int monto = 0;
-  String tipoMonedaCodigo = '';
-  String tipoFrecuenciaCodigo = '';
-  int cuota = 0;
-  int saldo = 0;
-  String estadoCodigo = '';
-  DateTime? fechaDesembolso;
-  final formKey = GlobalKey<FormState>();
   @override
   void initState() {
     super.initState();
@@ -274,6 +315,16 @@ class _CreateCreditoContainerFormState
     estadoCodigo = widget.estadoCodigo;
     fechaDesembolso = widget.fechaDesembolso;
   }
+
+  String entidad = '';
+  int monto = 0;
+  String tipoMonedaCodigo = '';
+  String tipoFrecuenciaCodigo = '';
+  int cuota = 0;
+  int saldo = 0;
+  String estadoCodigo = '';
+  final formKey = GlobalKey<FormState>();
+  DateTime? fechaDesembolso;
 
   Future<void> selectDate(BuildContext context) async {
     final DateTime? picked = await showRuedaFechaSheet(
@@ -323,197 +374,206 @@ class _CreateCreditoContainerFormState
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Form(
               key: formKey,
-              child: Column(
-                children: [
-                  const Gap(15),
-                  Container(
-                    width: 40,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  const Gap(20),
-                  OutlineTextfieldWidget(
-                    initialValue: entidad,
-                    title: 'Nombre de Entidad',
-                    icon: const Icon(Icons.business),
-                    textInputType: TextInputType.text,
-                    textCapitalization: TextCapitalization.words,
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value),
-                    inputFormatters: [
-                      UpperCaseTextFormatter(),
-                    ],
-                    onChange: (value) {
-                      entidad = value;
-                    },
-                  ),
-                  const Gap(20),
-                  SearchDropdownWidget(
-                    selectedItem:
-                        Item(name: tipoMonedaCodigo, value: tipoMonedaCodigo),
-                    codigo: 'MONEDA',
-                    title: 'Tipo Moneda',
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                    onChanged: (value) {
-                      if (value == null || !mounted) return;
-                      tipoMonedaCodigo = value.value;
-                    },
-                  ),
-                  const Gap(20),
-                  OutlineTextfieldWidget(
-                    initialValue: monto.toCurrencyString(),
-                    title: 'Monto',
-                    icon: const Icon(Icons.wallet),
-                    textInputType: TextInputType.number,
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value),
-                    inputFormatters: [
-                      CurrencyInputFormatter(
-                        mantissaLength: 0,
+              child: Padding(
+                padding: usaRedisenoSolicitudNi()
+                    ? const EdgeInsets.symmetric(horizontal: 20)
+                    : EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    const Gap(15),
+                    Container(
+                      width: 40,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                    ],
-                    onChange: (value) {
-                      String newValue = value.replaceAll(RegExp(r'[^0-9]'), '');
-                      monto = int.tryParse(newValue) ?? 0;
-                    },
-                  ),
-                  const Gap(20),
-                  OutlineTextfieldWidget(
-                    initialValue: cuota.toCurrencyString(),
-                    title: 'Cuota',
-                    icon: const Icon(Icons.wallet),
-                    textInputType: TextInputType.number,
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value),
-                    inputFormatters: [
-                      CurrencyInputFormatter(
-                        mantissaLength: 0,
-                      ),
-                    ],
-                    onChange: (value) {
-                      String newValue = value.replaceAll(RegExp(r'[^0-9]'), '');
-
-                      cuota = int.tryParse(newValue) ?? 0;
-                    },
-                  ),
-                  const Gap(20),
-                  OutlineTextfieldWidget(
-                    initialValue: saldo.toCurrencyString(),
-                    title: 'Saldo',
-                    icon: const Icon(Icons.wallet),
-                    textInputType: TextInputType.number,
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value),
-                    inputFormatters: [
-                      CurrencyInputFormatter(
-                        mantissaLength: 0,
-                      ),
-                    ],
-                    onChange: (value) {
-                      String newValue = value.replaceAll(RegExp(r'[^0-9]'), '');
-                      saldo = int.tryParse(newValue) ?? 0;
-                    },
-                  ),
-                  const Gap(20),
-                  CatalogoFrecuenciaPagoDropdown(
-                    selectedItem: CatalogoFrecuenciaItem(
-                      valor: tipoFrecuenciaCodigo,
-                      nombre: tipoFrecuenciaCodigo,
-                      meses: '0',
                     ),
-                    title: 'Tipo Frecuencia Pago',
-                    validator: (value) => ClassValidator.validateRequired(
-                      value?.valor,
-                    ),
-                    onChanged: (value) {
-                      if (value == null || !mounted) return;
-                      tipoFrecuenciaCodigo = value.valor;
-                    },
-                  ),
-                  const Gap(20),
-                  SearchDropdownWidget(
-                    selectedItem: Item(name: estadoCodigo, value: estadoCodigo),
-                    codigo: 'ESTADOPRESTAMO',
-                    title: 'Estado de Credito',
-                    validator: (value) =>
-                        ClassValidator.validateRequired(value?.value),
-                    onChanged: (value) {
-                      if (value == null || !mounted) return;
-                      estadoCodigo = value.value;
-                    },
-                  ),
-                  const Gap(20),
-                  OutlineTextfieldWidget(
-                    readOnly: true,
-                    title: 'Fecha de desembolso',
-                    icon: const Icon(Icons.calendar_month),
-                    validator: (value) => ClassValidator.validateRequired(
-                        fechaDesembolso?.selectorFormat()),
-                    onTap: () => selectDate(context),
-                    hintText: fechaDesembolso?.selectorFormat() ?? '',
-                  ),
-                  const Gap(20),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    width: double.infinity,
-                    child: CustomElevatedButton(
-                      enabled: true,
-                      text: 'Crear Credito',
-                      color: AppColors.greenLatern.withOpacity(0.4),
-                      onPressed: () {
-                        if (!formKey.currentState!.validate()) return;
-                        final localDb = HistorialCrediticioLocalDb(
-                          uuid: widget.cubit.state.uuid,
-                          entidad: entidad,
-                          monto: monto,
-                          tipoMonedaCodigo: tipoMonedaCodigo,
-                          tipoFrecuenciaCodigo: tipoFrecuenciaCodigo,
-                          cuota: cuota,
-                          saldo: saldo,
-                          estadoCodigo: estadoCodigo,
-                          fechaDesembolso: fechaDesembolso,
-                        );
-                        HistorialCredito historial(String localId) =>
-                            HistorialCredito(
-                              uuid: localId,
-                              entidad: entidad,
-                              monto: monto,
-                              tipoMonedaCodigo: tipoMonedaCodigo,
-                              tipoFrecuenciaCodigo: tipoFrecuenciaCodigo,
-                              cuota: cuota,
-                              saldo: saldo,
-                              estadoCodigo: estadoCodigo,
-                              fechaDesembolso: fechaDesembolso!,
-                            );
-                        // El uuid en memoria es el id de la fila en ObjectBox.
-                        if (widget.isUpdate) {
-                          final localId = widget.uuid;
-                          localDbProvider.updateHistorialCreditoById(
-                            localId: localId,
-                            data: localDb,
-                          );
-                          widget.cubit.updateHistorialCredito(
-                              updated: historial(localId));
-                          context.pop();
-                          return;
-                        }
-                        final localId = localDbProvider.saveHistorialCredito(
-                          historialCreditoLocalDb: localDb,
-                        );
-                        widget.cubit.saveHistorialCredito(
-                          historialCredito: historial(localId.toString()),
-                        );
-
-                        context.pop();
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      initialValue: entidad,
+                      title: 'Nombre de Entidad',
+                      icon: const Icon(Icons.business),
+                      textInputType: TextInputType.text,
+                      textCapitalization: TextCapitalization.words,
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      inputFormatters: [
+                        UpperCaseTextFormatter(),
+                      ],
+                      onChange: (value) {
+                        entidad = value;
                       },
                     ),
-                  ),
-                  const Gap(20),
-                ],
+                    const Gap(20),
+                    DropdownSolicitudNi(
+                      selectedItem:
+                          Item(name: tipoMonedaCodigo, value: tipoMonedaCodigo),
+                      codigo: 'MONEDA',
+                      title: 'Tipo Moneda',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.value),
+                      onChanged: (value) {
+                        if (value == null || !mounted) return;
+                        tipoMonedaCodigo = value.value;
+                      },
+                    ),
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      initialValue: monto.toCurrencyString(),
+                      title: 'Monto',
+                      icon: const Icon(Icons.wallet),
+                      textInputType: TextInputType.number,
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      inputFormatters: [
+                        CurrencyInputFormatter(
+                          mantissaLength: 0,
+                        ),
+                      ],
+                      onChange: (value) {
+                        String newValue =
+                            value.replaceAll(RegExp(r'[^0-9]'), '');
+                        monto = int.tryParse(newValue) ?? 0;
+                      },
+                    ),
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      initialValue: cuota.toCurrencyString(),
+                      title: 'Cuota',
+                      icon: const Icon(Icons.wallet),
+                      textInputType: TextInputType.number,
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      inputFormatters: [
+                        CurrencyInputFormatter(
+                          mantissaLength: 0,
+                        ),
+                      ],
+                      onChange: (value) {
+                        String newValue =
+                            value.replaceAll(RegExp(r'[^0-9]'), '');
+
+                        cuota = int.tryParse(newValue) ?? 0;
+                      },
+                    ),
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      initialValue: saldo.toCurrencyString(),
+                      title: 'Saldo',
+                      icon: const Icon(Icons.wallet),
+                      textInputType: TextInputType.number,
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value),
+                      inputFormatters: [
+                        CurrencyInputFormatter(
+                          mantissaLength: 0,
+                        ),
+                      ],
+                      onChange: (value) {
+                        String newValue =
+                            value.replaceAll(RegExp(r'[^0-9]'), '');
+                        saldo = int.tryParse(newValue) ?? 0;
+                      },
+                    ),
+                    const Gap(20),
+                    FrecuenciaPagoSolicitudNi(
+                      selectedItem: CatalogoFrecuenciaItem(
+                        valor: tipoFrecuenciaCodigo,
+                        nombre: tipoFrecuenciaCodigo,
+                        meses: '0',
+                      ),
+                      title: 'Tipo Frecuencia Pago',
+                      validator: (value) => ClassValidator.validateRequired(
+                        value?.valor,
+                      ),
+                      onChanged: (value) {
+                        if (value == null || !mounted) return;
+                        tipoFrecuenciaCodigo = value.valor;
+                      },
+                    ),
+                    const Gap(20),
+                    DropdownSolicitudNi(
+                      selectedItem:
+                          Item(name: estadoCodigo, value: estadoCodigo),
+                      codigo: 'ESTADOPRESTAMO',
+                      title: 'Estado de Credito',
+                      validator: (value) =>
+                          ClassValidator.validateRequired(value?.value),
+                      onChanged: (value) {
+                        if (value == null || !mounted) return;
+                        estadoCodigo = value.value;
+                      },
+                    ),
+                    const Gap(20),
+                    CampoTextoSolicitudNi(
+                      readOnly: true,
+                      title: 'Fecha de desembolso',
+                      icon: const Icon(Icons.calendar_month),
+                      validator: (value) => ClassValidator.validateRequired(
+                          fechaDesembolso?.selectorFormat()),
+                      hintText: fechaDesembolso?.selectorFormat() ?? '',
+                      onTap: () => selectDate(context),
+                    ),
+                    const Gap(20),
+                    Container(
+                      padding: usaRedisenoSolicitudNi()
+                          ? EdgeInsets.zero
+                          : const EdgeInsets.symmetric(horizontal: 20),
+                      width: double.infinity,
+                      child: BotonPrincipalSolicitudNi(
+                        text: 'Crear Credito',
+                        onPressed: () {
+                          if (!formKey.currentState!.validate()) return;
+                          final localDb = HistorialCrediticioLocalDb(
+                            uuid: widget.cubit.state.uuid,
+                            entidad: entidad,
+                            monto: monto,
+                            tipoMonedaCodigo: tipoMonedaCodigo,
+                            tipoFrecuenciaCodigo: tipoFrecuenciaCodigo,
+                            cuota: cuota,
+                            saldo: saldo,
+                            estadoCodigo: estadoCodigo,
+                            fechaDesembolso: fechaDesembolso,
+                          );
+                          HistorialCredito historial(String localId) =>
+                              HistorialCredito(
+                                uuid: localId,
+                                entidad: entidad,
+                                monto: monto,
+                                tipoMonedaCodigo: tipoMonedaCodigo,
+                                tipoFrecuenciaCodigo: tipoFrecuenciaCodigo,
+                                cuota: cuota,
+                                saldo: saldo,
+                                estadoCodigo: estadoCodigo,
+                                fechaDesembolso: fechaDesembolso!,
+                              );
+                          // El uuid en memoria es el id de la fila en ObjectBox.
+                          if (widget.isUpdate) {
+                            final localId = widget.uuid;
+                            localDbProvider.updateHistorialCreditoById(
+                              localId: localId,
+                              data: localDb,
+                            );
+                            widget.cubit.updateHistorialCredito(
+                                updated: historial(localId));
+                            context.pop();
+                            return;
+                          }
+                          final localId = localDbProvider.saveHistorialCredito(
+                            historialCreditoLocalDb: localDb,
+                          );
+                          widget.cubit.saveHistorialCredito(
+                            historialCredito: historial(localId.toString()),
+                          );
+
+                          context.pop();
+                        },
+                      ),
+                    ),
+                    const Gap(20),
+                  ],
+                ),
               ),
             ),
           ),
