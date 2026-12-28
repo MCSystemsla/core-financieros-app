@@ -308,6 +308,73 @@ class LoginOfflineTile extends StatelessWidget {
   }
 }
 
+/// Aviso para quien nunca ha iniciado sesión en este teléfono: sin un primer
+/// login con conexión no hay usuario guardado ni catálogos, y el modo offline
+/// no está disponible. Ocupa el lugar de [LoginOfflineTile].
+class LoginPrimerIngresoAviso extends StatelessWidget {
+  const LoginPrimerIngresoAviso({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: RedesignColors.amberTint,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: RedesignColors.amber.withValues(alpha: .25),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: RedesignColors.amber.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.landscape_outlined,
+              size: 20,
+              color: RedesignColors.amber,
+            ),
+          ),
+          const Gap(12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Inicia sesión antes de salir a campo',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: RedesignColors.ink,
+                  ),
+                ),
+                Gap(4),
+                Text(
+                  'Hazlo con conexión para dejar listos tu usuario y los '
+                  'catálogos. Así podrás usar la app sin internet en zonas '
+                  'rurales.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 18 / 13,
+                    color: RedesignColors.amber,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Círculos translúcidos sobre el degradado del login (solo decoración).
 class LoginBackgroundDecoration extends StatelessWidget {
   const LoginBackgroundDecoration({super.key});

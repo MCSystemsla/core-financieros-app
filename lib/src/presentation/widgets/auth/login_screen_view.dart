@@ -13,6 +13,7 @@ import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.da
 import 'package:core_financiero_app/src/presentation/bloc/internet_connection/internet_connection_cubit.dart';
 import 'package:core_financiero_app/src/presentation/screens/auth/change_password/change_password_screen.dart';
 import 'package:core_financiero_app/src/presentation/widgets/auth/login/login_field_widgets.dart';
+import 'package:core_financiero_app/src/presentation/widgets/auth/login/primer_ingreso_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/auth/navidad/logo_navideno_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/update_app_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/background/custom_background.dart';
@@ -42,6 +43,10 @@ class _LoginScreenViewState extends State<LoginScreenView>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      mostrarPrimerIngresoDialogSiAplica(context);
+    });
   }
 
   @override
@@ -499,6 +504,9 @@ class _LoginFormWidgetState extends State<LoginFormWidget> {
                 userName: localStorage.currentUserName,
                 onTap: _enterOfflineMode,
               ),
+            ] else if (localStorage.currentUserName.isEmpty) ...[
+              const Gap(18),
+              const LoginPrimerIngresoAviso(),
             ],
           ],
         ),
