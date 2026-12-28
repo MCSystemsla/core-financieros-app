@@ -9,6 +9,8 @@ import 'package:core_financiero_app/src/domain/repository/solicitudes_credito/ni
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/represtamo_user_by_cedula/represta_user_by_cedula_cubit.dart';
 import 'package:core_financiero_app/src/presentation/screens/solicitudes/ni/crear_solicitud_screen.dart';
+import 'package:core_financiero_app/src/presentation/screens/solicitudes/ni/ingresar_cliente/represtamo_ingresar_cliente_ni_screen.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/add_user_cedula_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
@@ -25,6 +27,11 @@ class ReprestamoAddUserCedulaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Nicaragua usa el rediseño 2026; Costa Rica mantiene esta pantalla.
+    if (usaRedisenoSolicitudNi()) {
+      return ReprestamoIngresarClienteNiScreen(typeForm: typeForm);
+    }
+
     void showSuccessDialog({
       required String id,
       required String nombreCompleto,
