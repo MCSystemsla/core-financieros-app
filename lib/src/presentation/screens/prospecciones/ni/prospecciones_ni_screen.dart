@@ -6,7 +6,7 @@ import 'package:core_financiero_app/src/presentation/bloc/prospecciones/ni/prosp
 import 'package:core_financiero_app/src/presentation/screens/prospecciones/ni/crear_prospecto_ni_screen.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/prospecto_card.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/prospecto_detalle_sheet.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/error_state_view.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
@@ -105,7 +105,7 @@ class _ProspeccionesViewState extends State<_ProspeccionesView> {
             const Gap(16),
             Expanded(
               child: switch (state.status) {
-                Status.error => OnErrorWidget(
+                Status.error => ErrorStateView(
                     errorMsg: state.errorMsg,
                     btnTitle: 'Reintentar',
                     onPressed: cubit.cargar,

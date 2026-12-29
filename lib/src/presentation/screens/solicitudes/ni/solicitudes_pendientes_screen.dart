@@ -13,7 +13,7 @@ import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/responses_local_db.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/solicitudes_db_service.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/solicitudes_offline/solicitudes_offline_cubit.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/error_state_view.dart';
 
 class SolicitudesPendientesScreen extends StatelessWidget {
   const SolicitudesPendientesScreen({super.key});
@@ -62,7 +62,7 @@ class _SolicitudesPendientesBody extends StatelessWidget {
               solicitudesOffline: state.solicitudesOffline,
               solicitudesOfflineReprestamo: state.solicitudesOfflineReprestamo,
             ),
-          OnSolicitudesOfflineError() => OnErrorWidget(
+          OnSolicitudesOfflineError() => ErrorStateView(
               onPressed: () {
                 context.read<SolicitudesOfflineCubit>().getSolicitudesOffline();
               },

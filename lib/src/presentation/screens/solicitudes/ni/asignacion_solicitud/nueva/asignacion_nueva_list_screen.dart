@@ -4,7 +4,7 @@ import 'package:core_financiero_app/src/domain/repository/solicitudes_credito/ni
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/ni/cubit/solicitudes_by_estado_ni/solicitudes_by_estado_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/error_state_view.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
@@ -155,7 +155,7 @@ class _AsignacionNuevaListViewState extends State<_AsignacionNuevaListView> {
                 Status.inProgress => const ModernLoadingWidget(
                     message: 'Cargando solicitudes por asignar...',
                   ),
-                Status.error => OnErrorWidget(
+                Status.error => ErrorStateView(
                     errorMsg: state.errorMsg,
                     onPressed: () {
                       context

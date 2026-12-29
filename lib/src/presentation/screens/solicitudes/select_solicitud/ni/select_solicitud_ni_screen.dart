@@ -16,7 +16,7 @@ import 'package:core_financiero_app/src/presentation/screens/solicitudes/ni/crea
 import 'package:core_financiero_app/src/presentation/screens/solicitudes/ni/rechazar_solicitud/rechazar_solicitud_screen_ni.dart';
 import 'package:core_financiero_app/src/presentation/screens/solicitudes/represtamo_add_user_cedula_screen.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dialogs/success_clay_widget.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/error_state_view.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/module_entry_card.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/module_tile_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
@@ -116,14 +116,14 @@ class SelectSolicitudScreenNi extends StatelessWidget {
 
                     // isUploadingForms: true,
                   ),
-                OnEnviarSolicitudWhenIsdoneError() => OnErrorWidget(
+                OnEnviarSolicitudWhenIsdoneError() => ErrorStateView(
                     errorMsg: state.msgError,
                     onPressed: () => sincronizar(
                       context.read<EnviarSolicitudWhenIsdoneCubit>(),
                     ),
                   ),
                 OnEnviarSolicitudWhenIsdonePendingVerification() =>
-                  OnErrorWidget(
+                  ErrorStateView(
                     areUnsentKivaForms: state.unsentKivaForms.isNotEmpty,
                     unsentKivaForms: state.unsentKivaForms,
                     areUnsentCedulas: state.unsentCedulas.isNotEmpty,

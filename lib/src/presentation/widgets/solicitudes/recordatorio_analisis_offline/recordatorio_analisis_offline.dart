@@ -61,7 +61,7 @@ class BotonIrAnalisisOffline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomOutLineButton(
-      text: 'Ir a análisis',
+      text: 'Ir a análisis offline',
       color: RedesignColors.teal,
       textColor: RedesignColors.teal,
       borderRadius: 12,

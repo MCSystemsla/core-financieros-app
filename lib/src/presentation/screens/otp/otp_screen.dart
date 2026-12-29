@@ -2,7 +2,7 @@ import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/domain/repository/auth/auth_repository.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/cards/otp_token_card/otp_token_card.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/error_state_view.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,7 +37,7 @@ class OtpScreen extends StatelessWidget {
                     duration: const Duration(milliseconds: 250),
                     child: switch (state.status) {
                       Status.inProgress => const _OtpLoadingView(),
-                      Status.error => OnErrorWidget(
+                      Status.error => ErrorStateView(
                           errorMsg: state.errorMsg,
                           onPressed: () {
                             context.read<OtpCubit>().generateOTP();
