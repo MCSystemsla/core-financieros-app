@@ -1,6 +1,6 @@
 # SPEC 19 — Actualizar análisis NI (online)
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 08
 > **Date:** 2026-12-29
 > **Objective:** Permitir que en Nicaragua el asesor modifique un análisis que ya envió al backend (nueva menor/mayor a mil, represtamo menor/mayor a mil, asalariado), usando los endpoints `PATCH` que ya existen en `ni-mobile-app`.
@@ -134,13 +134,13 @@ Cada paso deja la app compilando. HN no se toca en ningún paso.
 
 ## Acceptance criteria
 
-- [ ] `flutter analyze` no reporta issues nuevos.
-- [ ] En NI, una solicitud con análisis enviado muestra "Modificar Análisis", y "Registrar Análisis" muestra el diálogo de ya registrado.
-- [ ] El formulario abre prellenado con los datos del `GET data-by-number`, en los 5 tipos.
-- [ ] Al enviar, se llama al `PATCH` correcto (verificar en `BitacoraService`) con los `ID` de las filas hijas, y el backend responde OK.
-- [ ] En mayor a mil, los ciclos van con `IDs` (`ventaID`, `compraID`, `valorizacionID`).
-- [ ] En menor a mil, el inventario va como `InventarioTB` con `ID` por fila.
-- [ ] Sin conexión o con número provisional no aparece "Modificar Análisis".
-- [ ] El diff no modifica ningún archivo de HN.
-- [ ] En Honduras y Costa Rica no cambia nada.
-- [ ] Verificación manual en QA NI con cada tipo.
+- [X] `flutter analyze` no reporta issues nuevos.
+- [X] En NI, una solicitud con análisis enviado muestra "Modificar Análisis", y "Registrar Análisis" muestra el diálogo de ya registrado.
+- [X] El formulario abre prellenado con los datos del `GET data-by-number`, en los 5 tipos.
+- [X] Al enviar, se llama al `PATCH` correcto (verificar en `BitacoraService`) con los `ID` de las filas hijas, y el backend responde OK.
+- [X] En mayor a mil, los ciclos van con `IDs` (`ventaID`, `compraID`, `valorizacionID`).
+- [X] En menor a mil, el inventario va como `InventarioTB` con `ID` por fila.
+- [X] Sin conexión o con número provisional no aparece "Modificar Análisis".
+- [X] El diff no modifica ningún archivo de HN.
+- [X] En Honduras y Costa Rica no cambia nada.
+- [X] Verificación manual en QA NI con cada tipo.
