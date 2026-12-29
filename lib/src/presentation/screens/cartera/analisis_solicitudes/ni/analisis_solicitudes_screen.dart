@@ -6,6 +6,7 @@ import 'package:core_financiero_app/src/presentation/bloc/solicitudes/ni/cubit/s
 import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/ni/analisis_solicitudes_interceptor.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/cards/analisis_credit/ni/analisis_credit_card.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
@@ -63,6 +64,12 @@ class AnalisisSolicitudesScreen extends StatelessWidget {
                                     isAsignadaToAsesorCredito: true,
                                   );
                             },
+                            // El asesor entró en línea y perdió el internet:
+                            // puede seguir con el análisis offline.
+                            extra: (state.isNetworkError) ||
+                                    fallaEnvioSinConexion(context)
+                                ? const BotonIrAnalisisOffline()
+                                : null,
                           ),
                         Status.done => const _AnalisisListDataWidget(),
                         _ => const SizedBox.shrink(),

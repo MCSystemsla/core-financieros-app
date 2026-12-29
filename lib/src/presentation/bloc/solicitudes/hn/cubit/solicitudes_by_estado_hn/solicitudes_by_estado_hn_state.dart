@@ -15,6 +15,10 @@ class SolicitudesByEstadoHnState extends Equatable {
   final bool isNombreCompletoFilter;
   final int pagina;
   final bool isLoadingMore;
+
+  /// `true` cuando el último [Status.error] fue por falta de conexión o
+  /// timeout (no un rechazo del backend).
+  final bool isNetworkError;
   const SolicitudesByEstadoHnState({
     this.status = Status.notStarted,
     this.errorMsg = '',
@@ -29,6 +33,7 @@ class SolicitudesByEstadoHnState extends Equatable {
     this.nombreCompleto = '',
     this.pagina = 1,
     this.isLoadingMore = false,
+    this.isNetworkError = false,
   });
 
   @override
@@ -46,6 +51,7 @@ class SolicitudesByEstadoHnState extends Equatable {
         nombreCompleto,
         pagina,
         isLoadingMore,
+        isNetworkError,
       ];
 
   SolicitudesByEstadoHnState copyWith({
@@ -62,6 +68,7 @@ class SolicitudesByEstadoHnState extends Equatable {
     bool? isNombreCompletoFilter,
     int? pagina,
     bool? isLoadingMore,
+    bool? isNetworkError,
   }) {
     return SolicitudesByEstadoHnState(
       status: status ?? this.status,
@@ -81,6 +88,7 @@ class SolicitudesByEstadoHnState extends Equatable {
           isNombreCompletoFilter ?? this.isNombreCompletoFilter,
       pagina: pagina ?? this.pagina,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      isNetworkError: isNetworkError ?? this.isNetworkError,
     );
   }
 }

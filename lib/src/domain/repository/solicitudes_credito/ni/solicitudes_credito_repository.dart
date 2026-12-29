@@ -823,12 +823,12 @@ class SolicitudCreditoRepositoryImpl implements SolicitudesCreditoRepository {
       final resp = await _api.request(endpoint: endpoint);
       if (resp['statusCode'] != 200) {
         _logger.e(resp);
-        final (errorMsg, _) = getErrorMessage(
+        final (errorMsg, status) = getErrorMessage(
           resp,
           errorMsg:
               'Tienes problemas de conexión. Revisa tu conexión a internet.',
         );
-        throw AppException(optionalMsg: errorMsg);
+        throw AppException(optionalMsg: errorMsg, status: status);
       }
       final data = SolicitudByEstado.fromJson(resp);
       return data;
@@ -845,12 +845,12 @@ class SolicitudCreditoRepositoryImpl implements SolicitudesCreditoRepository {
       final resp = await _api.request(endpoint: endpoint);
       if (resp['statusCode'] != 200) {
         _logger.e(resp);
-        final (errorMsg, _) = getErrorMessage(
+        final (errorMsg, status) = getErrorMessage(
           resp,
           errorMsg:
               'Tienes problemas de conexión. Revisa tu conexión a internet.',
         );
-        throw AppException(optionalMsg: errorMsg);
+        throw AppException(optionalMsg: errorMsg, status: status);
       }
       final data = resp['data']?['ID'] as int?;
       return data;
