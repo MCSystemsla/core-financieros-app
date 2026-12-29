@@ -2,6 +2,7 @@
 
 import 'package:animate_do/animate_do.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
+import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/src/config/helpers/snackbar/custom_snackbar.dart';
 import 'package:core_financiero_app/src/config/local_storage/local_storage.dart';
 import 'package:core_financiero_app/src/domain/repository/analisis/ni/analisis_repository.dart';
@@ -9,6 +10,10 @@ import 'package:core_financiero_app/src/domain/repository/solicitudes_credito/ni
 import 'package:core_financiero_app/src/presentation/bloc/analisis/ni/analisis_checks/analisis_checks_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/analisis/ni/cerrar_analisis/cerrar_analisis_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
+import 'package:core_financiero_app/src/datasource/flavor/flavor.dart';
+import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.dart';
+import 'package:core_financiero_app/src/presentation/bloc/internet_connection/internet_connection_cubit.dart';
+import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/ni/actualizar_analisis/actualizar_analisis_ni_interceptor.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/ni/cubit/rechazar_solicitud/rechazar_solicitud_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/analisis_interceptor_by_flavor.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/hn/imagenes_negocio/imagenes_negocio_hn_screen.dart';
@@ -118,6 +123,25 @@ class SelectTypeAnalisisModalSheetNiWidget extends StatelessWidget {
                   'Imagenes del negocio': state.tieneFotoNegocio,
                   'Fiadores': state.tieneFiadores,
                 };
+                // "Modificar Análisis" (SPEC 19): solo Nicaragua (Costa Rica
+                // comparte este sheet), en línea, con número real y con el
+                // análisis ya enviado. Un análisis cerrado pasa a estado
+                // CERRADA y sale de esta lista (solo muestra AUT); si se cerró
+                // desde este mismo sheet, también se oculta.
+                final isConnected =
+                    context.watch<InternetConnectionCubit>().state.isConnected;
+                final analisisCerrado =
+                    context.watch<CerrarAnalisisNiCubit>().state.status ==
+                        Status.done;
+                bool muestraModificar(AnalisisChecksNiState state) =>
+                    global<FlavorCubit>().state.flavor == Flavor.nicaragua &&
+                    isConnected &&
+                    (int.tryParse(numeroSolicitud) ?? -1) >= 0 &&
+                    tipoSolicitud != null &&
+                    tipoSolicitud !=
+                        AnalisisSolicitudesInterceptorType.grupal &&
+                    state.tieneAnalisis &&
+                    !analisisCerrado;
                 return ListView(
                   controller: controller,
                   children: [
@@ -168,6 +192,31 @@ class SelectTypeAnalisisModalSheetNiWidget extends StatelessWidget {
                         );
                       },
                     ),
+                    if (muestraModificar(state))
+                      SelectableCardItem(
+                        userHaveDataAlready: false,
+                        isLoading: state.status == Status.inProgress,
+                        icon: Icons.edit,
+                        color: const Color(0xff1554F6),
+                        title: 'Modificar Analisis',
+                        subtitle: 'Modificar analisis de crédito',
+                        onTap: () {
+                          context.pop();
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ActualizarAnalisisNiInterceptor(
+                                type: tipoSolicitud!,
+                                numeroSolicitud: int.parse(numeroSolicitud),
+                                title: title,
+                                subtitle: subtitle,
+                                description: description,
+                                index: index,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     SelectableCardItem(
                       userHaveDataAlready: state.tienePlanInversion,
                       isLoading: state.status == Status.inProgress,
