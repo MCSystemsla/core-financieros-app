@@ -4,6 +4,7 @@ import 'package:core_financiero_app/src/datasource/analisis/hn/analisis_asalaria
 import 'package:core_financiero_app/src/datasource/analisis/hn/analisis_menor_mil.dart';
 import 'package:core_financiero_app/src/datasource/analisis/hn/analisis_nueva_mayor_a_mil_hn.dart';
 import 'package:core_financiero_app/src/datasource/analisis/hn/analisis_represtamo_hn.dart';
+import 'package:core_financiero_app/src/datasource/analisis/ni/actualizar/actualizar_analisis_ni_request.dart';
 import 'package:core_financiero_app/src/datasource/analisis/ni/fiadores/analisis_fiador_ni.dart';
 
 /// Campos que el backend de Nicaragua ya no acepta en los análisis.
@@ -147,4 +148,123 @@ class CreateAnalisisFiadorEndpointNi extends Endpoint {
       };
   @override
   Map<String, dynamic> get body => analisisFiadorNi.toJson();
+}
+
+/// Lee el análisis guardado para prellenar el formulario de actualizar.
+///
+/// Misma ruta que usa Honduras, pero con clase propia para no tocar HN.
+/// [tipoSolicitud] es `NUEVAMENOR`, `REPRESTAMO` o `ASALARIADO` (el backend
+/// convierte `ASALARIADO` a `ASAL`). El backend decide menor o mayor a mil por
+/// el monto actual de la solicitud.
+class GetAnalisisDataNiEndpoint extends Endpoint {
+  final int numeroSolicitud;
+  final String tipoSolicitud;
+
+  GetAnalisisDataNiEndpoint({
+    required this.numeroSolicitud,
+    required this.tipoSolicitud,
+  });
+
+  @override
+  Method get method => Method.get;
+
+  @override
+  String get path => '/cartera/solicitudes/general/analisis/data-by-number';
+
+  @override
+  Map<String, String> get headers => {
+        'Authorization': 'Bearer ${LocalStorage().jwt}',
+      };
+
+  @override
+  Map<String, dynamic> get queryParameters => {
+        'database': LocalStorage().database,
+        'NumeroSolicitud': numeroSolicitud.toString(),
+        'TipoSolicitud': tipoSolicitud,
+      };
+}
+
+/// Base de los `PATCH` de actualización de análisis NI. No envía
+/// `UsuarioModificacion`/`MaquinaModificacion` (los inyecta el backend) y quita
+/// los campos que NI ya no acepta, igual que en los `POST`.
+abstract class _ActualizarAnalisisNiEndpoint extends Endpoint {
+  Map<String, dynamic> get cuerpo;
+
+  @override
+  Method get method => Method.patch;
+
+  @override
+  Map<String, String> get headers => {
+        'Authorization': 'Bearer ${LocalStorage().jwt}',
+      };
+
+  @override
+  Map<String, dynamic> get body => _sinCamposEliminados(cuerpo);
+}
+
+class ActualizarAnalisisMenorMilNuevaNiEndpoint
+    extends _ActualizarAnalisisNiEndpoint {
+  final ActualizarAnalisisMenorMilNiRequest request;
+
+  ActualizarAnalisisMenorMilNuevaNiEndpoint({required this.request})
+      : assert(!request.esReprestamo);
+
+  @override
+  String get path => '/cartera/analisis/nueva-menor/menor-mil';
+
+  @override
+  Map<String, dynamic> get cuerpo => request.toJson();
+}
+
+class ActualizarAnalisisMenorMilReprestamoNiEndpoint
+    extends _ActualizarAnalisisNiEndpoint {
+  final ActualizarAnalisisMenorMilNiRequest request;
+
+  ActualizarAnalisisMenorMilReprestamoNiEndpoint({required this.request})
+      : assert(request.esReprestamo);
+
+  @override
+  String get path => '/cartera/analisis/represtamo/menor-mil';
+
+  @override
+  Map<String, dynamic> get cuerpo => request.toJson();
+}
+
+class ActualizarAnalisisNuevaMayorMilNiEndpoint
+    extends _ActualizarAnalisisNiEndpoint {
+  final ActualizarAnalisisNuevaMayorMilNiRequest request;
+
+  ActualizarAnalisisNuevaMayorMilNiEndpoint({required this.request});
+
+  @override
+  String get path => '/cartera/analisis/nueva-menor/mayor-mil';
+
+  @override
+  Map<String, dynamic> get cuerpo => request.toJson();
+}
+
+class ActualizarAnalisisReprestamoNiEndpoint
+    extends _ActualizarAnalisisNiEndpoint {
+  final ActualizarAnalisisReprestamoMayorMilNiRequest request;
+
+  ActualizarAnalisisReprestamoNiEndpoint({required this.request});
+
+  @override
+  String get path => '/cartera/analisis/represtamo/mayor-mil';
+
+  @override
+  Map<String, dynamic> get cuerpo => request.toJson();
+}
+
+class ActualizarAnalisisAsalariadoNiEndpoint
+    extends _ActualizarAnalisisNiEndpoint {
+  final ActualizarAnalisisAsalariadoNiRequest request;
+
+  ActualizarAnalisisAsalariadoNiEndpoint({required this.request});
+
+  @override
+  String get path => '/cartera/analisis/asalariado';
+
+  @override
+  Map<String, dynamic> get cuerpo => request.toJson();
 }
