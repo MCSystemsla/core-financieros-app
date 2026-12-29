@@ -4,7 +4,9 @@ import 'package:core_financiero_app/src/config/helpers/catalogo_sync/catalogo_sy
 import 'package:core_financiero_app/src/config/helpers/orientacion/orientacion_pantalla.dart';
 import 'package:core_financiero_app/src/datasource/flavor/flavor.dart';
 import 'package:core_financiero_app/src/domain/repository/kiva/responses/responses_repository.dart';
+import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/presentation/bloc/biometric/biometric_cubit.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/biometric/biometric_lock_view.dart';
 import 'package:core_financiero_app/src/presentation/bloc/device_storage/device_storage_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/internet_connection/internet_connection_cubit.dart';
@@ -34,6 +36,10 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isChecking = true;
   bool _shouldSync = false;
 
+  /// Ya estaba desbloqueado al montar el Home (p. ej. al volver con `go('/')`):
+  /// no hay diálogo nativo, así que no se muestra la pantalla de bloqueo.
+  final bool _yaDesbloqueado = global<BiometricCubit>().state.isAuthenticated;
+
   @override
   void initState() {
     super.initState();
@@ -51,6 +57,8 @@ class _HomeScreenState extends State<HomeScreen> {
       } catch (_) {
         isAuthenticated = false;
       }
+      // Deja leer "¡Listo! Entrando a MiCrédito…" en la pantalla de bloqueo.
+      if (isAuthenticated) await Future.delayed(BiometricLockView.pausaExito);
     }
 
     if (!mounted) return;
@@ -68,9 +76,19 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final flavor = global<FlavorCubit>().state.flavor;
 
+    if (_isChecking && _yaDesbloqueado) {
+      return const Scaffold(backgroundColor: RedesignColors.background);
+    }
     if (_isChecking) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      // Fondo del diálogo nativo de desbloqueo: la misma pantalla de bloqueo
+      // que se ve si el intento falla, sin botones.
+      return BlocBuilder<BiometricCubit, BiometricState>(
+        bloc: global<BiometricCubit>(),
+        builder: (context, state) => BiometricLockView(
+          fase:
+              state.isAuthenticated ? FaseBloqueo.exito : FaseBloqueo.esperando,
+          metodo: state.metodo,
+        ),
       );
     }
     if (_shouldSync) {
