@@ -41,16 +41,34 @@ class BiometricCubit extends Cubit<BiometricState> {
 
   Future<bool> _runAuthentication() async {
     try {
-      final isAuth = await _biometricAuthService.authenticate();
-      emit(state.copyWith(isAuthenticated: isAuth));
+      final metodo = await _biometricAuthService.metodoDisponible();
+      emit(state.copyWith(metodo: metodo, isAuthenticating: true));
+
+      final resultado = await _biometricAuthService.authenticate();
+      final isAuth = resultado == ResultadoDesbloqueo.exito;
+      emit(state.copyWith(
+        isAuthenticated: isAuth,
+        isAuthenticating: false,
+        ultimoResultado: resultado,
+      ));
 
       return isAuth;
     } catch (e) {
-      emit(state.copyWith(isAuthenticated: false, isBiometricAvailable: false));
+      emit(state.copyWith(
+        isAuthenticated: false,
+        isBiometricAvailable: false,
+        isAuthenticating: false,
+        ultimoResultado: ResultadoDesbloqueo.fallo,
+      ));
 
       return false;
     }
   }
+
+  /// Si el teléfono ya tiene PIN, patrón, contraseña o biometría. Sirve para
+  /// detectar, sin abrir el diálogo, que el asesor activó el bloqueo.
+  Future<bool> dispositivoTieneBloqueo() =>
+      _biometricAuthService.dispositivoTieneBloqueo();
 
   void _navigateToBiometricAuthScreen(BuildContext context) {
     if (_isRetryScreenVisible) return;
@@ -63,6 +81,7 @@ class BiometricCubit extends Cubit<BiometricState> {
 
   void deactivateBiometricAuth() {
     _biometricAuthService.invalidateAvailabilityCache();
-    emit(state.copyWith(isAuthenticated: false));
+    _isRetryScreenVisible = false;
+    emit(const BiometricState());
   }
 }
