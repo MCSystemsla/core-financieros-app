@@ -11,6 +11,7 @@ import 'package:core_financiero_app/src/presentation/widgets/pop_up/exit_confirm
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/sending_status_view.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -38,6 +39,7 @@ class _SendingFormWidgetHNState extends State<SendingFormWidgetHN> {
       cedula,
       TypeForm.nueva,
     );
+    final sinConexion = fallaEnvioSinConexion(context);
     return BlocConsumer<SolicitudNuevaMenorHnCubit, SolicitudNuevaMenorHnState>(
       listener: (context, state) {
         if (state.status == Status.done) {
@@ -163,6 +165,11 @@ class _SendingFormWidgetHNState extends State<SendingFormWidgetHN> {
                     'Guardamos la solicitud en el dispositivo, puedes reintentar sin perder los datos.',
                 errorDetail: state.errorMsg,
                 value: state.numeroSolicitud,
+                // Falló por falta de conexión: el análisis se puede llenar
+                // offline mientras tanto (solicitud sin número).
+                extra: sinConexion
+                    ? recordatorioAnalisisOfflineNota(margin: EdgeInsets.zero)
+                    : null,
                 actions: [
                   CustomElevatedButton(
                     text: 'Reintentar envío',
@@ -173,6 +180,7 @@ class _SendingFormWidgetHNState extends State<SendingFormWidgetHN> {
                           .createSolicitudNuevaMenor();
                     },
                   ),
+                  if (sinConexion) const BotonIrAnalisisOffline(),
                   CustomOutLineButton(
                     text: 'Volver',
                     color: RedesignColors.border,

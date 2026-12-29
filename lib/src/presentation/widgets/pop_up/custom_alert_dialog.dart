@@ -18,6 +18,8 @@ class CustomAlertDialog extends OdsDialog {
     required this.context,
     required this.title,
     this.subtitle = '',
+    this.descripcion,
+    this.accionSecundaria,
   }) : super(
           title: title,
           subtitle: subtitle,
@@ -26,9 +28,25 @@ class CustomAlertDialog extends OdsDialog {
   final VoidCallback? onDone;
   final BuildContext context;
 
+  /// Contenido extra bajo el título (p. ej. un recordatorio).
+  final Widget? descripcion;
+
+  /// Botón extra, a la izquierda de "Ok".
+  final AccionDialog? accionSecundaria;
+
+  @override
+  Widget? description(BuildContext context) => descripcion;
+
   @override
   List<CustomElevatedButton>? actions(BuildContext context) {
+    final secundaria = accionSecundaria;
     return [
+      if (secundaria != null)
+        CustomElevatedButton(
+          text: secundaria.texto,
+          color: secundaria.color,
+          onPressed: secundaria.onPressed,
+        ),
       CustomElevatedButton(
         text: 'Ok'.tr(),
         color: AppColors.getPrimaryColor(),
@@ -51,4 +69,17 @@ class CustomAlertDialog extends OdsDialog {
       dialogType: dialogType,
     );
   }
+}
+
+/// Botón extra de [CustomAlertDialog].
+class AccionDialog {
+  const AccionDialog({
+    required this.texto,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final String texto;
+  final Color color;
+  final VoidCallback onPressed;
 }

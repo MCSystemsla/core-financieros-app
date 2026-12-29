@@ -4,6 +4,7 @@ import 'package:core_financiero_app/src/datasource/image_asset/image_asset.dart'
 import 'package:core_financiero_app/src/datasource/solicitudes/hn/solicitudes/asalariado/local_db/solicitudes_hn_box_service.dart';
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/solicitudes/hn/cubit/solicitud_aslariado_hn_cubit.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:core_financiero_app/src/presentation/screens/solicitudes/ni/crear_solicitud_screen.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/exit_confirmation_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custom_outline_button.dart';
@@ -45,6 +46,9 @@ class _AsalariadoSendingFormWidgetState
     );
     final subeCedula =
         widget.isUserSelectUpdateImage || !widget.tieneFotoCedula;
+    // Recordatorio y "Ir a análisis" solo si el envío falla sin conexión y el
+    // país tiene análisis de solicitudes sin número.
+    final sinConexion = fallaEnvioSinConexion(context);
 
     return BlocConsumer<SolicitudAslariadoHnCubit, SolicitudAslariadoHnState>(
       listener: (context, state) {
@@ -165,6 +169,11 @@ class _AsalariadoSendingFormWidgetState
                     'Guardamos la solicitud en el dispositivo, puedes reintentar sin perder los datos.',
                 errorDetail: state.errorMsg,
                 value: state.numeroSolicitud,
+                // Falló por falta de conexión: el análisis se puede llenar
+                // offline mientras tanto (solicitud sin número).
+                extra: sinConexion
+                    ? recordatorioAnalisisOfflineNota(margin: EdgeInsets.zero)
+                    : null,
                 actions: [
                   CustomElevatedButton(
                     text: 'Reintentar envío',
@@ -175,6 +184,7 @@ class _AsalariadoSendingFormWidgetState
                           .createSolicitudAsalariado();
                     },
                   ),
+                  if (sinConexion) const BotonIrAnalisisOffline(),
                   CustomOutLineButton(
                     text: 'Volver',
                     color: RedesignColors.border,

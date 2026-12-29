@@ -14,6 +14,7 @@ import 'package:core_financiero_app/src/presentation/widgets/home/home_items_wid
 import 'package:core_financiero_app/src/presentation/widgets/home/low_storage_warning/low_storage_warning_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/home/navidad/nevada_navidena_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/home/pendientes_telefono/pendientes_telefono_aviso.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/alert/no_images_kivas_on_history_alert.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dialogs/download_catalogos_dialog_hn.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dialogs/downsloading_catalogos_widget.dart';
@@ -211,6 +212,7 @@ class _HomeContenidoState extends State<_HomeContenido>
                         child: Column(
                           children: [
                             PendientesTelefonoAviso(),
+                            RecordatorioAnalisisOfflineCard(),
                             Expanded(child: HomeItemsWidget()),
                           ],
                         ),
@@ -222,6 +224,7 @@ class _HomeContenidoState extends State<_HomeContenido>
                   children: [
                     HomeBannerWidget(),
                     PendientesTelefonoAviso(),
+                    RecordatorioAnalisisOfflineCard(),
                     Expanded(
                       child: HomeItemsWidget(),
                     ),

@@ -14,6 +14,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/progress/mic
 import 'package:core_financiero_app/src/presentation/widgets/shared/search/sheet_search_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/hn/represtamo/represtamo_sending_form_widget.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -290,6 +291,8 @@ class _ReprestamoFormHn5State extends State<ReprestamoFormHn5>
                       context: context,
                       title:
                           'No tienes conexión a internet, La solicitud se a guardado de manera local',
+                      descripcion: recordatorioAnalisisOfflineNota(),
+                      accionSecundaria: accionIrAnalisisOffline(context),
                       onDone: () => context.pushReplacement('/solicitudes'),
                     ).showDialog(context, dialogType: DialogType.infoReverse);
                     return;

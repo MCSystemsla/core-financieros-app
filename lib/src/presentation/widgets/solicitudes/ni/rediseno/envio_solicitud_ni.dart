@@ -6,6 +6,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/cust
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/sending_progress_view.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/sending_status_view.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,6 +40,7 @@ class EnvioSolicitudNiView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sinConexion = fallaEnvioSinConexion(context);
     return Scaffold(
       backgroundColor: RedesignColors.background,
       appBar: AppBar(
@@ -112,12 +114,18 @@ class EnvioSolicitudNiView extends StatelessWidget {
             message: 'Los datos siguen en el formulario. Puedes reintentar o '
                 'regresar para revisarlos.',
             errorDetail: mensajeError,
+            // Falló por falta de conexión (solo NI, no CR): el análisis se
+            // puede llenar offline mientras tanto (solicitud sin número).
+            extra: sinConexion
+                ? recordatorioAnalisisOfflineNota(margin: EdgeInsets.zero)
+                : null,
             actions: [
               CustomElevatedButton(
                 text: 'Reintentar',
                 color: RedesignColors.green,
                 onPressed: onReintentar,
               ),
+              if (sinConexion) const BotonIrAnalisisOffline(),
               CustomOutLineButton(
                 text: 'Regresar al formulario',
                 color: RedesignColors.border,

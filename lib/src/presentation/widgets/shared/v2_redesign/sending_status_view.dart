@@ -28,6 +28,9 @@ class SendingStatusView extends StatelessWidget {
   final String? errorDetail;
   final List<Widget> actions;
 
+  /// Contenido extra bajo el detalle del error (p. ej. un recordatorio).
+  final Widget? extra;
+
   /// Dispara [CelebrationBurst] (confeti + haptic) al mostrarse. Si es null se
   /// deduce del [artTint]: el estado de exito de todas las pantallas de envio
   /// usa `RedesignColors.greenTint`, asi no hay que tocar cada pantalla.
@@ -45,6 +48,7 @@ class SendingStatusView extends StatelessWidget {
     this.errorDetail,
     this.actions = const [],
     this.celebrate,
+    this.extra,
   });
 
   @override
@@ -125,6 +129,10 @@ class SendingStatusView extends StatelessWidget {
         if (errorDetail != null && errorDetail!.trim().isNotEmpty) ...[
           const Gap(20),
           _ErrorDetailBox(message: errorDetail!),
+        ],
+        if (extra != null) ...[
+          const Gap(14),
+          extra!,
         ],
         const Spacer(),
         if (showFolio) ...[

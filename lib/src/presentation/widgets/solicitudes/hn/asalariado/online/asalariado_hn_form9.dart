@@ -22,6 +22,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/sea
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/hn/asalariado/asalariado_sending_form_widget.dart';
 import 'package:core_financiero_app/src/utils/extensions/date/date_extension.dart';
 import 'package:core_financiero_app/src/utils/extensions/double/double_extension.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -500,6 +501,8 @@ class _AsalariadoHnForm9State extends State<AsalariadoHnForm9>
                           context: context,
                           title:
                               'No tienes conexion a internet, La solicitud se a guardado de manera local',
+                          descripcion: recordatorioAnalisisOfflineNota(),
+                          accionSecundaria: accionIrAnalisisOffline(context),
                           onDone: () => context.pushReplacement('/solicitudes'),
                         ).showDialog(context,
                             dialogType: DialogType.infoReverse);

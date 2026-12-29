@@ -16,6 +16,7 @@ import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/redi
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/navegacion_solicitud_ni.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/rediseno_solicitud_ni.dart';
 import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -235,6 +236,8 @@ class _ReprestamoOfflineForm5State extends State<ReprestamoOfflineForm5>
                         context: context,
                         title:
                             'No tienes conexion a internet, La solicitud se a guardado de manera local',
+                        descripcion: recordatorioAnalisisOfflineNota(),
+                        accionSecundaria: accionIrAnalisisOffline(context),
                         onDone: () => context.pushReplacement('/solicitudes'),
                       ).showDialog(context, dialogType: DialogType.infoReverse);
                       return;

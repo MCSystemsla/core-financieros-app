@@ -1,5 +1,6 @@
 import 'package:core_financiero_app/src/presentation/screens/cartera/kiva/offline_form_screen.dart';
 import 'package:core_financiero_app/src/presentation/screens/screens.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/solicitudes_by_flavor_interceptor.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +12,12 @@ final router = GoRouter(
     GoRoute(
       path: '/',
       builder: (context, state) => const HomeScreen(),
+      routes: [
+        GoRoute(
+          path: rutaAnalisisOffline.substring(1),
+          builder: (context, state) => const AnalisisOfflineRutaScreen(),
+        ),
+      ],
     ),
     GoRoute(
       path: '/solicitudes',

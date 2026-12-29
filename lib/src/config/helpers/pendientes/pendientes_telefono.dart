@@ -55,10 +55,7 @@ class PendientesTelefono {
     final userId = LocalStorage().userId;
     final esHn = flavor == Flavor.honduras;
 
-    final solicitudes = _seguro(
-      () => esHn ? _solicitudesHn() : _solicitudesNi(),
-      porDefecto: 0,
-    );
+    final solicitudes = contarSolicitudes(flavor);
     final fiadores = _seguro(
       () => esHn ? _fiadoresHn(userId) : _fiadoresNi(userId),
       porDefecto: const <int, int>{},
@@ -79,6 +76,13 @@ class PendientesTelefono {
       kiva: kiva,
     );
   }
+
+  /// Solo las solicitudes offline terminadas y sin enviar (mismo criterio que
+  /// [solicitudes]). Nunca lanza.
+  static int contarSolicitudes(Flavor flavor) => _seguro(
+        () => flavor == Flavor.honduras ? _solicitudesHn() : _solicitudesNi(),
+        porDefecto: 0,
+      );
 
   /// Eventos que pueden cambiar el conteo (cualquier cambio en las tablas que
   /// se cuentan). Pueden llegar muchos seguidos: conviene agruparlos.
