@@ -48,6 +48,10 @@ class SelectTypeAnalisisModalSheetNiWidget extends StatelessWidget {
   final String tipoSolicitudString;
   final bool esGrupal;
 
+  /// Se llama cuando "Modificar Análisis" termina con éxito, para refrescar
+  /// la lista (SPEC 19).
+  final VoidCallback? onAnalisisActualizado;
+
   const SelectTypeAnalisisModalSheetNiWidget({
     super.key,
     required this.index,
@@ -63,6 +67,7 @@ class SelectTypeAnalisisModalSheetNiWidget extends StatelessWidget {
     this.monto = '0',
     this.tipoSolicitudString = '',
     this.esGrupal = false,
+    this.onAnalisisActualizado,
   });
 
   @override
@@ -200,21 +205,22 @@ class SelectTypeAnalisisModalSheetNiWidget extends StatelessWidget {
                         color: const Color(0xff1554F6),
                         title: 'Modificar Analisis',
                         subtitle: 'Modificar analisis de crédito',
-                        onTap: () {
+                        onTap: () async {
+                          final navigator = Navigator.of(context);
                           context.pop();
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ActualizarAnalisisNiInterceptor(
-                                type: tipoSolicitud!,
-                                numeroSolicitud: int.parse(numeroSolicitud),
-                                title: title,
-                                subtitle: subtitle,
-                                description: description,
-                                index: index,
-                              ),
+                          final actualizado = await navigator.push(
+                            ActualizarAnalisisNiInterceptor.route(
+                              type: tipoSolicitud!,
+                              numeroSolicitud: int.parse(numeroSolicitud),
+                              title: title,
+                              subtitle: subtitle,
+                              description: description,
+                              index: index,
                             ),
                           );
+                          if (actualizado == true) {
+                            onAnalisisActualizado?.call();
+                          }
                         },
                       ),
                     SelectableCardItem(

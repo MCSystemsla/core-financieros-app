@@ -24,6 +24,43 @@ String tipoSolicitudDataNi(AnalisisSolicitudesInterceptorType type) =>
 /// `switch` que `AnalisisSolicitudesInterceptor`: represtamo menor a mil
 /// usa la pantalla de menor a mil, y grupal no aplica.
 class ActualizarAnalisisNiInterceptor extends StatelessWidget {
+  /// Nombre de la ruta con la que el sheet abre el flujo; la pantalla de envío
+  /// lo usa para volver a la lista.
+  static const routeName = 'actualizar-analisis-ni';
+
+  /// Ruta del flujo. Hace `pop(true)` cuando el análisis se actualizó, para
+  /// que quien la abrió refresque la lista.
+  static Route<bool> route({
+    required AnalisisSolicitudesInterceptorType type,
+    required int numeroSolicitud,
+    required String title,
+    required String subtitle,
+    required String description,
+    required int index,
+  }) =>
+      MaterialPageRoute<bool>(
+        settings: const RouteSettings(name: routeName),
+        builder: (_) => ActualizarAnalisisNiInterceptor(
+          type: type,
+          numeroSolicitud: numeroSolicitud,
+          title: title,
+          subtitle: subtitle,
+          description: description,
+          index: index,
+        ),
+      );
+
+  /// Cierra el formulario y el envío, y vuelve a la lista con `true`.
+  static void volverALista(BuildContext context) {
+    final navigator = Navigator.of(context);
+    var hayRuta = false;
+    navigator.popUntil((route) {
+      hayRuta = route.settings.name == routeName;
+      return hayRuta || route.isFirst;
+    });
+    if (hayRuta) navigator.pop(true);
+  }
+
   final AnalisisSolicitudesInterceptorType type;
   final int numeroSolicitud;
   final String title;

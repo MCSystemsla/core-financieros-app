@@ -194,6 +194,11 @@ class _AnalisisListDataWidgetState extends State<_AnalisisListDataWidget> {
           monto: solicitud.monto ?? '0',
           subtitle: solicitud.nombreCompleto ?? 'N/A',
           description: solicitud.monto?.toCurrencyString() ?? 'N/A',
+          onAnalisisActualizado: () =>
+              context.read<SolicitudesByEstadoNiCubit>().getSolicitudesByEstado(
+                    estadoCredito: EstadoCredito.asignada,
+                    isAsignadaToAsesorCredito: true,
+                  ),
         );
       },
     );

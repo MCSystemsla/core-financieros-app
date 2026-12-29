@@ -27,6 +27,9 @@ class AnalisisCreditCard extends StatelessWidget {
   /// Monto de la AUT: decide si el análisis de un borrador sin número sigue
   /// sirviendo al vincularlo (SPEC 08).
   final String monto;
+
+  /// Se llama cuando el análisis se modificó desde el sheet (SPEC 19).
+  final VoidCallback? onAnalisisActualizado;
   const AnalisisCreditCard({
     super.key,
     required this.index,
@@ -42,6 +45,7 @@ class AnalisisCreditCard extends StatelessWidget {
     this.tipoPersonaCodigo = '',
     this.esGrupal = false,
     this.monto = '0',
+    this.onAnalisisActualizado,
   });
 
   static const _staggerGroupSize = 8;
@@ -73,6 +77,7 @@ class AnalisisCreditCard extends StatelessWidget {
         cedulaCliente: cedulaCliente,
         tipoPersonaCodigo: tipoPersonaCodigo,
         esGrupal: esGrupal,
+        onAnalisisActualizado: onAnalisisActualizado,
       ),
     );
   }
