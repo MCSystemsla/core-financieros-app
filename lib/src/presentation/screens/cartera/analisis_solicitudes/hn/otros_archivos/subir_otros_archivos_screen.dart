@@ -9,6 +9,7 @@ import 'package:core_financiero_app/src/presentation/widgets/analisis_solicitude
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
 import 'package:dismissible_page/dismissible_page.dart';
+import 'package:core_financiero_app/src/config/services/camera/carpeta_publica_foto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -83,6 +84,8 @@ class _SubirOtrosArchivosForm extends StatelessWidget {
     context.pushTransparentRoute(
       CameraCaptureScreen(
         numeroSoicitud: numeroSolicitud,
+        carpeta: CarpetaPublicaFoto.analisis,
+        sellar: true,
         onImageSelected: (image, _) {
           if (image == null) return;
           cubit.addImage(image.path);

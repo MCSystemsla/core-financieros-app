@@ -4,6 +4,7 @@ import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:camera/camera.dart';
 import 'package:core_financiero_app/src/config/helpers/android_version/android_version.dart';
 import 'package:core_financiero_app/src/config/services/camera/camera_service.dart';
+import 'package:core_financiero_app/src/config/services/camera/sello_foto.dart';
 import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/cedula/cedula_capture.dart';
@@ -118,6 +119,9 @@ class _CedulaCaptureScreenState extends State<CedulaCaptureScreen> {
           await CameraService.takeImageAndSaveWithCropped(
         controller: _controller!,
       );
+      // Sello en los tres países; la revisión ya lo muestra.
+      await SelloFoto.aplicar(croppedPath);
+      if (!mounted) return;
       setState(() {
         isLoading = false;
         selectedImage = croppedFile;

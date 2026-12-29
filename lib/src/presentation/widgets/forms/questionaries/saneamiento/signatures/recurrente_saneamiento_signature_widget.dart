@@ -159,8 +159,10 @@ class SubmitSignatureButton extends StatelessWidget {
     final routeCubit = context.read<KivaRouteCubit>();
     final localDbCubit = context.read<SolicitudesPendientesLocalDbCubit>();
 
-    final localSignaturePath =
-        await KivaFile.saveImageSignature(controller: signatureController);
+    final localSignaturePath = await KivaFile.saveImageSignature(
+      controller: signatureController,
+      numeroSoicitud: routeCubit.state.numero,
+    );
 
     _persistAnswersLocally(
       localDbCubit: localDbCubit,
