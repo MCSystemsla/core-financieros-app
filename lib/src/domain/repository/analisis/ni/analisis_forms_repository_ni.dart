@@ -7,6 +7,7 @@ import 'package:core_financiero_app/src/datasource/analisis/hn/analisis_menor_mi
 import 'package:core_financiero_app/src/datasource/analisis/hn/analisis_nueva_mayor_a_mil_hn.dart';
 import 'package:core_financiero_app/src/datasource/analisis/hn/analisis_represtamo_hn.dart';
 import 'package:core_financiero_app/src/datasource/analisis/hn/fiadores/crear_fiadores_response_hn.dart';
+import 'package:core_financiero_app/src/datasource/analisis/ni/actualizar/actualizar_analisis_ni_request.dart';
 import 'package:core_financiero_app/src/datasource/analisis/ni/fiadores/analisis_fiador_ni.dart';
 import 'package:core_financiero_app/src/domain/exceptions/app_exception.dart';
 import 'package:core_financiero_app/src/domain/repository/analisis/ni/endpoint/analisis_forms_endpoint_ni.dart';
@@ -39,6 +40,30 @@ abstract class AnalisisFormsRepositoryNi {
   });
   Future<CrearFiadorResponseHn> createAnalisisFiador({
     required AnalisisFiadorNi analisisFiadorNi,
+  });
+
+  /// `data` del análisis guardado (`GET .../analisis/data-by-number`). Su forma
+  /// depende del tipo y del monto actual de la solicitud: usar
+  /// `detectarFormaAnalisisNi` antes de leerla con el modelo de cada tipo.
+  /// [tipoSolicitud] es `NUEVAMENOR`, `REPRESTAMO` o `ASALARIADO`.
+  Future<Map<String, dynamic>> getAnalisisData({
+    required int numeroSolicitud,
+    required String tipoSolicitud,
+  });
+  Future<void> actualizarAnalisisNuevaMenorMil({
+    required ActualizarAnalisisMenorMilNiRequest request,
+  });
+  Future<void> actualizarAnalisisReprestamoMenorMil({
+    required ActualizarAnalisisMenorMilNiRequest request,
+  });
+  Future<void> actualizarAnalisisNuevaMayorMil({
+    required ActualizarAnalisisNuevaMayorMilNiRequest request,
+  });
+  Future<void> actualizarAnalisisReprestamoMayorMil({
+    required ActualizarAnalisisReprestamoMayorMilNiRequest request,
+  });
+  Future<void> actualizarAnalisisAsalariado({
+    required ActualizarAnalisisAsalariadoNiRequest request,
   });
 }
 
@@ -133,6 +158,90 @@ class AnalisisFormsRepositoryNiImpl extends AnalisisFormsRepositoryNi {
         throw AppException(optionalMsg: errorMsg.toString(), status: status);
       }
       return CrearFiadorResponseHn.fromJson(resp);
+    } catch (e) {
+      _logger.e(e);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getAnalisisData({
+    required int numeroSolicitud,
+    required String tipoSolicitud,
+  }) async {
+    final endpoint = GetAnalisisDataNiEndpoint(
+      numeroSolicitud: numeroSolicitud,
+      tipoSolicitud: tipoSolicitud,
+    );
+    try {
+      final resp = await _api.request(endpoint: endpoint);
+      if (resp['statusCode'] != 200) {
+        _logger.i(endpoint.queryParameters);
+        final (errorMsg, status) = getErrorMessage(
+          resp,
+          errorMsg: 'No se pudo cargar el análisis guardado.',
+        );
+        throw AppException(optionalMsg: errorMsg.toString(), status: status);
+      }
+      final data = resp['data'];
+      if (data is! Map) {
+        throw AppException(
+          optionalMsg: 'El análisis de la solicitud $numeroSolicitud no tiene '
+              'datos guardados.',
+        );
+      }
+      return Map<String, dynamic>.from(data);
+    } catch (e) {
+      _logger.e(e);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> actualizarAnalisisNuevaMenorMil({
+    required ActualizarAnalisisMenorMilNiRequest request,
+  }) =>
+      _patch(ActualizarAnalisisMenorMilNuevaNiEndpoint(request: request));
+
+  @override
+  Future<void> actualizarAnalisisReprestamoMenorMil({
+    required ActualizarAnalisisMenorMilNiRequest request,
+  }) =>
+      _patch(ActualizarAnalisisMenorMilReprestamoNiEndpoint(request: request));
+
+  @override
+  Future<void> actualizarAnalisisNuevaMayorMil({
+    required ActualizarAnalisisNuevaMayorMilNiRequest request,
+  }) =>
+      _patch(ActualizarAnalisisNuevaMayorMilNiEndpoint(request: request));
+
+  @override
+  Future<void> actualizarAnalisisReprestamoMayorMil({
+    required ActualizarAnalisisReprestamoMayorMilNiRequest request,
+  }) =>
+      _patch(ActualizarAnalisisReprestamoNiEndpoint(request: request));
+
+  @override
+  Future<void> actualizarAnalisisAsalariado({
+    required ActualizarAnalisisAsalariadoNiRequest request,
+  }) =>
+      _patch(ActualizarAnalisisAsalariadoNiEndpoint(request: request));
+
+  /// Los `PATCH` de NestJS responden `200`; se acepta también `201` por si el
+  /// backend cambia el código. Cualquier otra respuesta lanza [AppException]
+  /// con el mensaje del backend.
+  Future<void> _patch(Endpoint endpoint) async {
+    try {
+      final resp = await _api.request(endpoint: endpoint);
+      final statusCode = resp['statusCode'];
+      if (statusCode != 200 && statusCode != 201) {
+        _logger.i(endpoint.body);
+        final (errorMsg, status) = getErrorMessage(
+          resp,
+          errorMsg: 'El análisis no se actualizó.',
+        );
+        throw AppException(optionalMsg: errorMsg.toString(), status: status);
+      }
     } catch (e) {
       _logger.e(e);
       rethrow;

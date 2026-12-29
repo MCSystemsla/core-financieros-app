@@ -20,6 +20,7 @@ Leyenda: ✅ disponible · ❌ no disponible · 🌐 solo en línea · 🔒 requ
 |---|---|---|---|---|---|
 | Solicitudes y análisis | Solicitudes | ✅ | ✅ | ✅ | — |
 | Solicitudes y análisis | Análisis | ✅ (online y offline) | ✅ (online y offline) | ⚠️ placeholder | — |
+| Solicitudes y análisis | Análisis → Modificar análisis | ✅ 🌐 (nueva menor a mil, asalariado y grupal; represtamo y mayor a mil en proceso) | ✅ 🌐 (los 5 tipos; no grupal) | ❌ | Análisis ya enviado, con número real y no cerrado (SPEC 19 en NI) |
 | Solicitudes y análisis | Análisis → Fiadores | ✅ (online y offline, envío en línea) | ✅ (online y offline, envío en línea) | ❌ | — |
 | Solicitudes y análisis | Análisis → Plan de inversión | ✅ (online y offline, envío en línea) | ✅ (online y offline, envío en línea) | ❌ | — |
 | Solicitudes y análisis | Supervisiones (crédito, riesgo, regional) | ✅ 🌐 | ❌ | ❌ | 🔒 `supervisionDeCredito` |
