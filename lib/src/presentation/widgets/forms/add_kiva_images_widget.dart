@@ -7,6 +7,7 @@ import 'package:core_financiero_app/src/presentation/widgets/forms/upload_image_
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/images_required_popup_dialog.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
 import 'package:dismissible_page/dismissible_page.dart';
+import 'package:core_financiero_app/src/config/services/camera/carpeta_publica_foto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -66,6 +67,7 @@ class _AddKivaImagesWidgetState extends State<AddKivaImagesWidget>
             title: '1- ${'forms.saneamiento.client_photo'.tr()}',
             onPressed: () => context.pushTransparentRoute(CameraCaptureScreen(
               numeroSoicitud: solicitudCliente.numero,
+              carpeta: CarpetaPublicaFoto.kiva,
               onImageSelected: (image, path) {
                 KivaFormScaffold.marcarCambios(context);
                 setState(() {
@@ -81,6 +83,7 @@ class _AddKivaImagesWidgetState extends State<AddKivaImagesWidget>
             title: '2-  ${'forms.saneamiento.client_photo'.tr()}',
             onPressed: () => context.pushTransparentRoute(CameraCaptureScreen(
               numeroSoicitud: solicitudCliente.numero,
+              carpeta: CarpetaPublicaFoto.kiva,
               onImageSelected: (image, path) {
                 KivaFormScaffold.marcarCambios(context);
                 setState(() {
@@ -97,6 +100,7 @@ class _AddKivaImagesWidgetState extends State<AddKivaImagesWidget>
             onPressed: () => context.pushTransparentRoute(
               CameraCaptureScreen(
                 numeroSoicitud: solicitudCliente.numero,
+                carpeta: CarpetaPublicaFoto.kiva,
                 onImageSelected: (image, path) {
                   KivaFormScaffold.marcarCambios(context);
                   setState(() {

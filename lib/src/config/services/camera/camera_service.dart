@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:core_financiero_app/src/config/helpers/android_version/android_version.dart';
+import 'package:core_financiero_app/src/config/services/camera/carpeta_publica_foto.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:image/image.dart' as img;
 import 'package:uuid/uuid.dart';
@@ -17,7 +18,8 @@ class CameraService {
   static Future<(String, XFile)> takeAndsavePhoto({
     required CameraController controller,
     required CameraDeviceOrientation orientation,
-    String numeroSoicitud = 'numeroSoicitud',
+    required CarpetaPublicaFoto carpeta,
+    String numeroSoicitud = '',
   }) async {
     final photo = await controller.takePicture();
     final bytes = await photo.readAsBytes();
@@ -39,7 +41,8 @@ class CameraService {
     final appDir = await getApplicationDocumentsDirectory();
     final customDir = Directory('${appDir.path}/KivaImages');
     final customDirImages = Directory(
-        '/storage/emulated/0/Core_Financiero_App/Kiva/$numeroSoicitud');
+      RutaCarpetaPublica.directorio(carpeta, numero: numeroSoicitud),
+    );
     final androidVersion = await AndroidVersionHelper.getAndroidVersion();
     final isAndroidVersionIsPermission =
         androidVersion != null && androidVersion >= 30;
@@ -61,8 +64,12 @@ class CameraService {
     log('Imagen guardada en: $localPath');
 
     if (isAndroidVersionIsPermission) {
-      final localPathImages =
-          '${customDirImages.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final nombre = RutaCarpetaPublica.nombreArchivo(
+        carpeta,
+        numero: numeroSoicitud,
+        marcaTiempo: DateTime.now().millisecondsSinceEpoch,
+      );
+      final localPathImages = '${customDirImages.path}/$nombre';
       final imageFileImages = File(photo.path);
       await imageFileImages.copy(localPathImages);
       log('Imagen guardada en Downloads: $localPathImages');
@@ -76,6 +83,7 @@ class CameraService {
     final (savedPath, photo) = await takeAndsavePhoto(
       controller: controller,
       orientation: CameraDeviceOrientation.landscape,
+      carpeta: CarpetaPublicaFoto.solicitudes,
     );
     final Uint8List originalBytes = await photo.readAsBytes();
     final img.Image? decodedImage = img.decodeImage(originalBytes);

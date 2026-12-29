@@ -126,6 +126,8 @@ The NI nueva menor, asalariado and represtamo forms, online and offline (`widget
 
 `SelloFoto` (`config/services/camera/sello_foto.dart`) burns a small, semi-transparent "Creado desde aplicación móvil" pill into the bottom-right corner of a photo, right after it is taken, so the review screen already shows it. Sizes are relative to the photo (height 2.4% of the width, capped at 9% of the height; margin 1.5%). The label is drawn once with Flutter (`TextPainter`, because the bitmap fonts of `image` have no accents) and composited in an isolate; on any failure the photo is kept unstamped. It is applied in `CedulaCaptureScreen` (every cédula photo, all countries) and in `CameraCaptureScreen` only with `sellar: true` (imágenes de negocio and otros archivos). Firmas and Kiva are not stamped. Copies that `CameraService.takeAndsavePhoto` writes to the public `Core_Financiero_App` folder stay unstamped.
 
+The public copy goes to the folder that `CarpetaPublicaFoto` names (`config/services/camera/carpeta_publica_foto.dart`), and `RutaCarpetaPublica` builds the path. `CameraCaptureScreen` requires `carpeta`. The folders are `Kiva/<numero>/` (Kiva photos and signatures, through `KivaFile` too), `Solicitudes/` (cédulas and the HN signature sheet), flat, and `Analisis/` (imágenes de negocio and otros archivos), flat. In `Analisis/` the file name starts with the number (`1234_<ts>.jpg`); a negative provisional number is written `sin-numero-5_<ts>.jpg`.
+
 ### Christmas season decorations
 
 `TemporadaNavidena` (`config/helpers/temporada/`) gates everything: `activa()` is true from December 1 to January 6, so the decorations turn off on their own. All countries, no `FlavorCubit` guard, no assets (`CustomPainter`), and nothing shows when system animations are off.

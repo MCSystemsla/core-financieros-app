@@ -6,6 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:core_financiero_app/src/config/helpers/android_version/android_version.dart';
 import 'package:core_financiero_app/src/config/services/camera/calidad_foto.dart';
 import 'package:core_financiero_app/src/config/services/camera/camera_service.dart';
+import 'package:core_financiero_app/src/config/services/camera/carpeta_publica_foto.dart';
 import 'package:core_financiero_app/src/config/services/camera/sello_foto.dart';
 import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +28,10 @@ class CameraCaptureScreen extends StatefulWidget {
   final void Function(XFile? image, String? path) onImageSelected;
   final String numeroSoicitud;
 
+  /// Carpeta de `Core_Financiero_App` donde queda la copia pública
+  /// (Kiva, Solicitudes o Analisis).
+  final CarpetaPublicaFoto carpeta;
+
   /// Título de la barra superior.
   final String titulo;
 
@@ -41,6 +46,7 @@ class CameraCaptureScreen extends StatefulWidget {
     super.key,
     required this.onImageSelected,
     required this.numeroSoicitud,
+    required this.carpeta,
     this.titulo = 'Tomar foto',
     this.instruccion,
     this.sellar = false,
@@ -216,6 +222,7 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
       final (savedPath, photo) = await CameraService.takeAndsavePhoto(
         controller: controller,
         numeroSoicitud: widget.numeroSoicitud,
+        carpeta: widget.carpeta,
         orientation: CameraDeviceOrientation.portrait,
       );
       if (widget.sellar) await SelloFoto.aplicar(savedPath);

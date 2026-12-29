@@ -2,13 +2,14 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:core_financiero_app/src/config/helpers/android_version/android_version.dart';
+import 'package:core_financiero_app/src/config/services/camera/carpeta_publica_foto.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:signature/signature.dart';
 
 class KivaFile {
   static Future<String?> saveImageSignature({
     required SignatureController controller,
-    String numeroSoicitud = 'numeroSoicitud',
+    String numeroSoicitud = '',
   }) async {
     final directory = await getApplicationDocumentsDirectory();
     final customDir = Directory('${directory.path}/MySignatures');
@@ -27,7 +28,11 @@ class KivaFile {
     final signatureImage = await controller.toPngBytes();
 
     final customDirImages = Directory(
-        '/storage/emulated/0/Core_Financiero_App/Kiva/$numeroSoicitud');
+      RutaCarpetaPublica.directorio(
+        CarpetaPublicaFoto.kiva,
+        numero: numeroSoicitud,
+      ),
+    );
 
     final androidVersion = await AndroidVersionHelper.getAndroidVersion();
     final isAndroidVersionIsPermission =

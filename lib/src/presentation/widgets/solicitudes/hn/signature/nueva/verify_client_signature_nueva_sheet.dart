@@ -15,6 +15,7 @@ import 'package:core_financiero_app/src/presentation/widgets/solicitudes/hn/sign
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/hn/signature/nueva/solicitud_nueva_signature_hn.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
 import 'package:dismissible_page/dismissible_page.dart';
+import 'package:core_financiero_app/src/config/services/camera/carpeta_publica_foto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -150,6 +151,7 @@ class _VerifyClientIfNotPossibleToSignWidgetState
               onPressed: () => context.pushTransparentRoute(
                 CameraCaptureScreen(
                   numeroSoicitud: '0',
+                  carpeta: CarpetaPublicaFoto.solicitudes,
                   onImageSelected: (image, path) {
                     setState(() {
                       selectedImage = image;

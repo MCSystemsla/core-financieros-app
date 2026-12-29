@@ -15,6 +15,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/butt
 import 'package:core_financiero_app/src/presentation/widgets/shared/progress/micredito_progress.dart';
 import 'package:core_financiero_app/src/utils/extensions/lang/lang_extension.dart';
 import 'package:dismissible_page/dismissible_page.dart';
+import 'package:core_financiero_app/src/config/services/camera/carpeta_publica_foto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -147,6 +148,7 @@ class _ImagenesNegocioHnScreenState extends State<ImagenesNegocioHnScreen> {
                   onPressed: () => context.pushTransparentRoute(
                     CameraCaptureScreen(
                       numeroSoicitud: widget.numeroSolicitud,
+                      carpeta: CarpetaPublicaFoto.analisis,
                       sellar: true,
                       onImageSelected: (image, path) async {
                         if (image == null) return;
@@ -167,6 +169,7 @@ class _ImagenesNegocioHnScreenState extends State<ImagenesNegocioHnScreen> {
                   onPressed: () =>
                       context.pushTransparentRoute(CameraCaptureScreen(
                     numeroSoicitud: widget.numeroSolicitud,
+                    carpeta: CarpetaPublicaFoto.analisis,
                     sellar: true,
                     onImageSelected: (image, path) async {
                       if (image == null) return;
@@ -185,6 +188,7 @@ class _ImagenesNegocioHnScreenState extends State<ImagenesNegocioHnScreen> {
                   onPressed: () => context.pushTransparentRoute(
                     CameraCaptureScreen(
                       numeroSoicitud: widget.numeroSolicitud,
+                      carpeta: CarpetaPublicaFoto.analisis,
                       sellar: true,
                       onImageSelected: (image, path) async {
                         if (image == null) return;
