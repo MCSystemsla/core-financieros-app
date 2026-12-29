@@ -97,6 +97,10 @@ Los campos de `_camposEliminadosNi` (`Salud`, `PermisoOperacion*`, `*Referencia3
 
 - **Sí:** el flujo es el de HN (sheet, interceptor, pantalla por tipo, cubit de lectura y de actualización). Los endpoints, el repositorio, los modelos, los cubits y las pantallas son propios de NI.
 - **No:** actualizar el plan de inversión en esta spec. Queda para otra.
+- **Sí:** cubits y páginas de actualizar copiados completos del flujo NI de creación, como hizo HN. No heredan de los cubits de creación ni los modifican. Se copia el cálculo de totales, sin el autoguardado local.
+- **No:** referencia 3, permiso de operación ni salud. En NI no existen: el backend solo tiene las referencias 1 y 2, y los formularios NI no muestran esos campos.
+- **Sí:** una fila nueva va con `ID: 0` (confirmado en el backend: el upsert inserta con `0` y actualiza en otro caso).
+- **No:** eliminar filas que ya existen en el backend. El `PATCH` no borra las filas que no recibe, así que las filas guardadas solo se pueden editar. Las filas agregadas en la misma edición sí se pueden quitar antes de enviar.
 - **No:** reusar `GetAnalisisDataEndpoint` de HN. Aunque la ruta y los query params coinciden, tocar HN queda fuera de alcance; NI tiene su propio endpoint.
 - **Sí:** el tipo menor/mayor a mil lo decide el monto de la solicitud, igual que al crear (`getTipoSolicitud`, umbral 1000). Si el monto cambió y cruzó 1000 después de crear el análisis, el `GET` devolverá la otra forma. En ese caso, mostrar un error en vez de mezclar los formularios.
 - **Sí:** no enviar `UsuarioModificacion`/`MaquinaModificacion`, porque los pone el backend.
@@ -122,7 +126,7 @@ Cada paso deja la app compilando. HN no se toca en ningún paso.
    - represtamo mayor a mil: como las 7 de `AnalisisReprestamoNiForm`;
    - asalariado: como las 4 de `AnalisisAsalariadoNiForm`.
 
-   En las listas (inventario, activos, etc.), una fila nueva va con `ID: 0` (pendiente de confirmar con backend) y una existente conserva su `ID`. El botón del último paso dice "Actualizar Análisis".
+   En las listas (inventario, activos, etc.), una fila nueva va con `ID: 0` y una existente conserva su `ID`. Las filas que ya existen no muestran "Eliminar" (ver Decisions). El botón del último paso dice "Actualizar Análisis".
 7. **Pantallas e interceptor.** En `screens/cartera/analisis_solicitudes/ni/actualizar_analisis/`, crear una pantalla por tipo (`MultiBlocProvider` con los dos cubits, `LoadingWidget`, `OnErrorWidget` con reintentar, tarjeta de la solicitud deshabilitada y `PageView` con `NeverScrollableScrollPhysics`) y `ActualizarAnalisisNiInterceptor`, con el mismo `switch` que `AnalisisSolicitudesInterceptor`: represtamo menor a mil usa la pantalla de menor a mil, y grupal no aplica.
 8. **Sheet.** En `select_type_analisis_modal_sheet_ni_widget.dart`, agregar debajo de "Registrar Análisis" la tarjeta "Modificar Análisis" (`Icons.edit`). Se muestra solo si se cumple todo esto: `Flavor.nicaragua`, con conexión, `numeroSolicitud >= 0`, `state.tieneAnalisis` y el análisis no está cerrado. "Registrar Análisis" ya muestra el diálogo de ya registrado; verificar que no cambie.
 9. **Envío.** Al tocar "Actualizar Análisis": loading y luego diálogo de éxito o error con los componentes actuales. Con éxito, volver a la lista de análisis y refrescarla. Con error, quedarse en el formulario sin perder los datos.
