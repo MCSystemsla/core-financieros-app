@@ -6,6 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:core_financiero_app/src/config/helpers/android_version/android_version.dart';
 import 'package:core_financiero_app/src/config/services/camera/calidad_foto.dart';
 import 'package:core_financiero_app/src/config/services/camera/camera_service.dart';
+import 'package:core_financiero_app/src/config/services/camera/sello_foto.dart';
 import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,12 +33,17 @@ class CameraCaptureScreen extends StatefulWidget {
   /// Indicación opcional sobre el visor (qué encuadrar).
   final String? instruccion;
 
+  /// Si es `true`, graba el sello [SelloFoto] en la foto justo después de
+  /// tomarla, así la revisión ya lo muestra.
+  final bool sellar;
+
   const CameraCaptureScreen({
     super.key,
     required this.onImageSelected,
     required this.numeroSoicitud,
     this.titulo = 'Tomar foto',
     this.instruccion,
+    this.sellar = false,
   });
 
   @override
@@ -212,6 +218,7 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen>
         numeroSoicitud: widget.numeroSoicitud,
         orientation: CameraDeviceOrientation.portrait,
       );
+      if (widget.sellar) await SelloFoto.aplicar(savedPath);
       if (!mounted) return;
       setState(() {
         _foto = photo;

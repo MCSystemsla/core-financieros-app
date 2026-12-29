@@ -147,6 +147,7 @@ class _ImagenesNegocioHnScreenState extends State<ImagenesNegocioHnScreen> {
                   onPressed: () => context.pushTransparentRoute(
                     CameraCaptureScreen(
                       numeroSoicitud: widget.numeroSolicitud,
+                      sellar: true,
                       onImageSelected: (image, path) async {
                         if (image == null) return;
                         final savePath = await _savePath(image);
@@ -166,6 +167,7 @@ class _ImagenesNegocioHnScreenState extends State<ImagenesNegocioHnScreen> {
                   onPressed: () =>
                       context.pushTransparentRoute(CameraCaptureScreen(
                     numeroSoicitud: widget.numeroSolicitud,
+                    sellar: true,
                     onImageSelected: (image, path) async {
                       if (image == null) return;
                       final savePath = await _savePath(image);
@@ -183,6 +185,7 @@ class _ImagenesNegocioHnScreenState extends State<ImagenesNegocioHnScreen> {
                   onPressed: () => context.pushTransparentRoute(
                     CameraCaptureScreen(
                       numeroSoicitud: widget.numeroSolicitud,
+                      sellar: true,
                       onImageSelected: (image, path) async {
                         if (image == null) return;
                         final savePath = await _savePath(image);

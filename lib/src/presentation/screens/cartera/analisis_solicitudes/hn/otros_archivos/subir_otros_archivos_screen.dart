@@ -83,6 +83,7 @@ class _SubirOtrosArchivosForm extends StatelessWidget {
     context.pushTransparentRoute(
       CameraCaptureScreen(
         numeroSoicitud: numeroSolicitud,
+        sellar: true,
         onImageSelected: (image, _) {
           if (image == null) return;
           cubit.addImage(image.path);
