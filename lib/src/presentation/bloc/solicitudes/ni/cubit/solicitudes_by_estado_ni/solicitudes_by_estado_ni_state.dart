@@ -16,6 +16,10 @@ class SolicitudesByEstadoNiState extends Equatable {
   final bool isNombreCompletoFilter;
   final int pagina;
   final bool isLoadingMore;
+
+  /// `true` cuando el último [Status.error] fue por falta de conexión o
+  /// timeout (no un rechazo del backend).
+  final bool isNetworkError;
   const SolicitudesByEstadoNiState({
     this.status = Status.notStarted,
     this.errorMsg = '',
@@ -31,6 +35,7 @@ class SolicitudesByEstadoNiState extends Equatable {
     this.nombreCompleto = '',
     this.pagina = 1,
     this.isLoadingMore = false,
+    this.isNetworkError = false,
   });
 
   @override
@@ -49,6 +54,7 @@ class SolicitudesByEstadoNiState extends Equatable {
         nombreCompleto,
         pagina,
         isLoadingMore,
+        isNetworkError,
       ];
 
   SolicitudesByEstadoNiState copyWith({
@@ -66,6 +72,7 @@ class SolicitudesByEstadoNiState extends Equatable {
     bool? isNombreCompletoFilter,
     int? pagina,
     bool? isLoadingMore,
+    bool? isNetworkError,
   }) {
     return SolicitudesByEstadoNiState(
       status: status ?? this.status,
@@ -86,6 +93,7 @@ class SolicitudesByEstadoNiState extends Equatable {
           isNombreCompletoFilter ?? this.isNombreCompletoFilter,
       pagina: pagina ?? this.pagina,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      isNetworkError: isNetworkError ?? this.isNetworkError,
     );
   }
 }

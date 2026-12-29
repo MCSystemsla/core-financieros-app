@@ -17,6 +17,10 @@ class OnErrorWidget extends StatelessWidget {
   final List<String> unsentCedulas;
   final bool areUnsentKivaForms;
   final List<String> unsentKivaForms;
+
+  /// Acción opcional debajo de "Volver a intentarlo" (p. ej. "Ir a análisis"
+  /// cuando el error fue por conexión).
+  final Widget? extra;
   const OnErrorWidget({
     super.key,
     required this.onPressed,
@@ -29,6 +33,7 @@ class OnErrorWidget extends StatelessWidget {
     this.unsentCedulas = const [],
     this.areUnsentKivaForms = false,
     this.unsentKivaForms = const [],
+    this.extra,
   });
 
   @override
@@ -173,6 +178,11 @@ class OnErrorWidget extends StatelessWidget {
                 color: AppColors.getPrimaryColor(),
               ),
             ),
+            if (extra != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: extra,
+              ),
             if (needToGoBack) ...[
               const Gap(10),
               Padding(

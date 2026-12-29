@@ -20,6 +20,7 @@ import 'package:core_financiero_app/src/presentation/widgets/analisis_solicitude
 import 'package:core_financiero_app/src/presentation/widgets/shared/cards/analisis_credit/hn/analisis_credit_card_hn.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dialogs/loading_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recordatorio_analisis_offline/recordatorio_analisis_offline.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/loading_widget.dart';
 
 class AnalisisSolicitudesHnScreen extends StatelessWidget {
@@ -66,16 +67,25 @@ class AnalisisSolicitudesHnScreen extends StatelessWidget {
                 builder: (context, state) {
                   return switch (state.status) {
                     Status.inProgress => const Expanded(child: LoadingWidget()),
-                    Status.error => OnErrorWidget(
-                        errorMsg: state.errorMsg,
-                        onPressed: () {
-                          context
-                              .read<SolicitudesByEstadoHnCubit>()
-                              .getSolicitudesByEstado(
-                                isAsignadaToAsesorCredito: true,
-                                estadoCredito: EstadoCredito.asignada,
-                              );
-                        },
+                    Status.error => Expanded(
+                        flex: 4,
+                        child: OnErrorWidget(
+                          errorMsg: state.errorMsg,
+                          onPressed: () {
+                            context
+                                .read<SolicitudesByEstadoHnCubit>()
+                                .getSolicitudesByEstado(
+                                  isAsignadaToAsesorCredito: true,
+                                  estadoCredito: EstadoCredito.asignada,
+                                );
+                          },
+                          // El asesor entró en línea y perdió el internet:
+                          // puede seguir con el análisis offline.
+                          extra: state.isNetworkError ||
+                                  fallaEnvioSinConexion(context)
+                              ? const BotonIrAnalisisOffline()
+                              : null,
+                        ),
                       ),
                     Status.done => _ListDataWidget(
                         data: state.solicitudes,

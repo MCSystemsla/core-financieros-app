@@ -1,7 +1,7 @@
 import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/solicitud_by_estado/solicitud_by_estado.dart';
 import 'package:core_financiero_app/src/domain/repository/solicitudes_credito/ni/solicitudes_credito_repository.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/error_state_view.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/no_data/empty_list_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
@@ -57,7 +57,7 @@ class _MisSolicitudesAsignadas extends StatelessWidget {
                   ),
                 ),
               OnSolicitudesByAsesorError() => Expanded(
-                  child: OnErrorWidget(
+                  child: ErrorStateView(
                     errorMsg: state.errorMsg,
                     onPressed: () {
                       context

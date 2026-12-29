@@ -10,7 +10,7 @@ import 'package:core_financiero_app/src/presentation/bloc/geolocation/geolocatio
 import 'package:core_financiero_app/src/presentation/widgets/analisis_solicitudes/hn/borrador_sin_numero/sin_numero_notice_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/error_state_view.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/geolocation_permission/geolocation_permission_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
@@ -68,7 +68,7 @@ class UbicacionClienteOfflineHnScreen extends StatelessWidget {
                               'El servicio de ubicación no está habilitado en tu dispositivo.',
                           onPressed: () => openAppSettings(),
                         ),
-                      OnGeolocationServiceError() => OnErrorWidget(
+                      OnGeolocationServiceError() => ErrorStateView(
                           onPressed: () {
                             context
                                 .read<GeolocationCubit>()

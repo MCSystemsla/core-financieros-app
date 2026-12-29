@@ -13,7 +13,7 @@ import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textf
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/crear/descartar_prospecto_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/prospecciones/ni/crear/prospecto_opcion_field.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/catalogo/catalogo_valor_nacionalidad.dart';
-import 'package:core_financiero_app/src/presentation/widgets/shared/error/on_error_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/error_state_view.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/loading/modern_loading_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/screen_header_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/section_block_widget.dart';
@@ -95,7 +95,7 @@ class _CrearProspectoViewState extends State<_CrearProspectoView> {
             Expanded(
               child: switch (state.catalogosStatus) {
                 Status.done => const _CrearProspectoForm(),
-                Status.error => OnErrorWidget(
+                Status.error => ErrorStateView(
                     errorMsg: state.catalogosError,
                     btnTitle: 'Reintentar',
                     onPressed: cubit.cargarCatalogos,

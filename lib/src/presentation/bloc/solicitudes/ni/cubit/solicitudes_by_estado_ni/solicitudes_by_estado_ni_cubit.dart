@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:core_financiero_app/src/config/helpers/error_handler/http_error_handler.dart';
 import 'package:core_financiero_app/src/config/helpers/estado_credito/estado_credito.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/solicitud_by_estado/solicitud_by_estado.dart';
 import 'package:core_financiero_app/src/domain/exceptions/app_exception.dart';
@@ -57,13 +58,31 @@ class SolicitudesByEstadoNiCubit extends Cubit<SolicitudesByEstadoNiState> {
         isLoadingMore: false,
       ));
     } on AppException catch (e) {
-      _emitError(e.optionalMsg, isLoadMore: isLoadMore);
+      _emitError(
+        e.optionalMsg,
+        isLoadMore: isLoadMore,
+        isNetworkError: _esErrorDeRed(e.status),
+      );
     } catch (e) {
-      _emitError(e.toString(), isLoadMore: isLoadMore);
+      final (_, status) = getErrorMessage(e.toString());
+      _emitError(
+        e.toString(),
+        isLoadMore: isLoadMore,
+        isNetworkError: _esErrorDeRed(status),
+      );
     }
   }
 
-  void _emitError(String errorMsg, {required bool isLoadMore}) {
+  /// Sin conexión o timeout: el asesor estaba en línea y perdió el internet.
+  static bool _esErrorDeRed(ErrorNetworkCode status) =>
+      status == ErrorNetworkCode.noConnection ||
+      status == ErrorNetworkCode.timeOutError;
+
+  void _emitError(
+    String errorMsg, {
+    required bool isLoadMore,
+    bool isNetworkError = false,
+  }) {
     // Al paginar no se destruye la lista ya cargada: solo se corta el load more
     // y se devuelve la pagina para poder reintentar.
     if (isLoadMore) {
@@ -74,7 +93,11 @@ class SolicitudesByEstadoNiCubit extends Cubit<SolicitudesByEstadoNiState> {
       ));
       return;
     }
-    emit(state.copyWith(status: Status.error, errorMsg: errorMsg));
+    emit(state.copyWith(
+      status: Status.error,
+      errorMsg: errorMsg,
+      isNetworkError: isNetworkError,
+    ));
   }
 
   void cleanState() {
