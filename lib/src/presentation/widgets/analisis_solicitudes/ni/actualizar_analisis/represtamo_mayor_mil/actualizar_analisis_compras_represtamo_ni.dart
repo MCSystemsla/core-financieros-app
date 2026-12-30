@@ -7,6 +7,7 @@ import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/cards/analisis_credit/hn/compras_week_card_per_week_hn.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 
@@ -84,12 +85,13 @@ class _AnalisisComprasReprestamoHNState
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: CustomElevatedButton(
                   onPressed: () {
-                    final semanasVacias = state.cicloVentaMensual.periodos
+                    final semanasVacias = state.cicloDeComprasSemanales.periodos
                         .every((e) => e.monto == 0);
                     if (semanasVacias) {
                       CustomAlertDialog(
                         context: context,
                         title: 'Las compras por semana son requeridas',
+                        onDone: () => context.pop(),
                       ).showDialog(context);
                       return;
                     }

@@ -235,6 +235,16 @@ A NI advisor can modify an análisis that was already sent, for the 5 NI types: 
 
 Spec: `specs/19-actualizar-analisis-ni.md`.
 
+### NI: supervisiones
+
+Nicaragua only (not Costa Rica), online only. Separate from the HN flow: no HN model, bloc or screen is reused, except the cubit-agnostic `SendingSupervisionView`.
+
+- Entry: one "Supervisiones" tile in `CarteraScreen` (online only) opens `SupervisionesInterceptorByFlavor` (`screens/cartera/supervisiones/`), which opens HN's `SelectTipoSupervisionHnScreen` or NI's `SupervisionesNiScreen` (`SizedBox` elsewhere; `disponible(flavor)` gates the tile). Both countries require `TypeAction.supervisionDeCredito`. Flow (search first, unlike HN, because `GET estado` needs the número and tipo de solicitud): `SupervisionesNiScreen` (search by número or cédula) → `SupervisionSolicitudNiScreen` (client card + type picker) → one form per type (`screens/cartera/supervisiones/ni/`). Coordinador and regional share `SupervisionCoordinadorNiScreen` (`esRegional`), because the backend uses the same body.
+- Endpoints `/cartera/supervisiones/*` (`domain/repository/supervisiones/ni/`): `obtener-data-solicitud` (at most one row, `404` when not found), `estado`, `obtener-montos-analisis`, `create-supervision-coordinador|regional|credito|riesgo` (success `201`/`200` with `ok: true`; `404`/`409` come as `AppException` with the backend message). There is no grupal endpoint in NI.
+- The type picker reads `GET estado`: a type that already exists (`409` on a second `POST`), or that needs análisis when `TieneAnalisis` is false (every type except crédito), is disabled with a tag. A `TipoSolicitud` that `tipoSolicitudSupervisionNi` cannot map to `NUEVAMENOR`/`ASAL`/`REPRESTAMO` blocks every type.
+- Forms run on `SupervisionFormNiScaffold` (`widgets/supervisiones/ni/`: steps header, exit confirmation once there is data, send overlay; pops `true` after success so the picker reloads the estado). Their state lives in the pure drafts `BorradorCoordinadorNi`/`BorradorCreditoNi`/`BorradorRiesgoNi` (`config/helpers/supervisiones/`). Fields reuse the NI solicitud redesign widgets (`CampoTextoSolicitudNi`, `SeccionSolicitudNi`, `ProductoSolicitudNi`, `FrecuenciaPagoSolicitudNi`, `NavegacionSolicitudNi`); one-choice questions use `OpcionesSupervisionNi`.
+- Optional texts of coordinador/regional are omitted when empty (backend requires at least 1 char). `RazonCuotaMonto` is typed by hand and required, never prefilled (`Cuota`/`RazonEndeudamiento` arrive `null`: not defined for NI yet). Monto, plazo, producto and frecuencia are prefilled from the solicitud when they match the local catalog; crédito's tasa is prefilled with the product's interés.
+
 ### NI/CR Kiva: solicitudes sin número
 
 `OfflineFormKivaScreen` (Cartera → Kiva without a connection) lists at the top the local NI solicitudes with a Kiva product that are finished and not synced yet (`isDone && !hasVerified`, from `ObjectBoxService.getProductosSolicitudesCredito`). Below them are the usual `SolicitudesPendientes`. There is no "Crear nueva solicitud KIVA" FAB anymore. This applies to Nicaragua and Costa Rica without a flavor guard.

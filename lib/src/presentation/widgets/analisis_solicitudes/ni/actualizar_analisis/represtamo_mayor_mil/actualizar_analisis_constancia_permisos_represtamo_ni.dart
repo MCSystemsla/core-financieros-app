@@ -1,5 +1,4 @@
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
-import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/presentation/bloc/analisis/ni/actualizar_analisis_represtamo_mayor_mil_ni/actualizar_analisis_represtamo_mayor_mil_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/lang/lang_cubit.dart';
@@ -112,7 +111,6 @@ class _AnalisisConstanciaPermisosReprestamoHNState
                 const Gap(20),
                 OutlineTextfieldWidget(
                   initialValue: state.numeroLicencia,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Número de licencia',
                   icon: const Icon(Icons.business),
                   textInputType: TextInputType.number,
@@ -130,7 +128,6 @@ class _AnalisisConstanciaPermisosReprestamoHNState
                 const Gap(20),
                 OutlineTextfieldWidget(
                   initialValue: state.nombreInstitucionLicencia,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Nombre de institución',
                   icon: const Icon(Icons.business),
                   inputFormatters: [UpperCaseTextFormatter()],
@@ -146,8 +143,6 @@ class _AnalisisConstanciaPermisosReprestamoHNState
                 OutlineTextfieldWidget(
                   onTap: () => selectDateFechaEmisionLicencia(context),
                   hintText: fechaEmisionLicencia?.selectorFormat() ?? '',
-                  validator: (value) => ClassValidator.validateRequired(
-                      fechaEmisionLicencia?.selectorFormat()),
                   title: 'Fecha de emisión de licencia',
                   icon: const Icon(Icons.calendar_month),
                   readOnly: true,
@@ -157,8 +152,6 @@ class _AnalisisConstanciaPermisosReprestamoHNState
                   onTap: () => selectDateFechaVencimientoLicencia(context),
                   hintText: fechaVencimientoLicencia?.selectorFormat() ?? '',
                   title: 'Fecha de vencimiento de licencia',
-                  validator: (value) => ClassValidator.validateRequired(
-                      fechaVencimientoLicencia?.selectorFormat()),
                   icon: const Icon(Icons.calendar_month),
                   readOnly: true,
                 ),

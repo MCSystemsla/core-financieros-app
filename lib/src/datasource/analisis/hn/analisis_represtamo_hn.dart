@@ -69,8 +69,8 @@ class AnalisisReprestamoHn {
   final String destinoExcedentes;
   final String numeroLicencia;
   final String nombreInstitucionLicencia;
-  final DateTime fechaEmisionLicencia;
-  final DateTime fechaVencimientoLicencia;
+  final DateTime? fechaEmisionLicencia;
+  final DateTime? fechaVencimientoLicencia;
   final int ingresoAnual;
   final String cliente1;
   final String cliente2;
@@ -109,8 +109,8 @@ class AnalisisReprestamoHn {
   final String resultadoVerificacion3;
   final int salud;
   final String permisoOperacionNombreInstitucion;
-  final DateTime permisoOperacionFechaEmision;
-  final DateTime permisoOperacionFechaVencimiento;
+  final DateTime? permisoOperacionFechaEmision;
+  final DateTime? permisoOperacionFechaVencimiento;
   final String permisoOperacionNumero;
   final CicloVentaHN cicloVentaMensual;
   final CicloVentaDiaria cicloVentaDiaria;
@@ -309,9 +309,9 @@ class AnalisisReprestamoHn {
       'DestinoExcedentes': destinoExcedentes,
       'NumeroLicencia': numeroLicencia,
       'NombreInstitucionLicencia': nombreInstitucionLicencia,
-      'FechaEmisionLicencia': fechaEmisionLicencia.toUtc().toIso8601String(),
+      'FechaEmisionLicencia': fechaEmisionLicencia?.toUtc().toIso8601String(),
       'FechaVencimientoLicencia':
-          fechaVencimientoLicencia.toUtc().toIso8601String(),
+          fechaVencimientoLicencia?.toUtc().toIso8601String(),
       'IngresoAnual': ingresoAnual,
       'Cliente1': cliente1,
       'Cliente2': cliente2,
@@ -351,9 +351,9 @@ class AnalisisReprestamoHn {
       'Salud': salud,
       'PermisoOperacionNombreInstitucion': permisoOperacionNombreInstitucion,
       'PermisoOperacionFechaEmision':
-          permisoOperacionFechaEmision.toUtc().toIso8601String(),
+          permisoOperacionFechaEmision?.toUtc().toIso8601String(),
       'PermisoOperacionFechaVencimiento':
-          permisoOperacionFechaVencimiento.toUtc().toIso8601String(),
+          permisoOperacionFechaVencimiento?.toUtc().toIso8601String(),
       'PermisoOperacionNumero': permisoOperacionNumero,
       'CicloVentaMensual': cicloVentaMensual.toJson(),
       'CicloVentaDiaria': cicloVentaDiaria.toJson(),
