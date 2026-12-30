@@ -1,5 +1,4 @@
 import 'package:core_financiero_app/global_locator.dart';
-import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/currency/currency_helper.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/solicitudes_db_service.dart';
 import 'package:core_financiero_app/src/presentation/bloc/analisis/ni/analisis_represtamo/analisis_represtamo_ni_cubit.dart';
@@ -140,7 +139,6 @@ class _AnalisisBalanceGeneralReprestamoHNState
                       state.caja.toCurrencyString().toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Caja:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [
@@ -163,7 +161,6 @@ class _AnalisisBalanceGeneralReprestamoHNState
                       state.reservas.toCurrencyString().toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Reservas:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [
@@ -186,7 +183,6 @@ class _AnalisisBalanceGeneralReprestamoHNState
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Cuentas ahorro:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -260,7 +256,6 @@ class _AnalisisBalanceGeneralReprestamoHNState
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Adelanto a proveedores:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [
@@ -406,7 +401,6 @@ class _AnalisisBalanceGeneralReprestamoHNState
                   initialValue: state.proveedores
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
-                  validator: (value) => ClassValidator.validateRequired(value),
                   textAlign: TextAlign.end,
                   title: 'Proveedores:',
                   icon: const Icon(Icons.document_scanner),
@@ -431,7 +425,6 @@ class _AnalisisBalanceGeneralReprestamoHNState
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Adelanto de clientes:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -477,7 +470,6 @@ class _AnalisisBalanceGeneralReprestamoHNState
                   initialValue: state.creditosInstFinancieras
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
-                  validator: (value) => ClassValidator.validateRequired(value),
                   textAlign: TextAlign.end,
                   title: 'Créditos inst Financiamiento:',
                   icon: const Icon(Icons.document_scanner),
@@ -503,7 +495,6 @@ class _AnalisisBalanceGeneralReprestamoHNState
                   textAlign: TextAlign.end,
                   title: 'Prestamos de amigos:',
                   icon: const Icon(Icons.document_scanner),
-                  validator: (value) => ClassValidator.validateRequired(value),
                   textInputType: TextInputType.number,
                   inputFormatters: [
                     CurrencyInputFormatter(

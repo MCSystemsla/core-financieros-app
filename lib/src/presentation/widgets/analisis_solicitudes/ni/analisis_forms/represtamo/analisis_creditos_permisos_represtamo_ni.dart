@@ -1,4 +1,3 @@
-import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/presentation/bloc/analisis/ni/analisis_represtamo/analisis_represtamo_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
@@ -76,7 +75,6 @@ class AnalisisCreditosPermisosReprestamoNI extends StatelessWidget {
                 const Gap(20),
                 OutlineTextfieldWidget(
                   initialValue: state.cliente1,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Cliente 1',
                   icon: const Icon(Icons.person),
                   inputFormatters: [
@@ -135,7 +133,6 @@ class AnalisisCreditosPermisosReprestamoNI extends StatelessWidget {
                 const Gap(20),
                 OutlineTextfieldWidget(
                   initialValue: state.proveedor1,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Proveedor 1',
                   icon: const Icon(Icons.person),
                   inputFormatters: [

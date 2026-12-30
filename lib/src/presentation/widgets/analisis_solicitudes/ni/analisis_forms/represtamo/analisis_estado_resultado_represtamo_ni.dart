@@ -1,5 +1,4 @@
 import 'package:core_financiero_app/src/config/helpers/analisis/ventas_contado.dart';
-import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
 import 'package:core_financiero_app/src/config/helpers/uppercase_text/uppercase_text_formatter.dart';
 import 'package:core_financiero_app/src/presentation/bloc/analisis/ni/analisis_represtamo/analisis_represtamo_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
@@ -153,7 +152,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Recuperaciones:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],
@@ -256,7 +254,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Gastos de alimentación personal:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -277,7 +274,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Subcontratos/Otros serv. de personal:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -298,7 +294,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Alquiler de local/depósitos:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -319,7 +314,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Agua/Electricidad/Teléfono:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -341,7 +335,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Combustible/Lubricantes:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],
@@ -361,7 +354,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       state.transporte.toCurrencyString().toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Transporte/Carga:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],
@@ -381,7 +373,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Pago de cuotas de créditos:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -402,7 +393,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       state.impuesto.toCurrencyString().toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Impuestos/tributos/licencia:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],
@@ -491,7 +481,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Alimentación:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],
@@ -511,7 +500,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       state.educacion.toCurrencyString().toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Educación:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],
@@ -531,7 +519,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Agua, Electricidad, Teléfono, Gas y Kerosén:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -552,7 +539,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Alquiler:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -573,7 +559,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Aseo y limpieza:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -594,7 +579,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toCurrencyString()
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
-                  validator: (value) => ClassValidator.validateRequired(value),
                   title: 'Vestimenta y calzado:',
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
@@ -616,7 +600,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Transporte:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],
@@ -637,7 +620,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Otros gastos / imprevistos (reserva):',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],
@@ -658,7 +640,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Pago de créditos privados:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],
@@ -698,7 +679,6 @@ class AnalisisEstadoResultadoReprestamoNI extends StatelessWidget {
                       .toNullIfEmptyOrZero(),
                   textAlign: TextAlign.end,
                   title: 'Ingresos fuera del negocio:',
-                  validator: (value) => ClassValidator.validateRequired(value),
                   icon: const Icon(Icons.document_scanner),
                   textInputType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter(mantissaLength: 0)],

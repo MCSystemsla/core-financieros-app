@@ -227,9 +227,9 @@ class AnalisisReprestamoNiCubit extends Cubit<AnalisisReprestamoNiState> {
           destinoExcedentes: state.destinoExcedentes,
           numeroLicencia: state.numeroLicencia,
           nombreInstitucionLicencia: state.nombreInstitucionLicencia,
-          fechaEmisionLicencia: DateTime.parse(state.fechaEmisionLicencia),
+          fechaEmisionLicencia: DateTime.tryParse(state.fechaEmisionLicencia),
           fechaVencimientoLicencia:
-              DateTime.parse(state.fechaVencimientoLicencia),
+              DateTime.tryParse(state.fechaVencimientoLicencia),
           ingresoAnual: totalIngresosAnual,
           cliente1: state.cliente1,
           cliente2: state.cliente2,
@@ -274,9 +274,9 @@ class AnalisisReprestamoNiCubit extends Cubit<AnalisisReprestamoNiState> {
           permisoOperacionNombreInstitucion:
               state.permisoOperacionNombreInstitucion,
           permisoOperacionFechaEmision:
-              DateTime.parse(state.permisoOperacionFechaEmision),
+              DateTime.tryParse(state.permisoOperacionFechaEmision),
           permisoOperacionFechaVencimiento:
-              DateTime.parse(state.permisoOperacionFechaVencimiento),
+              DateTime.tryParse(state.permisoOperacionFechaVencimiento),
           permisoOperacionNumero: state.permisoOperacionNumero,
           cicloVentaMensual: CicloVentaHN(
             totalVentasDiaria: state.cicloVentaMensual.ciclo
