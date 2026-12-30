@@ -9,7 +9,7 @@ import 'package:core_financiero_app/src/presentation/bloc/flavor/flavor_cubit.da
 import 'package:core_financiero_app/src/presentation/bloc/internet_connection/internet_connection_cubit.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/analisis_interceptor_by_flavor.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/hn/analisis_solicitudes_hn_offline_screen.dart';
-import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/hn/supervisiones/select_tipo_supervision_hn_screen.dart';
+import 'package:core_financiero_app/src/presentation/screens/cartera/supervisiones/supervisiones_interceptor_by_flavor.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/analisis_solicitudes/ni/analisis_solicitudes_ni_offline_screen.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/comite/hn/comite_screen_hn.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/reportes/hn/reportes_screen_hn.dart';
@@ -204,7 +204,7 @@ class _SolicitudesAnalisisSection extends StatelessWidget {
                 );
               },
             ),
-            if (flavor == Flavor.honduras &&
+            if (SupervisionesInterceptorByFlavor.disponible(flavor) &&
                 state.connectionStatus == ConnectionStatus.connected &&
                 actions.contains(TypeAction.supervisionDeCredito.codigo))
               ModuleTileWidget(
@@ -212,14 +212,15 @@ class _SolicitudesAnalisisSection extends StatelessWidget {
                 iconColor: RedesignColors.indigo,
                 iconBackground: RedesignColors.indigoTint,
                 title: 'Supervisiones',
-                subtitle: 'Crédito, riesgo y regional',
+                subtitle: 'Coordinador, regional, crédito y riesgo',
                 tag: 'Solo en línea',
                 onPressed: () {
                   OrientacionPantalla.abrirEnPortrait(
                     () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const SelectTipoSupervisionHnScreen(),
+                        builder: (_) =>
+                            const SupervisionesInterceptorByFlavor(),
                       ),
                     ),
                   );
