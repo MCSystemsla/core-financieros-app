@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
@@ -24,7 +25,6 @@ import 'package:core_financiero_app/src/utils/extensions/double/double_extension
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_multi_formatter/formatters/currency_input_formatter.dart';
 import 'package:flutter_multi_formatter/formatters/formatter_extension_methods.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -269,18 +269,13 @@ class _ReprestamoFormHn3State extends State<ReprestamoFormHn3>
                   title: 'Fecha de desembolso',
                 ),
                 const Gap(30),
-                OutlineTextfieldWidget(
+                CampoMontoWidget(
                   isRequired: true,
                   validator: (value) => ClassValidator.validateRequired(value),
                   hintText: 'ingresa monto',
                   icon: Icon(Icons.wallet, color: AppColors.getPrimaryColor()),
-                  textInputType: TextInputType.number,
-                  inputFormatters: [
-                    CurrencyInputFormatter(
-                      mantissaLength: 0,
-                    ),
-                  ],
-                  textCapitalization: TextCapitalization.none,
+                  monedaCodigo: () => cubit.state.monedaCodigo,
+                  limites: () => (minimo: montoMinimo, maximo: montoMaximo),
                   title: 'Monto',
                   onChange: (value) {
                     final newValue = value.replaceAll(RegExp(r'[^0-9]'), '');

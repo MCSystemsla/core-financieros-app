@@ -1,11 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
 import 'package:core_financiero_app/objectbox.g.dart';
 import 'package:core_financiero_app/src/config/helpers/class_validator/class_validator.dart';
-import 'package:core_financiero_app/src/config/helpers/format/format_field.dart';
 import 'package:core_financiero_app/src/config/theme/app_colors.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/catalogo_frecuencia_pago/catalogo_frecuencia_pago.dart';
 import 'package:core_financiero_app/src/datasource/solicitudes/ni/local_db/responses/asalariado_responses_local_db.dart';
@@ -322,18 +322,17 @@ class _AsalariadoOffline7State extends State<AsalariadoOffline7>
                       },
                     ),
                     const Gap(20),
-                    CampoTextoSolicitudNi(
+                    CampoMontoWidget(
                       initialValue: montoController,
-                      inputFormatters: [
-                        CurrencyInputFormatter(),
-                      ],
+                      decimales: true,
+                      monedaCodigo: () => cubit.state.objMonedaId,
+                      limites: () => (minimo: montoMinimo, maximo: montoMaximo),
                       icon: Icon(
                         Icons.price_change,
                         color: AppColors.getPrimaryColor(),
                       ),
                       title: 'Monto',
                       hintText: 'Ingresa Monto',
-                      textInputType: TextInputType.number,
                       validator: usaRedisenoSolicitudNi()
                           ? _validarMontoNi
                           : (value) =>
@@ -341,7 +340,6 @@ class _AsalariadoOffline7State extends State<AsalariadoOffline7>
                       autovalidateMode: usaRedisenoSolicitudNi()
                           ? AutovalidateMode.onUserInteraction
                           : null,
-                      isValid: null,
                       onChange: (value) {
                         montoController = value.replaceAll(',', '');
                         cubit.onFieldChanged(

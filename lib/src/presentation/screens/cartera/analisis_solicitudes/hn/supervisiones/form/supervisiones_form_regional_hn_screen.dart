@@ -12,6 +12,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/cat
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/search/sheet_search_dropdown.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/form_step_header_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/info_row_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/section_block_widget.dart';
@@ -635,14 +636,11 @@ class _SupervisionRegionalPage2State extends State<SupervisionRegionalPage2>
                           },
                         ),
                         const Gap(10),
-                        OutlineTextfieldWidget(
+                        CampoMontoWidget(
                           title:
                               'Monto de la solicitud: ${widget.data.monto.toCurrencyString()}',
                           icon: const Icon(Icons.food_bank),
-                          textInputType: TextInputType.number,
-                          inputFormatters: [
-                            CurrencyInputFormatter(),
-                          ],
+                          decimales: true,
                           onChange: (value) {
                             final newValue =
                                 toNumericString(value, allowPeriod: true);

@@ -18,6 +18,7 @@ import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/sea
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/tipos_credito_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/search/sheet_search_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/switch/custom_switch.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/utils/extensions/catalogo_type/catalogo_type.dart';
 import 'package:core_financiero_app/src/utils/extensions/date/date_extension.dart';
 import 'package:core_financiero_app/src/utils/extensions/string/string_extension.dart';
@@ -459,15 +460,13 @@ class _IntegranteDataFormState extends State<IntegranteDataForm> {
   ) {
     return Column(
       children: [
-        OutlineTextfieldWidget(
+        CampoMontoWidget(
           key: const Key('montoDropdown'),
           initialValue: monto?.toCurrencyString(),
           title: 'Monto solicitado',
           hintText: 'Ingrese el monto solicitado',
-          textInputType: TextInputType.number,
-          inputFormatters: [
-            CurrencyInputFormatter(),
-          ],
+          decimales: true,
+          monedaCodigo: () => monedaDesembolso?.value,
           isRequired: true,
           icon: const Icon(Icons.wallet, color: Colors.green),
           onChange: (value) {

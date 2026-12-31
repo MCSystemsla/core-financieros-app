@@ -8,6 +8,7 @@ import 'package:core_financiero_app/src/presentation/bloc/supervisiones/supervis
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_multi_formatter/flutter_multi_formatter.dart';
@@ -62,16 +63,11 @@ class _SupervisionesCreditoForm7State extends State<SupervisionesCreditoForm7>
                   ),
                 ),
                 const Gap(10),
-                OutlineTextfieldWidget(
+                CampoMontoWidget(
                   title:
                       'Monto del credito: ${widget.data.monto.toCurrencyString()}',
                   icon: const Icon(Icons.food_bank),
                   validator: (value) => ClassValidator.validateRequired(value),
-                  inputFormatters: [
-                    CurrencyInputFormatter(
-                      mantissaLength: 0,
-                    ),
-                  ],
                   onChange: (value) {
                     final newValue = toNumericString(value, allowPeriod: true);
                     cubit.onFieldChanged(

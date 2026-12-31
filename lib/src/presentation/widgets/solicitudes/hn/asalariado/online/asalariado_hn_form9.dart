@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
@@ -287,19 +288,14 @@ class _AsalariadoHnForm9State extends State<AsalariadoHnForm9>
                 ),
                 // ],
                 const Gap(30),
-                OutlineTextfieldWidget(
+                CampoMontoWidget(
                   key: const ValueKey('Monto'),
                   validator: (value) => ClassValidator.validateRequired(value),
                   hintText: 'Monto',
                   icon: Icon(Icons.wallet, color: AppColors.getPrimaryColor()),
-                  textInputType: TextInputType.number,
-                  textCapitalization: TextCapitalization.none,
                   title: 'Monto',
-                  inputFormatters: [
-                    CurrencyInputFormatter(
-                      mantissaLength: 0,
-                    ),
-                  ],
+                  monedaCodigo: () => cubit.state.monedaCodigo,
+                  limites: () => (minimo: montoMinimo, maximo: montoMaximo),
                   onChange: (value) {
                     final newValue = value.replaceAll(RegExp(r'[^0-9]'), '');
                     final montoCredito = int.tryParse(newValue) ?? 0;

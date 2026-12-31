@@ -9,6 +9,7 @@ import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textf
 import 'package:core_financiero_app/src/presentation/widgets/pop_up/custom_alert_dialog.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/switch/custom_switch.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/utils/extensions/loading/loading_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -218,18 +219,15 @@ class _SupervisionGrupalHnForm extends StatelessWidget {
                         },
                       ),
                       const Gap(10),
-                      OutlineTextfieldWidget(
+                      CampoMontoWidget(
                         title: 'Monto de Propuesta',
                         icon: const Icon(Icons.wallet),
-                        textInputType: TextInputType.number,
-                        inputFormatters: [
-                          CurrencyInputFormatter(),
-                        ],
+                        decimales: true,
                         validator: (value) =>
                             ClassValidator.validateRequired(value),
                         onChange: (value) {
                           final newValue =
-                              toNumericString(value ?? '', allowPeriod: true);
+                              toNumericString(value, allowPeriod: true);
                           cubit.onFieldChanged(
                             () => state.copyWith(
                               monto: double.tryParse(newValue) ?? 0,

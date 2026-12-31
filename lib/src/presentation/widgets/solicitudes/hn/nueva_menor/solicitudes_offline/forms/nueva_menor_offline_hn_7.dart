@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'dart:developer';
 
@@ -25,7 +26,6 @@ import 'package:core_financiero_app/src/utils/extensions/date/date_extension.dar
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_multi_formatter/formatters/currency_input_formatter.dart';
 import 'package:flutter_multi_formatter/formatters/formatter_extension_methods.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -275,7 +275,7 @@ class _NuevaMenorOfflineHn7State extends State<NuevaMenorOfflineHn7>
                       title: 'Fecha de desembolso',
                     ),
                     const Gap(30),
-                    OutlineTextfieldWidget(
+                    CampoMontoWidget(
                       initialValue: state.monto.toCurrencyString(),
                       key: const ValueKey('Monto'),
                       isRequired: true,
@@ -284,12 +284,7 @@ class _NuevaMenorOfflineHn7State extends State<NuevaMenorOfflineHn7>
                       hintText: 'Monto',
                       icon: Icon(Icons.wallet,
                           color: AppColors.getPrimaryColor()),
-                      textInputType: TextInputType.number,
-                      inputFormatters: [
-                        CurrencyInputFormatter(
-                          mantissaLength: 0,
-                        ),
-                      ],
+                      monedaCodigo: () => cubit.state.monedaCodigo,
                       title: 'Monto Solicitado',
                       onChange: (value) {
                         final newValue =

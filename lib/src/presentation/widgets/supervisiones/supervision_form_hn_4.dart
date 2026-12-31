@@ -6,6 +6,7 @@ import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textf
 import 'package:core_financiero_app/src/presentation/widgets/shared/buttons/custon_elevated_button.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/catalogo_frecuencia_pago_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -71,16 +72,10 @@ class _SupervisionFormHN4State extends State<SupervisionFormHN4>
                 ),
               ),
               const Gap(10),
-              OutlineTextfieldWidget(
+              CampoMontoWidget(
                 title:
                     'Monto\n Monto de solicitud: ${widget.montoSolicitud.toCurrencyString()}',
                 icon: const Icon(Icons.food_bank),
-                textInputType: TextInputType.number,
-                inputFormatters: [
-                  CurrencyInputFormatter(
-                    mantissaLength: 0,
-                  ),
-                ],
                 onChange: (value) {
                   final newValue = toNumericString(value);
                   cubit.onFieldChanged(

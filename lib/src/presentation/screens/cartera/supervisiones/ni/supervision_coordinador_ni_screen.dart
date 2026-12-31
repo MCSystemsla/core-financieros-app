@@ -6,6 +6,7 @@ import 'package:core_financiero_app/src/domain/repository/supervisiones/ni/super
 import 'package:core_financiero_app/src/presentation/bloc/auth/branch_team/branchteam_cubit.dart';
 import 'package:core_financiero_app/src/presentation/bloc/supervisiones/ni/supervision_montos_ni/supervision_montos_ni_cubit.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/supervisiones/ni/supervision_ni_catalogos.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/campo_texto_solicitud_ni.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/catalogos_credito_solicitud_ni.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/seccion_solicitud_ni.dart';
@@ -389,14 +390,12 @@ class _SupervisionCoordinadorNiScreenState
         titulo: 'Propuesta',
         icono: Icons.request_quote_outlined,
         children: [
-          CampoTextoSolicitudNi(
+          CampoMontoWidget(
             title: 'Monto',
             hintText: 'Ingresa el monto',
             isRequired: true,
-            padding: EdgeInsets.zero,
             initialValue: textoMontoSupervisionNi(b.monto),
-            textInputType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [CurrencyInputFormatter()],
+            decimales: true,
             validator: (v) => validarMontoSupervisionNi(v?.toString()),
             onChange: (v) => b.monto = leerMontoSupervisionNi(v),
           ),

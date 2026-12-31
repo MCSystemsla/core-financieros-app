@@ -1,4 +1,5 @@
 // ignore_for_file: deprecated_member_use
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'dart:developer';
 
@@ -275,28 +276,21 @@ class __FormContentState extends State<_FormContent>
                       },
                     ),
                     const Gap(20),
-                    CampoTextoSolicitudNi(
+                    CampoMontoWidget(
                       icon: Icon(
                         Icons.price_change,
                         color: AppColors.getPrimaryColor(),
                       ),
                       title: 'Monto',
                       hintText: 'Ingresa Monto',
-                      textInputType: TextInputType.number,
-                      inputFormatters: [
-                        MoneyInputFormatter(
-                          leadingSymbol: '',
-                          thousandSeparator: ThousandSeparator.Comma,
-                          mantissaLength: 0,
-                        ),
-                      ],
+                      monedaCodigo: () => cubit.state.objMonedaId,
+                      limites: () => (minimo: montoMinimo, maximo: montoMaximo),
                       validator: usaRedisenoSolicitudNi()
                           ? _validarMontoNi
                           : (value) => ClassValidator.validateRequired(value),
                       autovalidateMode: usaRedisenoSolicitudNi()
                           ? AutovalidateMode.onUserInteraction
                           : null,
-                      isValid: null,
                       onChange: (value) {
                         monto = toNumericString(value);
                         cubit.onFieldChanged(

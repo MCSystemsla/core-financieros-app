@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
@@ -36,8 +37,6 @@ import 'package:core_financiero_app/src/presentation/widgets/solicitudes/recorda
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_multi_formatter/formatters/money_input_enums.dart';
-import 'package:flutter_multi_formatter/formatters/money_input_formatter.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
@@ -195,8 +194,6 @@ class __FormContentState extends State<_FormContent>
     }
   }
 
-  final montoController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
@@ -294,29 +291,21 @@ class __FormContentState extends State<_FormContent>
                       },
                     ),
                     const Gap(20),
-                    CampoTextoSolicitudNi(
-                      textEditingController: montoController,
-                      inputFormatters: [
-                        MoneyInputFormatter(
-                          leadingSymbol: '',
-                          thousandSeparator: ThousandSeparator.Comma,
-                          mantissaLength: 0,
-                        ),
-                      ],
+                    CampoMontoWidget(
+                      monedaCodigo: () => cubit.state.objMonedaId,
+                      limites: () => (minimo: montoMinimo, maximo: montoMaximo),
                       icon: Icon(
                         Icons.price_change,
                         color: AppColors.getPrimaryColor(),
                       ),
                       title: 'Monto',
                       hintText: 'Ingresa Monto',
-                      textInputType: TextInputType.number,
                       validator: usaRedisenoSolicitudNi()
                           ? _validarMontoNi
                           : (value) => ClassValidator.validateRequired(value),
                       autovalidateMode: usaRedisenoSolicitudNi()
                           ? AutovalidateMode.onUserInteraction
                           : null,
-                      isValid: null,
                       onChange: (value) {
                         monto = value.replaceAll(',', '');
                         cubit.onFieldChanged(

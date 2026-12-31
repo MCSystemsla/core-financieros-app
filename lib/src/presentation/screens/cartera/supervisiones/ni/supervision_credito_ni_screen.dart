@@ -4,6 +4,7 @@ import 'package:core_financiero_app/src/config/theme/redesign_colors.dart';
 import 'package:core_financiero_app/src/datasource/supervisiones/ni/supervision_data_ni.dart';
 import 'package:core_financiero_app/src/presentation/screens/cartera/supervisiones/ni/supervision_ni_catalogos.dart';
 import 'package:core_financiero_app/src/presentation/screens/solicitudes/ni/crear_solicitud_screen.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/campo_texto_solicitud_ni.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/catalogos_credito_solicitud_ni.dart';
 import 'package:core_financiero_app/src/presentation/widgets/solicitudes/ni/rediseno/seccion_solicitud_ni.dart';
@@ -11,7 +12,6 @@ import 'package:core_financiero_app/src/presentation/widgets/supervisiones/ni/su
 import 'package:core_financiero_app/src/presentation/widgets/supervisiones/ni/supervision_ni_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_multi_formatter/flutter_multi_formatter.dart';
 
 /// Supervisión de crédito (NI). Es la única que no exige análisis previo.
 class SupervisionCreditoNiScreen extends StatefulWidget {
@@ -238,14 +238,12 @@ class _SupervisionCreditoNiScreenState
         titulo: 'Propuesta',
         icono: Icons.request_quote_outlined,
         children: [
-          CampoTextoSolicitudNi(
+          CampoMontoWidget(
             title: 'Monto del crédito',
             hintText: 'Ingresa el monto',
             isRequired: true,
-            padding: EdgeInsets.zero,
             initialValue: textoMontoSupervisionNi(b.monto),
-            textInputType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [CurrencyInputFormatter()],
+            decimales: true,
             validator: (v) => validarMontoSupervisionNi(v?.toString()),
             onChange: (v) => b.monto = leerMontoSupervisionNi(v),
           ),

@@ -1,3 +1,4 @@
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/rueda_fecha_sheet.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:core_financiero_app/global_locator.dart';
@@ -19,7 +20,6 @@ import 'package:core_financiero_app/src/utils/extensions/date/date_extension.dar
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_multi_formatter/formatters/currency_input_formatter.dart';
 import 'package:flutter_multi_formatter/formatters/formatter_extension_methods.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -298,7 +298,7 @@ class _UpdateSolicitudAsalariadoForm9State
                   ),
                 ],
                 const Gap(30),
-                OutlineTextfieldWidget(
+                CampoMontoWidget(
                   initialValue: cubit.state.monto.toCurrencyString(
                     mantissaLength: 0,
                   ),
@@ -306,14 +306,8 @@ class _UpdateSolicitudAsalariadoForm9State
                   validator: (value) => ClassValidator.validateRequired(value),
                   hintText: 'Monto',
                   icon: Icon(Icons.wallet, color: AppColors.getPrimaryColor()),
-                  textInputType: TextInputType.number,
-                  textCapitalization: TextCapitalization.none,
                   title: 'Monto',
-                  inputFormatters: [
-                    CurrencyInputFormatter(
-                      mantissaLength: 0,
-                    ),
-                  ],
+                  monedaCodigo: () => cubit.state.monedaCodigo,
                   onChange: (value) {
                     final newValue = value.replaceAll(RegExp(r'[^0-9]'), '');
                     final montoCredito = int.tryParse(newValue) ?? 0;

@@ -7,11 +7,11 @@ import 'package:core_financiero_app/src/presentation/bloc/comite/comite_aprobaci
 import 'package:core_financiero_app/src/presentation/widgets/forms/outline_textfield_widget.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/jlux_dropdown.dart';
 import 'package:core_financiero_app/src/presentation/widgets/shared/dropdown/search_dropdown_widget.dart';
+import 'package:core_financiero_app/src/presentation/widgets/shared/v2_redesign/campo_monto_widget.dart';
 import 'package:core_financiero_app/src/utils/extensions/date/date_extension.dart';
 import 'package:core_financiero_app/src/utils/extensions/string/string_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_multi_formatter/formatters/currency_input_formatter.dart';
 import 'package:flutter_multi_formatter/formatters/formatter_extension_methods.dart';
 import 'package:flutter_multi_formatter/formatters/formatter_utils.dart';
 import 'package:gap/gap.dart';
@@ -167,18 +167,16 @@ class _ComiteDatosDelCreditoFormState extends State<ComiteDatosDelCreditoForm>
                 },
               ),
               const Gap(20),
-              OutlineTextfieldWidget(
+              CampoMontoWidget(
                 initialValue: cubit.state.monto.toString().toCurrencyString(),
                 title: 'Monto de aprobación',
                 validator: (value) => ClassValidator.validateRequired(value),
-                textInputType: TextInputType.number,
                 icon: Icon(
                   Icons.payments_outlined,
                   color: AppColors.getPrimaryColor(),
                 ),
-                inputFormatters: [
-                  CurrencyInputFormatter(),
-                ],
+                decimales: true,
+                monedaCodigo: () => widget.data.monedaCodigo,
                 onChange: (value) {
                   final newValue = toNumericString(value, allowPeriod: true);
                   calculosCubit.onFieldChanged(
