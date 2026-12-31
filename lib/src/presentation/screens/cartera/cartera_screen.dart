@@ -204,27 +204,28 @@ class _SolicitudesAnalisisSection extends StatelessWidget {
                 );
               },
             ),
-            // if (SupervisionesInterceptorByFlavor.disponible(flavor) &&
-            //     state.connectionStatus == ConnectionStatus.connected &&
-            //     actions.contains(TypeAction.supervisionDeCredito.codigo))
-            ModuleTileWidget(
-              icon: Icons.shield_outlined,
-              iconColor: RedesignColors.indigo,
-              iconBackground: RedesignColors.indigoTint,
-              title: 'Supervisiones',
-              subtitle: 'Coordinador, regional, crédito y riesgo',
-              tag: 'Solo en línea',
-              onPressed: () {
-                OrientacionPantalla.abrirEnPortrait(
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const SupervisionesInterceptorByFlavor(),
+            if (SupervisionesInterceptorByFlavor.disponible(flavor) &&
+                state.connectionStatus == ConnectionStatus.connected &&
+                actions.contains(TypeAction.supervisionDeCredito.codigo))
+              ModuleTileWidget(
+                icon: Icons.shield_outlined,
+                iconColor: RedesignColors.indigo,
+                iconBackground: RedesignColors.indigoTint,
+                title: 'Supervisiones',
+                subtitle: 'Coordinador, regional, crédito y riesgo',
+                tag: 'Solo en línea',
+                onPressed: () {
+                  OrientacionPantalla.abrirEnPortrait(
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const SupervisionesInterceptorByFlavor(),
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              ),
           ],
         );
       },
