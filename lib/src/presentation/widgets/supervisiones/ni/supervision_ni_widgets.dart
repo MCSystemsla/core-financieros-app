@@ -236,10 +236,13 @@ class _PasoSupervisionNiState extends State<PasoSupervisionNi>
       child: Column(
         children: [
           Expanded(
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.only(top: 12, bottom: 8),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              children: widget.children,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: widget.children,
+              ),
             ),
           ),
           NavegacionSolicitudNi(
